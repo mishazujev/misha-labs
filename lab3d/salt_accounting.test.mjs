@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {saltLanding,depositSalt,saltInventory}from './bench_state.mjs';import{dissolveSalt}from './phase_state.mjs';
+import {saltLanding,depositSalt,saltInventory,loadSalt,discardSpatulaSalt,stockSaltInventory}from './bench_state.mjs';import{dissolveSalt}from './phase_state.mjs';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
 const vessel=()=>({g:{position:{x:0,y:0,z:0}},Ri:.03,b:.003,tilt:0,solid:0,temp:22,stir:0,chem:{V:10,tot:{},ind:{},solv:{}}});
 test('aggregate NaCl landing uses actual receiver geometry and accounts for missed/moved/held receivers',()=>{
@@ -19,4 +19,10 @@ test('finite source, dissolved receiver, in-flight grains, merged spills and col
 test('the native aggregate pour removes exactly the mass it puts into falling grains for bench and sink targets',()=>{
  const source=fs.readFileSync(new URL('./main3d.js',import.meta.url),'utf8'),start=source.indexOf('const GRAVITY_SOLIDS ='),end=source.indexOf('\nfunction findTarget',start);
  for(const kind of ['bench','sink','vessel']){const GR=[],context=vm.createContext({GR,ELP:[],clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),logE(){},analyticsActivity(){}});vm.runInContext(source.slice(start,end)+';globalThis.transfer=GRAVITY_SOLIDS;',context);const v={solid:3,tilt:110,letter:'A',particles:[],spout:{x:.2,y:.2,z:.2}};context.transfer.update(v,{kind,v:{letter:'B'}},.1);near(v.solid+GR.reduce((n,g)=>n+g.m,0),3);assert.ok(GR.length>0);}
+});
+
+test('finite NaCl jar enforces scoop capacity, partial exhaustion and waste recovery including sub-visible residues',()=>{
+ const stock={grams:2},spatula={grams:0},waste={collected:0,sink:0},spills=[],grains=[],v=vessel();const inventory=()=>stockSaltInventory(stock,spatula,[v],grains,spills,waste).total;
+ near(loadSalt(stock,spatula,3),1.6);near(inventory(),2);assert.equal(loadSalt(stock,spatula,1),0);near(discardSpatulaSalt(spatula,waste),1.6);near(inventory(),2);near(loadSalt(stock,spatula,1),.4);assert.equal(loadSalt(stock,spatula,1),0);near(inventory(),2);assert.equal(loadSalt(stock,spatula,NaN),0);assert.equal(loadSalt(stock,spatula,-1),0);
+ const mass=spatula.grams;spatula.grams=.001;grains.push({m:mass-.001});near(inventory(),2);near(discardSpatulaSalt(spatula,waste),.001);near(inventory(),2);grains.length=0;v.solid=mass-.001;dissolveSalt(v,100);near(inventory(),2);
 });

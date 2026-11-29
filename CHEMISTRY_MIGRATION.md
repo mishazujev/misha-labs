@@ -6,7 +6,7 @@ Previous work remains in `C:/Users/user/coding/chemistry-labs-daily`, branch `ch
 
 | Previous work | Current source and migration status |
 | --- | --- |
-| Granular transfer | `GRAVITY_SOLIDS` already transfers discrete pieces and aggregate NaCl via falling particles. It is not the previous per-grain wall/settling model. The 28 November review branch adds persistent aggregate NaCl bench piles, collected/sink ledgers and verified finite beaker/source/receiver/spill conservation. Full per-grain walls, cabinet chunks and finite jar/spatula supply remain open. |
+| Granular transfer | `GRAVITY_SOLIDS` already transfers discrete pieces and aggregate NaCl via falling particles. It is not the previous per-grain wall/settling model. The 28 November review branch adds persistent aggregate NaCl bench piles, collected/sink ledgers and verified finite beaker/source/receiver/spill conservation. The 29 November review branch additionally verifies finite 20 g stock-jar/spatula delivery, exhaustion and collected/sink waste. Full per-grain walls and cabinet chunks remain open. |
 | K1-16 standard solution | No K1-16 task/catalogue entry or equivalent standard-solution workflow found. Existing balance and sample chemistry can support a native activity. Port the lesson only after reconciling equipment and curriculum IDs. |
 | K3-06/07 molecular editor | K3.04 shape views and K3.05 isomer/property comparisons exist. They do not implement the previous editable valence-aware molecular graph. The editor and its specific error feedback remain unmigrated. |
 | Sample-preserving liquid transfer | **Ported this run.** Previously beaker transfers omitted thermal/reaction history and pipettes also omitted solvents. `sample_transfer.mjs` now supplies one composition/mixing/draining model to the actual bench paths. Six numerical tests cover conservation, dilution, temperature, heat history, preset reagents and partial/rejected dosing. |
@@ -38,3 +38,7 @@ Then reconcile the granular and lesson ports, condition-limited dissolution, AgC
 ## 28 November review follow-up
 
 Native Chloride detective (`k117-chloride`, K1-17 with a limited K1-18 choice), finite aggregate NaCl beaker/spill accounting and native copper/K3-11 JSON/Markdown exports are implemented on `chemistry/chloride-spills-reports`, stacked on PR #10. Maintained native sources and verified mechanisms were extended; no generated page from the former project was copied. See README for the full tree path, checks and remaining scope. Unmerged/unpublished.
+
+## 29 November review follow-up
+
+`chemistry/miscibility-stock-reports` extends the maintained native sources on PR #11: new K3-11 miscibility lab (`k311-mixing`), chloride JSON/Markdown reports with blind labels, and finite NaCl jar/spatula accounting. Rebuilt production page and 54 checks pass; README records full hierarchy, browser evidence and limitations. No former-project generated page was copied. Unmerged/unpublished; the broader granular and curriculum migrations stay open.

@@ -1,4 +1,4 @@
-import { solubilityTrial } from './phase_state.mjs';
+import { liquidLayers, waterVolume, solubilityTrial } from './phase_state.mjs';
 const near = (a, b, tolerance = .03) => Number.isFinite(a) && Math.abs(a - b) <= tolerance;
 // Native K1-17 reference: matched, mildly acidified CuSO4 samples. A receives
 // 10 mL 0.5 M NaOH, then 12 mL 0.5 M HCl; B remains a no-added-base control.
@@ -41,6 +41,24 @@ export function chlorideObservation(samples, stage, key, evidence = {}) {
   if(!near(c.V,tested?20.2:20,.02)||Object.entries(expected).some(([k,n])=>!near(c.tot[k]||0,n,k==='Ag'?.001:.015))||Object.entries(c.tot).some(([k,n])=>!(k in expected)&&n>1e-8))return null;
   const ppt=c.eq.ppt?.AgCl||0;if(tested?(kind==='chloride'?ppt<.019:ppt>1e-8):ppt>1e-8)return null;
   rows.push({vessel:v.letter,volume:c.V,temperature:v.temp,precipitate:ppt,appearance:ppt>.0015?'precipitate':'clear'});
+ }
+ return rows;
+}
+
+// Room-temperature binary reference only. Additive volumes, no contraction or
+// mutual-solubility calculation; never infer behaviour for other solvent mixes.
+export function miscibilityObservation(samples, stage, evidence={}, options={}) {
+ if(samples.length!==4||!['baseline','mixed'].includes(stage)||stage==='mixed'&&!evidence.baseline)return null;
+ const mixed=stage==='mixed', expected=mixed?[30,30,10,10]:[20,20,20,20];
+ const rows=[];
+ for(const [i,v]of samples.entries()){
+  if(!v||v.letter!=='ABCD'[i]||v.held||v.stowed||v.fly||v.tilt>=1||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8))return null;
+  const c=v.chem,solvent=i===0||i===2?'ethanol':'hexane',amount=i<2?(mixed?10:0):expected[i];
+  if(!near(c.V,expected[i],.15)||!near(c.solv?.[solvent]||0,amount,.1)||Object.entries(c.solv||{}).some(([k,n])=>k!==solvent&&n>1e-8)||[c.tot,c.ind].some(map=>Object.values(map||{}).some(n=>n>1e-8)))return null;
+  if(!(v.temp>=20&&v.temp<=25)||Math.abs(v.temp-samples[0].temp)>.5)return null;
+  const phases=liquidLayers(c);if(!phases.supported)return null;
+  if(mixed&&i<2){if(!options.ignoreShake&&!evidence.shaken?.[v.letter])return null;if(!options.unsettled&&((v.stir||0)>.1||(phases.layers.length>1&&(v.layerSettle??0)<.95)))return null;}
+  rows.push({vessel:v.letter,volume:c.V,temperature:v.temp,water:waterVolume(c),solvent:amount?solvent:'water',organic:amount,phaseCount:phases.layers.length,layers:phases.layers.map(l=>({id:l.id,volume:l.volume}))});
  }
  return rows;
 }

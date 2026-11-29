@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {copperCycleObservation,makeSolubilityDesign,solubilityTrialRecord,chlorideObservation} from './investigation_models.mjs';
+import {copperCycleObservation,makeSolubilityDesign,solubilityTrialRecord,chlorideObservation,miscibilityObservation} from './investigation_models.mjs';
 import {solubilityTrial} from './phase_state.mjs';
 const engine=vm.createContext({});vm.runInContext(fs.readFileSync(new URL('../lab/engine.js',import.meta.url),'utf8'),engine);
 const copper=()=>['A','B'].map(letter=>({letter,temp:22,solid:0,chem:{V:20,tot:{Cu:2,SO4:2,Cl:.2},solv:{},ind:{}}}));
@@ -56,4 +56,14 @@ test('chloride observation rejects missing, extra and contaminated reagent/contr
  const key={A:'chloride',B:'nitrate'},samples=chlorideSamples(key);eq(samples);const baseline=chlorideObservation(samples,'baseline',key);
  for(const v of samples){v.chem.V+=.2;v.chem.tot.Ag=.02;v.chem.tot.NO3+=.02;}eq(samples);const good=structuredClone(samples);
  for(const mutate of [()=>samples[0].chem.tot.Ag=.015,()=>samples[1].chem.V+=.05,()=>samples[3].chem.tot.Cl=1,()=>samples[2].chem.ind.univ=1,()=>samples[1].stowed=true]){mutate();eq(samples);assert.equal(chlorideObservation(samples,'tested',key,{baseline}),null);samples.splice(0,4,...structuredClone(good));}
+});
+
+const mixing=()=>['A','B','C','D'].map((letter,i)=>({letter,temp:22,tilt:0,solid:0,layerSettle:1,chem:{V:20,tot:{},ind:{},solv:i===2?{ethanol:20}:i===3?{hexane:20}:{}}}));
+const addOrganics=s=>{for(const [i,id]of ['ethanol','hexane'].entries()){s[i].chem.V=30;s[i].chem.solv[id]=10;s[i+2].chem.V=10;s[i+2].chem.solv[id]=10;}};
+test('new native miscibility reference records actual matched binary phases and conserves water and donor solvents',()=>{
+ const s=mixing(),e={baseline:miscibilityObservation(s,'baseline'),shaken:{A:true,B:true}};assert.ok(e.baseline);addOrganics(s);const before=JSON.stringify(s),rows=miscibilityObservation(s,'mixed',e);assert.deepEqual(rows.map(r=>r.phaseCount),[1,2,1,1]);assert.deepEqual(rows[1].layers.map(l=>l.id),['water','hexane']);assert.equal(rows.reduce((n,r)=>n+r.water,0),40);assert.equal(rows.reduce((n,r)=>n+r.organic,0),40);rows[0].layers[0].volume=99;assert.equal(JSON.stringify(s),before);
+});
+test('miscibility evidence rejects missing baseline/shakes, unsettled phases, wrong solvent, contamination and unmatched controls',()=>{
+ const s=mixing(),baseline=miscibilityObservation(s,'baseline');addOrganics(s);assert.equal(miscibilityObservation(s,'mixed'),null);assert.equal(miscibilityObservation(s,'mixed',{baseline}),null);const valid=structuredClone(s),e={baseline,shaken:{A:true,B:true}};
+ for(const mutate of [()=>s[1].layerSettle=.5,()=>s[0].chem.V=29,()=>s[0].chem.solv={hexane:10},()=>s[0].chem.tot.Na=1,()=>s[0].temp=24,()=>s[3].chem.V=20,()=>s[0].stowed=true,()=>s[1].stir=.5]){mutate();assert.equal(miscibilityObservation(s,'mixed',e),null);s.splice(0,4,...structuredClone(valid));}
 });

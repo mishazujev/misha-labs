@@ -1828,3 +1828,150 @@ for(const [i,lang]of ['en','et','ru','uk'].entries()) {
 };for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];})();
 
 (()=>{const rows={vessel:['Vessel','Anum','Сосуд','Посудина'],volume:['Volume','Ruumala','Объём','Об’єм'],temperature:['Temperature','Temperatuur','Температура','Температура'],dose:['Salt dose','Soola kogus','Навеска соли','Наважка солі'],dissolved:['Dissolved','Lahustunud','Растворено','Розчинено'],residue:['Residue','Jääk','Остаток','Залишок'],copper:['Total Cu','Cu üldkogus','Всего Cu','Усього Cu'],precipitate:['Precipitate','Sade','Осадок','Осад'],pH:['Model pH','Mudeli pH','pH модели','pH моделі'],status_complete:['Complete','Lõpetatud','Завершено','Завершено'],status_in_progress:['In progress','Pooleli','В процессе','У процесі']};for(const [i,lang]of ['en','et','ru','uk'].entries())for(const [key,values]of Object.entries(rows))I18N[lang]['x.report.'+key]=values[i];})();
+
+(()=>{const rows={
+  "mixing.title": [
+    "Water and organic solvents: one phase or two?",
+    "Vesi ja orgaanilised lahustid: üks või kaks faasi?",
+    "Вода и органические растворители: одна фаза или две?",
+    "Вода й органічні розчинники: одна фаза чи дві?"
+  ],
+  "mixing.goal": [
+    "K3-11 · Compare ethanol and hexane mixing with water and explain the difference from molecular structure.",
+    "K3-11 · Võrdle etanooli ja heksaani segunemist veega ning selgita erinevust molekuli ehitusega.",
+    "K3-11 · Сравните смешивание этанола и гексана с водой и объясните различие строением молекул.",
+    "K3-11 · Порівняйте змішування етанолу й гексану з водою та поясніть відмінність будовою молекул."
+  ],
+  "mixing.desc": [
+    "Matched water samples, controlled solvent additions, shaking, phase observations and a structure-based conclusion.",
+    "Võrdsed veeproovid, kontrollitud lahustikogused, loksutamine, faaside vaatlus ja ehitusel põhinev järeldus.",
+    "Равные пробы воды, заданные добавки растворителей, встряхивание, наблюдение фаз и вывод о строении.",
+    "Однакові проби води, контрольовані добавки розчинників, струшування, спостереження фаз і висновок про будову."
+  ],
+  "mixing.steps": [
+    "Wear goggles and gloves; switch on the hood fan. Keep solvents away from flames and heating. A and B each contain 20 mL water; C contains 20 mL pure ethanol and D 20 mL hexane in this reference simulation.|Record the matched water baselines before adding anything. Keep the samples at 20–25 °C and at the same temperature.|Use the 10 mL pipette to transfer exactly 10 mL from C into A. Empty and rinse the pipette into the sink, then transfer exactly 10 mL from D into B. Keep the remaining donor samples; use the same water and solvent volumes in both comparisons.|Select A in Inspect sample and press Shake sample, then do the same for B. Wait for B to separate and refresh its inspection. Record the settled mixtures. A and B must each contain 30 mL.|Choose the observed number of phases in A and B, then a structure-based explanation. Ethanol has a polar OH group that can hydrogen-bond with water; hexane is nonpolar. Density determines layer order, not whether liquids mix.|This binary room-temperature model uses additive volumes and neglects mutual solubility and contraction. One phase is not proof of a chemical reaction. Other solvents and ratios need their own evidence. Start over clears the trial.",
+    "Pane ette kaitseprillid ja kätte kindad; lülita sisse tõmbekapi ventilaator. Hoia lahustid eemal leegist ja kuumutamisest. A ja B sisaldavad kumbki 20 mL vett, C 20 mL puhast etanooli ja D 20 mL heksaani selles mudelkatses.|Salvesta võrdsed veeproovid enne lisamist. Hoia proovide temperatuur sama ja vahemikus 20–25 °C.|Kanna 10 mL pipetiga täpselt 10 mL C-st A-sse. Tühjenda ja loputa pipett kraanikaussi, siis kanna täpselt 10 mL D-st B-sse. Säilita lähteproovide jäägid; kasuta mõlemas võrdluses võrdseid vee- ja lahustikoguseid.|Vali proovi vaatest A ja vajuta Loksuta proovi, seejärel tee sama B-ga. Oota B kihistumist ja värskenda vaatlust. Salvesta rahunenud segud. A ja B peavad sisaldama kumbki 30 mL.|Vali A ja B vaadeldud faaside arv ning ehitusel põhinev seletus. Etanooli polaarne OH-rühm saab moodustada veega vesiniksidemeid; heksaan on mittepolaarne. Tihedus määrab kihtide järjekorra, mitte segunemise.|Toatemperatuuri kahekomponentne mudel liidab ruumalad ning eirab vastastikust lahustuvust ja kontraktsiooni. Üks faas ei tõesta keemilist reaktsiooni. Muud lahustid ja vahekorrad vajavad eraldi tõendeid. Alusta uuesti kustutab katse.",
+    "Наденьте очки и перчатки, включите вентилятор вытяжки. Держите растворители вдали от огня и нагрева. В A и B по 20 мл воды; C содержит 20 мл чистого этанола, D — 20 мл гексана в этой модельной работе.|Запишите исходные равные пробы воды до добавок. Поддерживайте одинаковую температуру 20–25 °C.|Пипеткой на 10 мл перенесите ровно 10 мл из C в A. Опорожните и промойте пипетку в раковину, затем перенесите ровно 10 мл из D в B. Сохраните остатки исходных проб; сравнивайте равные объёмы воды и растворителя.|Выберите A в просмотре пробы и нажмите Встряхнуть пробу, затем повторите для B. Дождитесь разделения B и обновите просмотр. Запишите установившиеся смеси. В A и B должно быть по 30 мл.|Выберите наблюдаемое число фаз в A и B и объяснение через строение молекул. Полярная OH-группа этанола образует водородные связи с водой; гексан неполярен. Плотность задаёт порядок слоёв, а не смешиваемость.|Модель двух компонентов при комнатной температуре складывает объёмы и не учитывает взаимную растворимость и контракцию. Одна фаза не доказывает химическую реакцию. Для других растворителей и соотношений нужны отдельные данные. Начать заново очищает опыт.",
+    "Надягніть окуляри й рукавички, увімкніть вентилятор витяжки. Тримайте розчинники подалі від вогню й нагрівання. У A та B по 20 мл води; C містить 20 мл чистого етанолу, D — 20 мл гексану в цьому модельному досліді.|Запишіть початкові однакові проби води до добавок. Підтримуйте однакову температуру 20–25 °C.|Піпеткою на 10 мл перенесіть рівно 10 мл із C до A. Спорожніть і промийте піпетку в раковину, потім перенесіть рівно 10 мл із D до B. Збережіть залишки вихідних проб; порівнюйте однакові об’єми води й розчинника.|Виберіть A у перегляді проби й натисніть Струсити пробу, потім повторіть для B. Зачекайте розділення B й оновіть перегляд. Запишіть усталені суміші. У A та B має бути по 30 мл.|Виберіть спостережуване число фаз у A та B і пояснення через будову молекул. Полярна OH-група етанолу утворює водневі зв’язки з водою; гексан неполярний. Густина визначає порядок шарів, а не змішуваність.|Модель двох компонентів за кімнатної температури додає об’єми й не враховує взаємну розчинність і контракцію. Одна фаза не доводить хімічної реакції. Для інших розчинників і співвідношень потрібні окремі дані. Почати знову очищає дослід."
+  ],
+  "mixing.start": [
+    "Record the clean baselines first.",
+    "Salvesta esmalt puhtad lähteproovid.",
+    "Сначала запишите чистые исходные пробы.",
+    "Спочатку запишіть чисті вихідні проби."
+  ],
+  "mixing.done": [
+    "Observed: ethanol/water forms one phase; hexane/water forms two. The structure-based conclusion matches your evidence.",
+    "Vaadeldud: etanool/vesi annab ühe, heksaan/vesi kaks faasi. Ehitusel põhinev järeldus vastab tõenditele.",
+    "Наблюдение: этанол/вода — одна фаза, гексан/вода — две. Вывод о строении согласуется с данными.",
+    "Спостереження: етанол/вода — одна фаза, гексан/вода — дві. Висновок про будову узгоджується з даними."
+  ],
+  "mixing.sensory": [
+    "Observe phases; do not smell or taste solvents.",
+    "Vaatle faase; ära nuusuta ega maitse lahusteid.",
+    "Наблюдайте фазы; не нюхайте и не пробуйте растворители.",
+    "Спостерігайте фази; не нюхайте й не куштуйте розчинники."
+  ],
+  "mixing.notReady": [
+    "Use PPE and the fan. Check the recorded baseline, clean samples, matched volumes and temperatures, both shakes and settled B. Keep donor residues.",
+    "Kasuta kaitsevahendeid ja ventilaatorit. Kontrolli lähteproovi kirjet, puhtust, võrdseid koguseid ja temperatuure, mõlema proovi loksutamist ning B kihistumist. Säilita lähteproovide jäägid.",
+    "Нужны СИЗ и вытяжка. Проверьте исходную запись, чистоту, объёмы и температуры, встряхивание обеих проб и разделение B. Сохраните остатки исходных проб.",
+    "Потрібні ЗІЗ і витяжка. Перевірте початковий запис, чистоту, об’єми й температури, струшування обох проб і розділення B. Збережіть залишки вихідних проб."
+  ],
+  "mixing.record.baseline": [
+    "Record water baselines",
+    "Salvesta vee lähteproovid",
+    "Записать исходные пробы воды",
+    "Записати початкові проби води"
+  ],
+  "mixing.record.mixed": [
+    "Record settled mixtures",
+    "Salvesta rahunenud segud",
+    "Записать установившиеся смеси",
+    "Записати усталені суміші"
+  ],
+  "mixing.stage.baseline": [
+    "Baseline",
+    "Lähteproov",
+    "Исходная проба",
+    "Початкова проба"
+  ],
+  "mixing.stage.mixed": [
+    "After mixing",
+    "Pärast segamist",
+    "После смешивания",
+    "Після змішування"
+  ],
+  "mixing.measurement": [
+    "{stage} · {v}: {volume} mL · {temp} °C · phases: {phases} · water {water} mL · organic solvent {organic} mL",
+    "{stage} · {v}: {volume} mL · {temp} °C · faase: {phases} · vett {water} mL · orgaanilist lahustit {organic} mL",
+    "{stage} · {v}: {volume} мл · {temp} °C · фаз: {phases} · вода {water} мл · органический растворитель {organic} мл",
+    "{stage} · {v}: {volume} мл · {temp} °C · фаз: {phases} · вода {water} мл · органічний розчинник {organic} мл"
+  ],
+  "mixing.row.A": [
+    "Phases in A: water + ethanol",
+    "A faasid: vesi + etanool",
+    "Фазы в A: вода + этанол",
+    "Фази в A: вода + етанол"
+  ],
+  "mixing.row.B": [
+    "Phases in B: water + hexane",
+    "B faasid: vesi + heksaan",
+    "Фазы в B: вода + гексан",
+    "Фази в B: вода + гексан"
+  ],
+  "mixing.row.reason": [
+    "Explanation from molecular structure",
+    "Seletus molekuli ehituse põhjal",
+    "Объяснение строением молекул",
+    "Пояснення будовою молекул"
+  ],
+  "mixing.option.one": [
+    "One phase",
+    "Üks faas",
+    "Одна фаза",
+    "Одна фаза"
+  ],
+  "mixing.option.two": [
+    "Two phases",
+    "Kaks faasi",
+    "Две фазы",
+    "Дві фази"
+  ],
+  "mixing.option.polarity": [
+    "Ethanol can hydrogen-bond with water; nonpolar hexane cannot",
+    "Etanool saab moodustada veega vesiniksidemeid; mittepolaarne heksaan ei saa",
+    "Этанол образует водородные связи с водой; неполярный гексан — нет",
+    "Етанол утворює водневі зв’язки з водою; неполярний гексан — ні"
+  ],
+  "mixing.option.density": [
+    "Density alone determines whether two liquids mix",
+    "Ainult tihedus määrab, kas vedelikud segunevad",
+    "Только плотность определяет смешиваемость жидкостей",
+    "Лише густина визначає змішуваність рідин"
+  ],
+  "saltStock": [
+    "NaCl stock: {stock} g · On spatula: {carried} g",
+    "NaCl varu: {stock} g · Spaatlil: {carried} g",
+    "Запас NaCl: {stock} г · На шпателе: {carried} г",
+    "Запас NaCl: {stock} г · На шпателі: {carried} г"
+  ],
+  "chloride.reportLimits": [
+    "Candidates: sodium chloride and sodium nitrate only. A/B are blinded unknowns; C is known chloride positive and D the nitrate matrix blank. These observations do not identify arbitrary anions.",
+    "Võimalikud ained on ainult naatriumkloriid ja naatriumnitraat. A/B on tundmatud, C kloriidi positiivne kontroll ja D nitraadi maatrikstühiproov. Vaatlused ei tuvasta kõiki anioone.",
+    "Возможны только хлорид и нитрат натрия. A/B неизвестны, C — известный хлоридный положительный контроль, D — нитратная холостая проба. Наблюдения не определяют произвольные анионы.",
+    "Можливі лише хлорид і нітрат натрію. A/B невідомі, C — відомий хлоридний позитивний контроль, D — нітратна холоста проба. Спостереження не визначають довільні аніони."
+  ],
+  "report.appearance": [
+    "Appearance",
+    "Välimus",
+    "Внешний вид",
+    "Вигляд"
+  ],
+  "report.candidateLimits": [
+    "Candidate and control limits",
+    "Võimalike ainete ja kontrollide piirid",
+    "Ограничения кандидатов и контролей",
+    "Обмеження кандидатів і контролів"
+  ]
+};for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];})();

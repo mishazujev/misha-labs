@@ -6,7 +6,7 @@
 
 **New daily lab: Carbonate and acid: where does the gas come from?**, native catalogue/task `k117-carbonate`, at **High school → K1 General chemistry → Ion reactions and ionic equations → Carbonate and acid: where does the gas come from?**. Primary skill K1-17, with one limited K1-18 net ionic equation choice. This is a distinct controlled gas-forming investigation with native samples, apparatus, staged evidence and assessment.
 
-Implemented on `chemistry/carbonate-reports-cleanup`, stacked on [draft PR #12](https://github.com/mishazujev/misha-labs/pull/12); review link follows after pushing. Dependencies #5–#12 remain unmerged/unpublished. Main now contains further owner physics-image updates at `903c73d`; those files are preserved. No merge or production deployment is included. The last independently verified chemistry release remains the 22 November baseline.
+Implemented on `chemistry/carbonate-reports-cleanup`, stacked on [draft PR #12](https://github.com/mishazujev/misha-labs/pull/12); see [draft PR #13](https://github.com/mishazujev/misha-labs/pull/13). Dependencies #5–#12 remain unmerged/unpublished. Main now contains further owner physics-image updates at `903c73d`; those files are preserved. No merge or production deployment is included. The last independently verified chemistry release remains the 22 November baseline.
 
 The owner's cleanup request replaced the planned pipette-waste action for this run; that action remains unfinished for the next batch. All three selected actions are complete:
 

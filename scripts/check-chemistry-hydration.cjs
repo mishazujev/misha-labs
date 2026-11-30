@@ -1,21 +1,20 @@
+const {screenshots,runtimeDir,downloads}=require('./chemistry-artifacts.cjs');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const { spawn } = require('node:child_process');
-const { mkdtempSync } = require('node:fs');
-const { tmpdir } = require('node:os');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { createServer } = require('node:net');
 (async () => {
   const probe = createServer(); await new Promise(resolve => probe.listen(0, '127.0.0.1', resolve));
   const port = probe.address().port; await new Promise(resolve => probe.close(resolve));
-  const child = spawn(process.execPath, ['server.mjs'], { cwd: path.resolve(__dirname, '../.deploy'), env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', LAB_DATA_DIR: mkdtempSync(path.join(tmpdir(), 'chem-nov22-')) }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, ['server.mjs'], { cwd: path.resolve(__dirname, '../.deploy'), env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', LAB_DATA_DIR: runtimeDir }, stdio: ['ignore', 'pipe', 'pipe'] });
   let browser;
   try {
     await new Promise((resolve, reject) => { const timeout = setTimeout(() => reject(Error('server timeout')), 10000); child.stdout.on('data', data => { if (String(data).includes('running')) { clearTimeout(timeout); resolve(); } }); child.once('exit', code => reject(Error('server exited ' + code))); });
     const base = `http://127.0.0.1:${port}`;
     const moduleResponse = await fetch(base + '/chemistry/lab3d/sample_transfer.mjs');
     assert.equal(moduleResponse.status, 200); assert.match(moduleResponse.headers.get('content-type'), /javascript/);
-    browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-webgl', '--use-angle=swiftshader'] });
+    browser = await chromium.launch({ channel: 'chrome', headless: true, downloadsPath: downloads, args: ['--enable-webgl', '--use-angle=swiftshader'] });
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(() => { const schedule = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => schedule(t => { if (!window.__pauseLab) cb(t); }); });
@@ -45,12 +44,12 @@ const { createServer } = require('node:net');
     }
     assert.equal(await page.evaluate(()=>JSON.stringify(window.__lab3d.vessels.map(v=>v.chem))),baseline);
     await page.locator('#hydration-water').click();await page.locator('.hydration').scrollIntoViewIfNeeded();
-    await page.screenshot({path:path.join(process.env.LAB_SCREENSHOT_DIR||tmpdir(),'chemistry-nov26-hydration.png'),fullPage:true});
+    await page.screenshot({path:path.join(screenshots,'chemistry-nov26-hydration.png'),fullPage:true});
     await page.locator('#hydration-hbond').click();await page.locator('.hydration svg').scrollIntoViewIfNeeded();
-    await page.screenshot({path:path.join(process.env.LAB_SCREENSHOT_DIR||tmpdir(),'chemistry-nov26-hbond.png'),fullPage:true});
+    await page.screenshot({path:path.join(screenshots,'chemistry-nov26-hbond.png'),fullPage:true});
     await page.setViewportSize({width:390,height:844});await page.locator('#hydration-hexane').click();await page.locator('.hydration svg').scrollIntoViewIfNeeded();
     const bounds=await page.locator('.hydration svg').boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=390);
-    await page.screenshot({path:path.join(process.env.LAB_SCREENSHOT_DIR||tmpdir(),'chemistry-nov26-mobile.png'),fullPage:true});
+    await page.screenshot({path:path.join(screenshots,'chemistry-nov26-mobile.png'),fullPage:true});
     await page.setViewportSize({width:1440,height:1000});
     await page.evaluate(()=>{const l=window.__lab3d;l.addLiquid(l.vessels.find(v=>v.letter==='A'),l.compOf('water'),5);});await page.selectOption('#lang','et');
     assert.equal(await page.locator('.hydration').count(),0);await page.selectOption('#lang','en');
@@ -73,7 +72,7 @@ const { createServer } = require('node:net');
     });
     assert.ok(copper.ppt>.99);assert.equal(copper.amount,copper.ppt);assert.ok(copper.settled>.99);assert.ok(copper.grains>0);assert.equal(copper.bed,true);assert.equal(copper.control,0);assert.ok(copper.mixed.every(n=>n>0));
     if(await page.locator('#inspectorToggle').getAttribute('aria-expanded')==='true')await page.locator('#inspectorClose').click();
-    await page.screenshot({path:path.join(process.env.LAB_SCREENSHOT_DIR||tmpdir(),'chemistry-nov26-copper.png'),fullPage:true});
+    await page.screenshot({path:path.join(screenshots,'chemistry-nov26-copper.png'),fullPage:true});
     await page.locator('#inspectorToggle').click();await page.locator('#sampleSelect').selectOption('A');assert.ok((await page.locator('#sampleReport').textContent()).includes('settled blue precipitate'));
     for(const lang of ['et','ru','uk','en']){await page.selectOption('#lang',lang);await page.locator('#sampleSelect').selectOption('A');assert.ok((await page.locator('#sampleReport').textContent()).includes('Cu(OH)₂'));}
     await page.getByRole('button',{name:'Shake sample',exact:true}).click();

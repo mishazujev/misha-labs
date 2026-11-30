@@ -3,3 +3,6 @@ lab3d-smoke.png
 labs-zone-deploy.zip
 hub-preview*.png
 .deploy/
+
+# Local chemistry evidence and archived workspace files; never deployed.
+/artifacts/chemistry/

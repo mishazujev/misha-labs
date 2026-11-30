@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {copperCycleObservation,makeSolubilityDesign,solubilityTrialRecord,chlorideObservation,miscibilityObservation} from './investigation_models.mjs';
+import {copperCycleObservation,makeSolubilityDesign,solubilityTrialRecord,chlorideObservation,miscibilityObservation,carbonateObservation} from './investigation_models.mjs';
 import {solubilityTrial} from './phase_state.mjs';
 const engine=vm.createContext({});vm.runInContext(fs.readFileSync(new URL('../lab/engine.js',import.meta.url),'utf8'),engine);
 const copper=()=>['A','B'].map(letter=>({letter,temp:22,solid:0,chem:{V:20,tot:{Cu:2,SO4:2,Cl:.2},solv:{},ind:{}}}));
@@ -66,4 +66,16 @@ test('new native miscibility reference records actual matched binary phases and 
 test('miscibility evidence rejects missing baseline/shakes, unsettled phases, wrong solvent, contamination and unmatched controls',()=>{
  const s=mixing(),baseline=miscibilityObservation(s,'baseline');addOrganics(s);assert.equal(miscibilityObservation(s,'mixed'),null);assert.equal(miscibilityObservation(s,'mixed',{baseline}),null);const valid=structuredClone(s),e={baseline,shaken:{A:true,B:true}};
  for(const mutate of [()=>s[1].layerSettle=.5,()=>s[0].chem.V=29,()=>s[0].chem.solv={hexane:10},()=>s[0].chem.tot.Na=1,()=>s[0].temp=24,()=>s[3].chem.V=20,()=>s[0].stowed=true,()=>s[1].stir=.5]){mutate();assert.equal(miscibilityObservation(s,'mixed',e),null);s.splice(0,4,...structuredClone(valid));}
+});
+
+const carbonate=()=>['A','B'].map((letter,i)=>({letter,temp:22,tilt:0,solid:0,co2Released:0,chem:{V:20,tot:i?{Na:4,Cl:4}:{Na:4,Ct:2},solv:{},ind:{}}}));
+function carbonateEq(samples){for(const v of samples)v.co2Released+=engine.equilibrate(v.chem);}
+function addAcid(samples){for(const v of samples){v.chem.V+=10;v.chem.tot.Cl=(v.chem.tot.Cl||0)+5;}carbonateEq(samples);}
+test('new carbonate lab uses actual released CO2 and conserves carbon after visual bubbles fade',()=>{
+ const s=carbonate();carbonateEq(s);const baseline=carbonateObservation(s,'baseline');assert.ok(baseline);addAcid(s);const rows=carbonateObservation(s,'acid',{baseline});assert.ok(rows);assert.ok(rows[0].co2Released>.9&&rows[0].co2Released<1);assert.equal(rows[1].co2Released,0);assert.equal(rows[0].totalCarbon,2);assert.equal(rows[0].volume,rows[1].volume);
+ s[0].gas=0;carbonateEq(s);assert.ok(carbonateObservation(s,'acid',{baseline}));const before=JSON.stringify(s);rows[0].totalCarbon=99;assert.equal(JSON.stringify(s),before);
+});
+test('carbonate evidence rejects missing baselines, acid/dose/control errors, lost carbon and contamination',()=>{
+ const s=carbonate();carbonateEq(s);const baseline=carbonateObservation(s,'baseline');addAcid(s);assert.equal(carbonateObservation(s,'acid'),null);const valid=structuredClone(s);
+ for(const mutate of [()=>s[1].chem.tot.Cl=4,()=>s[0].chem.V=25,()=>s[0].co2Released=0,()=>s[1].co2Released=.1,()=>s[0].chem.tot.Na=2,()=>s[0].chem.solv.ethanol=1,()=>s[1].held=true,()=>s[0].temp=50]){mutate();assert.equal(carbonateObservation(s,'acid',{baseline}),null);s.splice(0,2,...structuredClone(valid));}
 });

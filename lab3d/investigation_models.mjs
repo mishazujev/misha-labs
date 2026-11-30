@@ -62,3 +62,22 @@ export function miscibilityObservation(samples, stage, evidence={}, options={}) 
  }
  return rows;
 }
+
+// Native open-beaker carbonate/acid reference: 2 mmol carbonate in A versus
+// sodium-matched NaCl blank B. Each receives 10 mL of 0.50 M HCl.
+// co2Released is the actual non-decaying sum returned by the existing engine;
+// it is not the illustrative bubble intensity or a measured gas volume.
+export function carbonateObservation(samples,stage,evidence={}){
+ if(samples.length!==2||!['baseline','acid'].includes(stage)||stage==='acid'&&!evidence.baseline)return null;
+ const reacted=stage==='acid',rows=[];
+ for(const [i,v]of samples.entries()){
+  if(!v||v.letter!=='AB'[i]||v.held||v.stowed||v.fly||v.tilt>=1||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8)||!v.chem.eq)return null;
+  const c=v.chem,released=v.co2Released||0,carbon=c.tot.Ct||0;
+  if(!near(c.V,reacted?30:20,.15)||!near(c.tot.Na||0,4,.03)||!near(c.tot.Cl||0,(i?4:0)+(reacted?5:0),.04)||!near(carbon+released,i?0:2,.02))return null;
+  if(Object.entries(c.tot).some(([k,n])=>!['Na','Cl','Ct'].includes(k)&&n>1e-8)||[c.ind,c.solv].some(map=>Object.values(map||{}).some(n=>n>1e-8)))return null;
+  if(!(v.temp>=20&&v.temp<=35)||!reacted&&(v.temp>25||Math.abs(v.temp-samples[0].temp)>.5))return null;
+  if(!reacted?released>1e-8:i?released>1e-8:released<.8||released>1.1)return null;
+  rows.push({vessel:v.letter,volume:c.V,temperature:v.temp,carbonRemaining:carbon,co2Released:released,totalCarbon:carbon+released,pH:c.eq.pH,appearance:released>.001?'gas':'noGas'});
+ }
+ return rows;
+}

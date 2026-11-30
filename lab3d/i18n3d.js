@@ -1975,3 +1975,200 @@ for(const [i,lang]of ['en','et','ru','uk'].entries()) {
     "Обмеження кандидатів і контролів"
   ]
 };for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];})();
+
+(()=>{const rows={
+  "carbonate.title": [
+    "Carbonate and acid: where does the gas come from?",
+    "Karbonaat ja hape: kust tuleb gaas?",
+    "Карбонат и кислота: откуда газ?",
+    "Карбонат і кислота: звідки газ?"
+  ],
+  "carbonate.goal": [
+    "K1-17 · Compare a carbonate/acid reaction with a matched no-carbonate control and use recorded CO₂ evidence to justify a conclusion.",
+    "K1-17 · Võrdle karbonaadi ja happe reaktsiooni karbonaadita kontrolliga ning põhjenda järeldust CO₂ tõenditega.",
+    "K1-17 · Сравните реакцию карбоната с кислотой с контролем без карбоната и обоснуйте вывод данными о CO₂.",
+    "K1-17 · Порівняйте реакцію карбонату з кислотою з контролем без карбонату й обґрунтуйте висновок даними про CO₂."
+  ],
+  "carbonate.desc": [
+    "Matched volumes and sodium amounts, acid dosing, real engine CO₂ release and conserved carbon.",
+    "Võrdsed ruumalad ja naatriumikogused, happe lisamine, mudeli tegelik CO₂ eraldumine ja süsinikubilanss.",
+    "Равные объёмы и количества натрия, добавка кислоты, фактическое выделение CO₂ в модели и баланс углерода.",
+    "Однакові об’єми й кількості натрію, добавка кислоти, фактичне виділення CO₂ в моделі й баланс вуглецю."
+  ],
+  "carbonate.steps": [
+    "Wear goggles and gloves. Use open beakers; do not stopper a gas-producing reaction, heat it, smell it or taste it.|A contains 20 mL 0.10 M Na₂CO₃ (2.000 mmol carbon); B contains 20 mL 0.20 M NaCl with no carbonate. Both contain 4.000 mmol sodium. Record their clean baselines at the same room temperature before adding acid.|Use the 10 mL pipette to add exactly 10 mL of the supplied 0.50 M HCl to A. Empty and rinse the pipette into the sink, then add exactly 10 mL of the same acid to B. Both final volumes must be 30 mL.|Observe A and B and record the acid comparison. The cumulative model CO₂ counter keeps the evidence after visible bubbles fade. Total carbon in A is remaining dissolved carbon plus released CO₂; compare this with its 2.000 mmol baseline.|Select the sample that released gas and the balanced net ionic equation. Carbonate reacts with acid to form CO₂ and water; adding this acid to the NaCl control gives no CO₂. This known-sample comparison does not identify an arbitrary unknown gas.|Model release occurs only above the existing dissolved-CO₂ threshold. The counter is simulation evidence in mmol, not measured gas volume, collection efficiency or a gas identification test. Bubble appearance is illustrative. Start over clears the entire trial.",
+    "Pane ette kaitseprillid ja kätte kindad. Kasuta avatud klaase; ära sulge gaasi tekitavat reaktsiooni, kuumuta, nuusuta ega maitse.|A sisaldab 20 mL 0,10 M Na₂CO₃ (2,000 mmol süsinikku); B sisaldab 20 mL 0,20 M NaCl ilma karbonaadita. Mõlemas on 4,000 mmol naatriumi. Salvesta puhtad lähteproovid samal toatemperatuuril enne happe lisamist.|Lisa 10 mL pipetiga A-sse täpselt 10 mL kaasas olevat 0,50 M HCl. Tühjenda ja loputa pipett kraanikaussi ning lisa B-sse täpselt 10 mL sama hapet. Mõlema lõppmaht peab olema 30 mL.|Vaatle A-d ja B-d ning salvesta happevõrdlus. Mudeli kumulatiivne CO₂ loendur säilitab tõendi pärast mullide kadumist. A kogu süsinik on allesjäänud lahustunud süsiniku ja eraldunud CO₂ summa; võrdle seda algse 2,000 mmol-ga.|Vali gaasi eraldanud proov ja tasakaalustatud lühendatud ioonvõrrand. Karbonaat reageerib happega, andes CO₂ ja vee; NaCl kontrollile selle happe lisamine CO₂ ei anna. Teadaolevate proovide võrdlus ei tuvasta suvalist tundmatut gaasi.|Mudelis eraldub gaas alles olemasoleva lahustunud CO₂ piiri ületamisel. Loendur näitab mudeli mmol-e, mitte mõõdetud gaasimahtu, kogumise tõhusust ega gaasi tuvastamise katset. Mullid on illustratiivsed. Alusta uuesti kustutab kogu katse.",
+    "Наденьте очки и перчатки. Используйте открытые стаканы; не закрывайте газообразующую реакцию пробкой, не нагревайте, не нюхайте и не пробуйте.|A содержит 20 мл 0,10 М Na₂CO₃ (2,000 ммоль углерода); B — 20 мл 0,20 М NaCl без карбоната. В обоих по 4,000 ммоль натрия. Запишите чистые исходные пробы при одинаковой комнатной температуре до добавления кислоты.|Пипеткой на 10 мл добавьте в A ровно 10 мл имеющейся 0,50 М HCl. Опорожните и промойте пипетку в раковину, затем добавьте в B ровно 10 мл той же кислоты. Оба конечных объёма должны быть 30 мл.|Наблюдайте A и B и запишите сравнение после кислоты. Накопительный счётчик CO₂ модели сохраняет данные после исчезновения пузырьков. Углерод в A — сумма оставшегося растворённого углерода и выделившегося CO₂; сравните с исходными 2,000 ммоль.|Выберите пробу, выделившую газ, и уравненное сокращённое ионное уравнение. Карбонат с кислотой даёт CO₂ и воду; добавка этой кислоты к контролю NaCl не даёт CO₂. Сравнение известных проб не определяет произвольный неизвестный газ.|Газ в модели выделяется только выше существующего порога растворённого CO₂. Счётчик — данные симуляции в ммоль, а не измеренный объём газа, эффективность сбора или качественная проба на газ. Пузырьки иллюстративны. Начать заново очищает весь опыт.",
+    "Надягніть окуляри й рукавички. Використовуйте відкриті склянки; не закривайте реакцію з виділенням газу пробкою, не нагрівайте, не нюхайте й не куштуйте.|A містить 20 мл 0,10 М Na₂CO₃ (2,000 ммоль вуглецю); B — 20 мл 0,20 М NaCl без карбонату. В обох по 4,000 ммоль натрію. Запишіть чисті початкові проби за однакової кімнатної температури до додавання кислоти.|Піпеткою на 10 мл додайте до A рівно 10 мл наявної 0,50 М HCl. Спорожніть і промийте піпетку в раковину, потім додайте до B рівно 10 мл тієї самої кислоти. Обидва кінцеві об’єми мають бути 30 мл.|Спостерігайте A та B й запишіть порівняння після кислоти. Накопичувальний лічильник CO₂ моделі зберігає дані після зникнення бульбашок. Вуглець у A — сума залишеного розчиненого вуглецю й виділеного CO₂; порівняйте з початковими 2,000 ммоль.|Виберіть пробу, що виділила газ, і зрівняне скорочене йонне рівняння. Карбонат із кислотою дає CO₂ і воду; добавка цієї кислоти до контролю NaCl не дає CO₂. Порівняння відомих проб не визначає довільний невідомий газ.|Газ у моделі виділяється лише вище наявного порога розчиненого CO₂. Лічильник — дані симуляції в ммоль, а не виміряний об’єм газу, ефективність збору чи якісна проба на газ. Бульбашки ілюстративні. Почати знову очищає весь дослід."
+  ],
+  "carbonate.start": [
+    "Record both baselines before acid delivery.",
+    "Salvesta mõlemad lähteproovid enne happe lisamist.",
+    "Запишите обе исходные пробы до кислоты.",
+    "Запишіть обидві початкові проби до кислоти."
+  ],
+  "carbonate.done": [
+    "Recorded CO₂ and conserved carbon support your carbonate/acid conclusion.",
+    "Salvestatud CO₂ ja süsinikubilanss toetavad järeldust karbonaadi ja happe kohta.",
+    "Записанные CO₂ и баланс углерода подтверждают вывод о карбонате с кислотой.",
+    "Записані CO₂ і баланс вуглецю підтверджують висновок про карбонат із кислотою."
+  ],
+  "carbonate.sensory": [
+    "Observe bubbles and the model record; never identify a gas by smelling it.",
+    "Vaatle mulle ja mudeli kirjet; ära tuvasta gaasi nuusutades.",
+    "Наблюдайте пузырьки и запись модели; не определяйте газ по запаху.",
+    "Спостерігайте бульбашки й запис моделі; не визначайте газ за запахом."
+  ],
+  "carbonate.notReady": [
+    "Check PPE, recorded baselines, correct acid in both samples, clean 30 mL final volumes and the conserved carbon inventory.",
+    "Kontrolli kaitsevahendeid, lähteproovide kirjeid, õiget hapet mõlemas proovis, puhtaid 30 mL lõppmahte ja süsinikubilanssi.",
+    "Проверьте СИЗ, исходные записи, правильную кислоту в обеих пробах, чистоту, объёмы 30 мл и баланс углерода.",
+    "Перевірте ЗІЗ, початкові записи, правильну кислоту в обох пробах, чистоту, об’єми 30 мл і баланс вуглецю."
+  ],
+  "carbonate.record.baseline": [
+    "Record carbonate/control baselines",
+    "Salvesta karbonaadi ja kontrolli lähteproovid",
+    "Записать исходные карбонат и контроль",
+    "Записати початкові карбонат і контроль"
+  ],
+  "carbonate.record.acid": [
+    "Record acid comparison",
+    "Salvesta happevõrdlus",
+    "Записать сравнение после кислоты",
+    "Записати порівняння після кислоти"
+  ],
+  "carbonate.stage.baseline": [
+    "Baseline",
+    "Lähteproov",
+    "Исходная проба",
+    "Початкова проба"
+  ],
+  "carbonate.stage.acid": [
+    "After acid",
+    "Pärast hapet",
+    "После кислоты",
+    "Після кислоти"
+  ],
+  "carbonate.measurement": [
+    "{stage} · {v}: {volume} mL · {appearance} · model CO₂ released {gas} mmol · carbon remaining {remaining} mmol · total carbon {total} mmol",
+    "{stage} · {v}: {volume} mL · {appearance} · mudeli eraldunud CO₂ {gas} mmol · süsinikku alles {remaining} mmol · kogu süsinik {total} mmol",
+    "{stage} · {v}: {volume} мл · {appearance} · CO₂ выделилось в модели {gas} ммоль · углерода осталось {remaining} ммоль · всего углерода {total} ммоль",
+    "{stage} · {v}: {volume} мл · {appearance} · CO₂ виділилося в моделі {gas} ммоль · вуглецю залишилось {remaining} ммоль · усього вуглецю {total} ммоль"
+  ],
+  "carbonate.gas": [
+    "Gas released",
+    "Gaas eraldus",
+    "Газ выделился",
+    "Газ виділився"
+  ],
+  "carbonate.noGas": [
+    "No CO₂ released",
+    "CO₂ ei eraldunud",
+    "CO₂ не выделился",
+    "CO₂ не виділився"
+  ],
+  "carbonate.row.gas": [
+    "Which sample released CO₂?",
+    "Milline proov eraldas CO₂?",
+    "Какая проба выделила CO₂?",
+    "Яка проба виділила CO₂?"
+  ],
+  "carbonate.row.equation": [
+    "Net ionic equation",
+    "Lühendatud ioonvõrrand",
+    "Сокращённое ионное уравнение",
+    "Скорочене йонне рівняння"
+  ],
+  "carbonate.option.A": [
+    "A only",
+    "Ainult A",
+    "Только A",
+    "Лише A"
+  ],
+  "carbonate.option.B": [
+    "B only",
+    "Ainult B",
+    "Только B",
+    "Лише B"
+  ],
+  "carbonate.option.both": [
+    "Both samples",
+    "Mõlemad proovid",
+    "Обе пробы",
+    "Обидві проби"
+  ],
+  "carbonate.option.neither": [
+    "Neither sample",
+    "Kumbki proov ei eraldanud",
+    "Ни одна проба",
+    "Жодна проба"
+  ],
+  "carbonate.option.correct": [
+    "CO₃²⁻ + 2H⁺ → CO₂ + H₂O",
+    "CO₃²⁻ + 2H⁺ → CO₂ + H₂O",
+    "CO₃²⁻ + 2H⁺ → CO₂ + H₂O",
+    "CO₃²⁻ + 2H⁺ → CO₂ + H₂O"
+  ],
+  "carbonate.option.wrong": [
+    "CO₃²⁻ + H⁺ → CO₂ + H₂O",
+    "CO₃²⁻ + H⁺ → CO₂ + H₂O",
+    "CO₃²⁻ + H⁺ → CO₂ + H₂O",
+    "CO₃²⁻ + H⁺ → CO₂ + H₂O"
+  ],
+  "mixing.reportLimits": [
+    "Binary reference at 20–25 °C. Volumes are additive; contraction, mutual-solubility calculations and mixing enthalpy are not modelled. Layer order is bottom to top.",
+    "Kahekomponentne võrdlus 20–25 °C juures. Ruumalad liituvad; kontraktsiooni, vastastikust lahustuvust ja segunemisentalpiat ei arvutata. Kihtide järjekord on alt üles.",
+    "Двухкомпонентный пример при 20–25 °C. Объёмы складываются; контракция, взаимная растворимость и энтальпия смешения не рассчитываются. Слои перечислены снизу вверх.",
+    "Двокомпонентний приклад за 20–25 °C. Об’єми додаються; контракція, взаємна розчинність і ентальпія змішування не розраховуються. Шари перелічені знизу вгору."
+  ],
+  "report.modelLimits": [
+    "Model limits",
+    "Mudeli piirid",
+    "Ограничения модели",
+    "Обмеження моделі"
+  ],
+  "report.shaking": [
+    "Shaking recorded",
+    "Loksutamine salvestatud",
+    "Встряхивание записано",
+    "Струшування записане"
+  ],
+  "report.yes": [
+    "yes",
+    "jah",
+    "да",
+    "так"
+  ],
+  "report.no": [
+    "no",
+    "ei",
+    "нет",
+    "ні"
+  ],
+  "report.water": [
+    "Water",
+    "Vesi",
+    "Вода",
+    "Вода"
+  ],
+  "report.organic": [
+    "Organic solvent",
+    "Orgaaniline lahusti",
+    "Органический растворитель",
+    "Органічний розчинник"
+  ],
+  "report.phaseCount": [
+    "Phase count",
+    "Faaside arv",
+    "Число фаз",
+    "Кількість фаз"
+  ],
+  "report.layerOrder": [
+    "Layers: bottom to top",
+    "Kihid alt üles",
+    "Слои снизу вверх",
+    "Шари знизу вгору"
+  ]
+};for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];})();
+
+(()=>{const rows={solv_hexane:["Hexane","Heksaan","Гексан","Гексан"],solv_dcm:["Dichloromethane","Diklorometaan","Дихлорметан","Дихлорометан"]};for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];})();

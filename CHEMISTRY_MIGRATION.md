@@ -42,3 +42,7 @@ Native Chloride detective (`k117-chloride`, K1-17 with a limited K1-18 choice), 
 ## 29 November review follow-up
 
 `chemistry/miscibility-stock-reports` extends the maintained native sources on PR #11: new K3-11 miscibility lab (`k311-mixing`), chloride JSON/Markdown reports with blind labels, and finite NaCl jar/spatula accounting. Rebuilt production page and 54 checks pass; README records full hierarchy, browser evidence and limitations. No former-project generated page was copied. Unmerged/unpublished; the broader granular and curriculum migrations stay open.
+
+## 30 November review follow-up
+
+`chemistry/carbonate-reports-cleanup` extends PR #12 with native K1-17 carbonate/acid gas comparison (`k117-carbonate`, limited K1-18 equation choice) and K3-11 miscibility exports. Maintained sources were rebuilt; 57 numerical/language/deployment/host checks pass. Existing engine CO2 release is recorded cumulatively without changing equilibrium or bubble calculations. Fifty loose chemistry artifacts were relocated inside this project; supported browser checks and future evidence paths are project-local. See README and CHEMISTRY_WORKSPACE.md for hierarchy, browser evidence, archive manifest and limits. Pipette-discard waste accounting was deferred for the owner-requested cleanup and remains open. Unmerged/unpublished; no former-project generated page was copied.

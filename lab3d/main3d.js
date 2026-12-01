@@ -6,9 +6,9 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { C4H10O_ISOMERS, EVAPORATION_MODEL, HEAT_CONDUCTION_ORDER, MOLECULE_MODELS, UNKNOWN_SOLIDS, carbonateReactionTime, ionicConductivity, conductivityBrightness, conductivityCategory, evaporativeCoolingAt, peroxideOxygenRate, solutionMass, reagentBottleMass } from './course_lab_models.mjs';
 import { MECHANICAL_PROFILES, applyMechanicalProfile, hasMechanicalCapability, mechanicalGeometry, mechanicalRadius, mechanicalCarryHeight, canTransferPhase, containerProfileForPhase } from './mechanics_core.mjs';
-import { sampleComposition, mixSample, drainSample, excessOf } from './sample_transfer.mjs';
+import { sampleComposition, mixSample, drainSample, excessOf, discardAliquot } from './sample_transfer.mjs';
 import { doseCapacity, flowAllowed, sampleSnapshot, saltLanding, depositSalt, saltInventory, loadSalt, discardSpatulaSalt, stockSaltInventory } from './bench_state.mjs';
-import { copperCycleObservation, makeSolubilityDesign, solubilityTrialRecord, chlorideObservation, miscibilityObservation, carbonateObservation } from './investigation_models.mjs';
+import { copperCycleObservation, makeSolubilityDesign, solubilityTrialRecord, chlorideObservation, miscibilityObservation, carbonateObservation, neutralisationObservation, makeMixingPrediction, mixingPredictionSupported } from './investigation_models.mjs';
 import { waterVolume, dissolutionDomain, dissolutionRoom, dissolveSalt, liquidLayers, advancePhases, shakeSample, NACL, separatorSupported, drainLowerPhase, solubilityTrial, makeSolubilityHypothesis, hydrationEvidence } from './phase_state.mjs';
 
 /* =====================================================================
@@ -281,6 +281,7 @@ function drawStream(key, a, b, rate) {
   m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, b), 24, .0008 + rate * .0005, 10), streamMat); m.renderOrder = 2; scene.add(m); streams.set(key, m);
 }
 const drops = []; const dropGeo = new THREE.SphereGeometry(1, 16, 12);
+const pipetteWaste={V:0,tot:{},ind:{},solv:{}},pipetteWasteRoutes={sink:0,putDown:0};
 const liquidSpills = [], cleanedLiquid = { V: 0, tot: {}, ind: {}, solv: {} };
 let inspectedSample = 'A', inspectionShown = false;
 function spillLiquid(comp, volume, x = 0, z = 0) {
@@ -436,6 +437,7 @@ function addLiquid(v, comp, dV, wx, wz) {
   // Inherited sample warmth is mixing, not newly generated reaction heat.
   v.warmLogT += v.temp - previousTemp;
   if (TASK && TASK.id === 'nonmetals-halogens') reactHalogens(v, { ...comp, _dV: dV });
+  if(TASK.id==='k311-mixing')TASK.mixingStarted=true;
   v.eqDirty = true; v.visualKick = 1; v.layerSettle = 0;
   if (wx != null && (Object.keys(bulkInd).length || Object.keys(comp.ind).length)) {
     const loc = { V: 1, tot: {}, ind: {} }; for (const k in bulk) loc.tot[k] = bulk[k] / 2; for (const k in comp.tot) loc.tot[k] = (loc.tot[k] || 0) + comp.tot[k] / 2;
@@ -444,7 +446,7 @@ function addLiquid(v, comp, dV, wx, wz) {
   }
   return dV;
 }
-function removeLiquid(v, dV) { const c = v.chem; c.neutralised = v.neutPrev; const removed = drainSample(c, Math.min(dV, Math.max(0, c.V - FILM))); v.neutPrev = c.neutralised; if (removed > 0) v.eqDirty = true; return removed; }
+function removeLiquid(v, dV) { const c = v.chem; c.neutralised = v.neutPrev; const removed = drainSample(c, Math.min(dV, Math.max(0, c.V - FILM))); v.neutPrev = c.neutralised; if (removed > 0) {v.eqDirty = true;if(TASK.id==='k311-mixing')TASK.mixingStarted=true;} return removed; }
 function doEq(v) {
   v.eqDirty = false; const c = v.chem; if (c.V <= 0.01) { c.eq = { pH: 7, ppt: {}, dis: {} }; return; }
   const gas = equilibrate(c);
@@ -950,9 +952,13 @@ function pipTake(o, tg, dV) {
   else return 0;
   o.src = o.srcId; return dV;
 }
+function discardPipette(o,requested=o.chem.V,route='putDown'){
+ const volume=discardAliquot(o.chem,pipetteWaste,requested);pipetteWasteRoutes[route]+=volume;updateBenchStatus();return volume;
+}
 function pipGive(o, tg, dV) {
   if (tg.kind === 'bottle' && !flowAllowed(tg.b)) return 0;
   const c = o.chem; dV = Math.min(dV, c.V); if (dV <= 0) return 0;
+  if(tg.kind==='sink'){const moved=discardPipette(o,dV,'sink');if(c.V<1e-4&&o.waterOnly)o.src=null;return moved;}
   const comp = sampleComposition(c, { id: 'pip' + (o.big ? 10 : 3) + o.srcId, f: o.srcF });
   const tip = o.g.position;
   if (tg.kind === 'vessel') { addLiquid(tg.v, comp, dV, tip.x, tip.z); const l = worldToLocal(tg.v, tip); if (Math.random() < .3) addWave(tg.v, l.x, l.z, .0003); }
@@ -2357,6 +2363,19 @@ function recordCarbonate(stage){
  TASK.carbonateEvidence[stage]=rows;if(stage==='acid'){TASK.evidence.gas=true;TASK.evidence.equation=true;}
  for(const r of rows)logE('obs',[['x.carbonate.measurement',{stage:T('x.carbonate.stage.'+stage),v:r.vessel,volume:fmt(r.volume,2),gas:fmt(r.co2Released,3),remaining:fmt(r.carbonRemaining,3),total:fmt(r.totalCarbon,3),appearance:T('x.carbonate.'+r.appearance)}]]);renderCard();
 }
+TASKS.push({id:'k117-neutralisation',lab:true,code:'K1-17',title:'x.neutral.title',goal:'x.neutral.goal',steps:'x.neutral.steps',start:'x.neutral.start',done:'x.neutral.done',sensory:'x.neutral.sensory',
+ setup:[['beaker:A',{V:20,tot:{Cl:2}}],['beaker:B',{V:20,tot:{Cl:2}}],['bottle:naoh'],['bottle:water'],['p10'],['thermo:1'],['thermo:2']],
+ answer:{rows:['reaction','reason'],rowKey:'x.neutral.row.',optKey:'x.neutral.option.',opts:[],optsByRow:{reaction:['A','both'],reason:['evidence','dilution']},fixed:{reaction:'A',reason:'evidence'},needSeen:true}
+});
+function neutralSamples(){return ['A','B'].map(L=>vessels.find(v=>v.letter===L));}
+function recordNeutral(stage){
+ const samples=neutralSamples();for(const v of samples)if(v.eqDirty)doEq(v);
+ const rows=PPE.goggles&&PPE.gloves&&neutralisationObservation(samples,stage,TASK.neutralEvidence);
+ if(!rows||TASK.neutralEvidence[stage]){logE('mistake',[['x.neutral.notReady']]);renderCard();return;}
+ TASK.neutralEvidence[stage]=rows;if(stage==='compared'){TASK.evidence.reaction=true;TASK.evidence.reason=true;}
+ for(const r of rows)logE('obs',[['x.neutral.measurement',{v:r.vessel,volume:fmt(r.volume,2),ph:fmt(r.pH,2),temp:fmt(r.temperature,2),delta:fmt(r.deltaTemperature,2)}]]);renderCard();
+}
+function saveMixingPrediction(){const prediction=makeMixingPrediction(mixingSamples(),TASK,TASK.mixingPredictionDraft,TASK.mixingReason,(performance.now()-NB.t0)/1000);if(!prediction){logE('mistake',[['x.mixing.predictionFirst']]);renderCard();return;}TASK.mixingPrediction=prediction;logE('info',[['x.mixing.predictionSaved',{prediction:T('x.mixing.predict.'+prediction.prediction),reason:prediction.reason}]]);renderCard();}
 function mixingSamples(){return ['A','B','C','D'].map(L=>vessels.find(v=>v.letter===L));}
 function shakeBenchSample(v){
  shakeSample(v);
@@ -2364,6 +2383,7 @@ function shakeBenchSample(v){
 }
 function recordMixing(stage){
  const rows=PPE.goggles&&PPE.gloves&&HOOD.fan&&miscibilityObservation(mixingSamples(),stage,TASK.mixingEvidence);
+ if(stage==='mixed'&&!TASK.mixingPrediction){logE('mistake',[['x.mixing.predictionFirst']]);renderCard();return;}
  if(!rows||TASK.mixingEvidence[stage]){logE('mistake',[['x.mixing.notReady']]);renderCard();return;}
  TASK.mixingEvidence[stage]=rows;
  if(stage==='mixed')for(const key of ['A','B','reason'])TASK.evidence[key]=true;
@@ -2413,7 +2433,7 @@ function recordSolubility(blank) {
 function dealUnknowns(task) {
   task.key = {}; task.picks = {}; task.num = '';
   task.evidence = task.answer && task.answer.needSeen ? {} : null;
-  task.carbonateEvidence={}; task.mixingEvidence={shaken:{}}; task.chlorideKey=null; task.chlorideEvidence={}; task.copperEvidence={}; task.design=null; task.designDraft={independent:'',controls:''}; task.trials=[]; task.trialLogStart=0;
+  task.neutralEvidence={};task.mixingPrediction=null;task.mixingPredictionDraft='';task.mixingReason='';task.mixingStarted=false; task.carbonateEvidence={}; task.mixingEvidence={shaken:{}}; task.chlorideKey=null; task.chlorideEvidence={}; task.copperEvidence={}; task.design=null; task.designDraft={independent:'',controls:''}; task.trials=[]; task.trialLogStart=0;
   task.doses = {}; task.blank = null; task.comparison = null; task.hypothesis = null; task.hypothesisDraft = ''; task.hypothesisReason = ''; task.saltStarted = false; task.explanationView = 'water';
   task.activityDone = new Set(); task.activityResults = {};
   for (const L of UNK) { REAG['u' + L].tot = {}; }
@@ -2436,7 +2456,8 @@ function runActivityTrial(trial) {
 function checkAnswers() {
   const A = TASK.answer; let wrong = 0;
   if(TASK.id==='k117-carbonate'&&(!PPE.goggles||!PPE.gloves||!carbonateObservation(carbonateSamples(),'acid',TASK.carbonateEvidence))){logE('mistake',[['x.carbonate.notReady']]);renderCard();return;}
-  if(TASK.id==='k311-mixing'&&(!PPE.goggles||!PPE.gloves||!HOOD.fan||!miscibilityObservation(mixingSamples(),'mixed',TASK.mixingEvidence))){logE('mistake',[['x.mixing.notReady']]);renderCard();return;}
+  if(TASK.id==='k117-neutralisation'&&(!PPE.goggles||!PPE.gloves||!neutralisationObservation(neutralSamples(),'compared',TASK.neutralEvidence))){logE('mistake',[['x.neutral.notReady']]);renderCard();return;}
+  if(TASK.id==='k311-mixing'&&(!TASK.mixingPrediction||!PPE.goggles||!PPE.gloves||!HOOD.fan||!miscibilityObservation(mixingSamples(),'mixed',TASK.mixingEvidence))){logE('mistake',[['x.mixing.notReady']]);renderCard();return;}
   if(TASK.id==='k117-chloride'&&(!PPE.goggles||!PPE.gloves||!chlorideObservation(chlorideSamples(),'tested',TASK.chlorideKey,TASK.chlorideEvidence))){logE('mistake',[['x.chloride.notReady']]);renderCard();return;}
   if(TASK.id==='k117-copper' && (!PPE.goggles || !PPE.gloves || !copperCycleObservation(copperSamples(),'dissolved',TASK.copperEvidence))) { logE('mistake',[['x.copper.notReady']]); renderCard(); return; }
   if (TASK.id === 'k311' && (!TASK.design || !TASK.hypothesis || !TASK.blank || !PPE.goggles || !HOOD.fan || !solubilityTrial(k311Samples(), TASK.doses))) { logE('mistake', [['x.k311.notReady']]); renderCard(); return; }
@@ -2746,6 +2767,7 @@ function stageTaskInHood() {
 function resetState() {
   for (const d of drops) scene.remove(d.m); drops.length = 0; GR.length = 0; SPL.length = 0; grainMesh.count = 0;
   for (const s of liquidSpills) { scene.remove(s.mesh); s.mesh.geometry.dispose(); s.mesh.material.dispose(); } liquidSpills.length = 0;
+  Object.assign(pipetteWaste,{V:0,tot:{},ind:{},solv:{},temp:22,acidEq:0,baseEq:0,neutralised:0});pipetteWasteRoutes.sink=pipetteWasteRoutes.putDown=0;
   Object.assign(cleanedLiquid, { V: 0, tot: {}, ind: {}, solv: {}, temp: 22, acidEq: 0, baseEq: 0, neutralised: 0 });
   for(const s of solidSpills){scene.remove(s.mesh);s.mesh.geometry.dispose();s.mesh.material.dispose();}solidSpills.length=0;solidWaste.collected=solidWaste.sink=0;
   RIG.reset(); RIG.g.visible = !!(TASK && TASK.id === 'k112');
@@ -2839,6 +2861,7 @@ const LABS = [
   { id: 'nonmetals-spc', run: 'nonmetals-spc', level: 'high', course: 'inorganic', tp: 'nonmetals', icon: '🔥', title: 'x.nonmetalsSpc.title', goal: 'x.nonmetalsSpc.goal', desc: 'x.nonmetalsSpc.desc', time: '12–15 min' },
   { id: 'nonmetals-halogens', run: 'nonmetals-halogens', level: 'high', course: 'inorganic', tp: 'nonmetals', icon: '🧪', title: 'x.halogens.title', goal: 'x.halogens.goal', desc: 'x.halogens.desc', time: '8–10 min' },
   { id: 'combustion', run: 'combustion', level: 'high', course: 'organic', tp: 'hydrocarbons', icon: '🔥', title: 'lab.comb.title', goal: 'lab.comb.goal', desc: 'lab.comb.desc', time: '8–10 min' },
+  {id:'k117-neutralisation',run:'k117-neutralisation',level:'high',course:'general',tp:'ionreactions',icon:'🌡️',title:'x.neutral.title',goal:'x.neutral.goal',desc:'x.neutral.desc',time:'12–15 min'},
   {id:'k117-carbonate',run:'k117-carbonate',level:'high',course:'general',tp:'ionreactions',icon:'🫧',title:'x.carbonate.title',goal:'x.carbonate.goal',desc:'x.carbonate.desc',time:'10–15 min'},
   {id:'k311-mixing',run:'k311-mixing',level:'high',course:'organic',tp:'solubility',icon:'🧪',title:'x.mixing.title',goal:'x.mixing.goal',desc:'x.mixing.desc',time:'12–15 min'},
   {id:'k117-chloride',run:'k117-chloride',level:'high',course:'general',tp:'ionreactions',icon:'🔎',title:'x.chloride.title',goal:'x.chloride.goal',desc:'x.chloride.desc',time:'12–15 min'},
@@ -3068,7 +3091,7 @@ function startHold(o, e, part) {
     if (o.kind === 'pipette') { o.pz = null; o.tg = null; o.cand = null; o.block = null; }
     else if (o.pour) { o.pour.y0 = e.clientY; o.pour.x0 = e.clientX; o.pour.base = o.tilt; }
   }
-  if (hasMechanicalCapability(o, 'contain')) for (const q of pipettes) if (q.docked && q.pz && (q.pz.tg.v === o || q.pz.tg.b === o)) { q.docked = false; q.pz = null; q.home.copy(findSpot(q, q.g.position.x + q.L / 2, q.g.position.z, .03)).add(V3(-q.L / 2, .0072, 0)); q.lying = true; if (q.chem.V > .004) { logE('mistake', [['x.pipSpill', { a: fmtPip(q) }]]); q.chem = { V: 0, tot: {}, ind: {} }; } }
+  if (hasMechanicalCapability(o, 'contain')) for (const q of pipettes) if (q.docked && q.pz && (q.pz.tg.v === o || q.pz.tg.b === o)) { q.docked = false; q.pz = null; q.home.copy(findSpot(q, q.g.position.x + q.L / 2, q.g.position.z, .03)).add(V3(-q.L / 2, .0072, 0)); q.lying = true; if (q.chem.V > 0) { logE('mistake', [['x.pipSpill', { a: fmtPip(q) }]]); discardPipette(q); } }
   if (o.kind === 'dropper') o.dragWhole = part === 'dropperBody';
   setOnBalance(o, false);
   held = o; o.held = true; hover = null; $('tip').hidden = true;
@@ -3214,7 +3237,7 @@ function release() {
   } else if (o.kind === 'dropper' && o.zoneV) { o.parked = o.zoneV; o.count = 0; }
   if (o.kind === 'electrode' || o.kind === 'rod' || o.kind === 'thermo') { const v = stickVessel(o); if (v) { o.lying = false; o.in = v; o.inAngle = Math.atan2(o.g.position.x - v.g.position.x, o.g.position.z - v.g.position.z) || 0; logE('info', [[o.kind === 'electrode' ? 'x.elIn' : o.cond ? 'x.condIn' : o.kind === 'thermo' ? 'x.thIn' : 'x.rodIn', { v: v.letter, n: o.n }]]); if (o.kind === 'thermo' && !o.cond) analyticsActivity('measure:temperature', 1, v.temp, 'measure:temperature'); if (o.kind === 'electrode' && METER.on) { doEq(v); analyticsActivity('measure:ph', 1, v.chem.eq.pH, 'measure:ph'); if (TASK.id === 'phmeasure' && ['A', 'B', 'C'].includes(v.letter)) { TASK.seen.add(v.letter); logE('obs', [['lab.ph.readValue', { v: v.letter, ph: fmt(v.chem.eq.pH, 2) }]]); checkTask(); } if (TASK.id === 'k3v01' && TASK.evidence) { const band = v.chem.eq.pH < 1.6 ? 'ph1' : v.chem.eq.pH < 3.2 ? 'ph29' : 'ph34'; if (v.letter === 'A') TASK.evidence.hclPH = band; if (v.letter === 'B') TASK.evidence.acPH = band; if (v.letter === 'C') TASK.evidence.dilutedPH = band; logE('obs', [['lab.ph.readValue', { v: v.letter, ph: fmt(v.chem.eq.pH, 2) }]]); } } } }
   if (o.kind === 'pipette') { o.home.copy(findSpot(o, o.g.position.x + o.L / 2, o.g.position.z, .03)).add(V3(-o.L / 2, .0072, 0)); o.lying = true;
-    if (o.chem.V > .004) { logE('mistake', [['x.pipSpill', { a: fmtPip(o) }]]); o.chem = { V: 0, tot: {}, ind: {} }; } }
+    if (o.chem.V > 0) { logE('mistake', [['x.pipSpill', { a: fmtPip(o) }]]); discardPipette(o); } }
   if (o.kind === 'spatula' && o.grams > 0 && o.overJar) { const mass=discardSpatulaSalt(o,solidWaste); logE('info', [['x.spatulaSpill', { g: fmt(mass, 3) }]]); updateBenchStatus(); }
 }
 renderer.domElement.addEventListener('pointerup', release); renderer.domElement.addEventListener('pointercancel', release);
@@ -3612,6 +3635,7 @@ function updateBenchStatus() {
   const e = $('spillStatus');
   if (e) { const text = T('x.spillStatus', { v: fmt(liquidSpills.reduce((sum, s) => sum + s.chem.V, 0), 2), w: fmt(cleanedLiquid.V, 2) }); if (e.textContent !== text) e.textContent = text; }
   const solid=$('solidStatus');if(solid){const text=T('x.saltStock',{stock:fmt(JAR.grams,3),carried:fmt(spatula.grams,3)})+' · '+T('x.solidStatus',{g:fmt(solidSpills.reduce((n,s)=>n+s.mass,0),3),w:fmt(solidWaste.collected,3),s:fmt(solidWaste.sink,3)});if(solid.textContent!==text)solid.textContent=text;}
+  const pw=$('pipetteWasteStatus');if(pw){const text=T('x.pipetteWaste',{v:fmt(pipetteWaste.V,3),s:fmt(pipetteWasteRoutes.sink,3),p:fmt(pipetteWasteRoutes.putDown,3)});if(pw.textContent!==text)pw.textContent=text;}
   updateCapControl();
 }
 function activeBottle() { return bottles.find(b => b.held || b.docked); }
@@ -3718,7 +3742,7 @@ function buildInvestigationReport(){
 }
 function downloadInvestigation(format){
  const report=buildInvestigationReport(),labels={};for(const key of ['course','skills','path','status','source','observations','trial','hypothesis','reason','controls','answers','notebook','vessel','volume','temperature','dose','dissolved','residue','copper','precipitate','pH','status_complete','status_in_progress','appearance','candidateLimits','modelLimits','shaking','yes','no','water','organic','phaseCount','layerOrder'])labels[key]=T('x.report.'+key);
- for(const key of ['water','hexane','same'])labels['prediction_'+key]=T('x.k311.option.'+key);for(const stage of ['baseline','positive','dissolved'])labels['stage_'+stage]=T('x.copper.stage.'+stage);if(TASK.id==='k117-chloride')for(const stage of ['baseline','tested'])labels['stage_'+stage]=T('x.chloride.stage.'+stage);for(const value of ['clear','precipitate'])labels['appearance_'+value]=T('x.chloride.'+value);labels.chlorideLimits=T('x.chloride.reportLimits');if(TASK.id==='k311-mixing')for(const stage of ['baseline','mixed'])labels['stage_'+stage]=T('x.mixing.stage.'+stage);for(const id of ['water','ethanol','hexane'])labels['layer_'+id]=T('x.solv_'+id);labels.layer_mixed=T('x.phaseSingle');labels.mixingLimits=T('x.mixing.reportLimits');labels.designDescription=T('x.k311.designSaved');
+ for(const key of ['water','hexane','same'])labels['prediction_'+key]=T('x.k311.option.'+key);for(const stage of ['baseline','positive','dissolved'])labels['stage_'+stage]=T('x.copper.stage.'+stage);if(TASK.id==='k117-chloride')for(const stage of ['baseline','tested'])labels['stage_'+stage]=T('x.chloride.stage.'+stage);for(const value of ['clear','precipitate'])labels['appearance_'+value]=T('x.chloride.'+value);labels.chlorideLimits=T('x.chloride.reportLimits');if(TASK.id==='k311-mixing')for(const stage of ['baseline','mixed'])labels['stage_'+stage]=T('x.mixing.stage.'+stage);for(const id of ['water','ethanol','hexane'])labels['layer_'+id]=T('x.solv_'+id);labels.layer_mixed=T('x.phaseSingle');labels.mixingLimits=T('x.mixing.reportLimits');for(const key of ['oneTwo','bothOne','bothTwo','twoOne'])labels['prediction_'+key]=T('x.mixing.predict.'+key);labels.designDescription=T('x.k311.designSaved');
  const text=format==='json'?JSON.stringify(report,null,2):reportMarkdown(report,labels),blob=new Blob([text],{type:format==='json'?'application/json;charset=utf-8':'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=TASK.id+'-report.'+(format==='json'?'json':'md');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function renderCard() {
@@ -3738,7 +3762,8 @@ function renderCard() {
   const status = h('p'); status.id = 'spillStatus'; status.setAttribute('aria-live', 'polite');
   const report = h('div', 'sample-report'); report.id = 'sampleReport'; report.hidden = true;
   const solidClean=h('button','btn',T('x.cleanSalt'));solidClean.type='button';solidClean.addEventListener('click',cleanSaltSpills);const solidStatus=h('p');solidStatus.id='solidStatus';solidStatus.setAttribute('aria-live','polite');
-  samples.append(label, select, inspect, cleanup, solidClean, status, solidStatus, report); c.append(samples); updateBenchStatus();
+  const wasteStatus=h('p');wasteStatus.id='pipetteWasteStatus';wasteStatus.setAttribute('aria-live','polite');
+  samples.append(label, select, inspect, cleanup, solidClean, status, solidStatus,wasteStatus, report); c.append(samples); updateBenchStatus();
   if(['k117-copper','k117-chloride','k311','k311-mixing'].includes(TASK.id)){const exports=h('div','report-actions');for(const format of ['md','json']){const b=h('button','btn',T('x.report.download.'+format));b.type='button';b.id='report-'+format;b.addEventListener('click',()=>downloadInvestigation(format));exports.append(b);}c.append(exports);}
   if (inspectionShown && inspectorOpen) inspectSample(vessels.find(v => v.letter === inspectedSample) || vessels[0]);
   if (instructorTab === 'procedure') {
@@ -3779,7 +3804,10 @@ function renderCard() {
     if(TASK.id==='k117-carbonate'){
       const group=h('section','activity');for(const stage of ['baseline','acid']){const b=h('button','btn',T('x.carbonate.record.'+stage));b.type='button';b.id='carbonate-'+stage;b.disabled=!!TASK.carbonateEvidence[stage]||TASK.reached;b.addEventListener('click',()=>recordCarbonate(stage));group.append(b);for(const r of TASK.carbonateEvidence[stage]||[])group.append(h('p',null,T('x.carbonate.measurement',{stage:T('x.carbonate.stage.'+stage),v:r.vessel,volume:fmt(r.volume,2),gas:fmt(r.co2Released,3),remaining:fmt(r.carbonRemaining,3),total:fmt(r.totalCarbon,3),appearance:T('x.carbonate.'+r.appearance)})));}c.append(group);
     }
+    if(TASK.id==='k117-neutralisation'){const group=h('section','activity');for(const stage of ['baseline','compared']){const b=h('button','btn',T('x.neutral.record.'+stage));b.type='button';b.id='neutral-'+stage;b.disabled=!!TASK.neutralEvidence[stage]||TASK.reached;b.addEventListener('click',()=>recordNeutral(stage));group.append(b);for(const r of TASK.neutralEvidence[stage]||[])group.append(h('p',null,T('x.neutral.measurement',{v:r.vessel,volume:fmt(r.volume,2),ph:fmt(r.pH,2),temp:fmt(r.temperature,2),delta:fmt(r.deltaTemperature,2)})));}c.append(group);}
     if(TASK.id==='k311-mixing'){
+      const prediction=h('section','activity'),select=h('select'),reason=h('textarea');select.id='mixing-prediction';select.setAttribute('aria-label',T('x.mixing.prediction'));select.append(new Option('—',''));for(const key of ['oneTwo','bothOne','bothTwo','twoOne'])select.append(new Option(T('x.mixing.predict.'+key),key));select.value=TASK.mixingPrediction?.prediction||TASK.mixingPredictionDraft;select.disabled=!!TASK.mixingPrediction;select.addEventListener('change',()=>TASK.mixingPredictionDraft=select.value);reason.id='mixing-reason';reason.maxLength=500;reason.setAttribute('aria-label',T('x.report.reason'));reason.value=TASK.mixingPrediction?.reason||TASK.mixingReason;reason.disabled=!!TASK.mixingPrediction;reason.addEventListener('input',()=>TASK.mixingReason=reason.value);const save=h('button','btn',T('x.mixing.savePrediction'));save.type='button';save.id='save-mixing-prediction';save.disabled=!!TASK.mixingPrediction;save.addEventListener('click',saveMixingPrediction);prediction.append(h('p',null,T('x.mixing.prediction')),select,reason,save);if(TASK.mixingEvidence.mixed)prediction.append(h('p',null,T(mixingPredictionSupported(TASK)?'x.mixing.predictionSupported':'x.mixing.predictionRevised')));c.append(prediction);
+
       const group=h('section','activity');for(const stage of ['baseline','mixed']){const b=h('button','btn',T('x.mixing.record.'+stage));b.type='button';b.id='mixing-'+stage;b.disabled=!!TASK.mixingEvidence[stage]||TASK.reached;b.addEventListener('click',()=>recordMixing(stage));group.append(b);for(const r of (TASK.mixingEvidence[stage]||[]).filter(r=>['A','B'].includes(r.vessel)))group.append(h('p',null,T('x.mixing.measurement',{stage:T('x.mixing.stage.'+stage),v:r.vessel,volume:fmt(r.volume,2),temp:fmt(r.temperature,1),phases:r.phaseCount,water:fmt(r.water,2),organic:fmt(r.organic,2)})));}c.append(group);
     }
     if(TASK.id==='k117-chloride'){
@@ -3791,7 +3819,7 @@ function renderCard() {
         for(const r of TASK.copperEvidence[stage]||[]) group.append(h('p',null,T('x.copper.measurement',{stage:T('x.copper.stage.'+stage),v:r.vessel,volume:fmt(r.volume,2),cu:fmt(r.copper,3),ppt:fmt(r.precipitate,4),ph:fmt(r.pH,2)})));
       } c.append(group);
     }
-    if (TASK.answer) { const A = TASK.answer, box = h('div', ['k311','k311-mixing','k117-carbonate','k117-copper','k117-chloride'].includes(TASK.id) ? 'ans solubility-answer' : 'ans'); box.append(h('div', 'cap', T('x.ansTitle')));
+    if (TASK.answer) { const A = TASK.answer, box = h('div', ['k311','k311-mixing','k117-neutralisation','k117-carbonate','k117-copper','k117-chloride'].includes(TASK.id) ? 'ans solubility-answer' : 'ans'); box.append(h('div', 'cap', T('x.ansTitle')));
       const optLabel = o => A.optKey ? T(A.optKey + o) : A.cat ? T('x.ans_' + o) : SOLF[o];
       for (const L of A.rows || Object.keys(TASK.key)) { const row = h('label', 'arow'); row.append(h('span', null, A.rowKey ? T(A.rowKey + L) : T('x.bottleL', { l: L })));
         const sel = document.createElement('select'); sel.append(new Option('—', '')); for (const o of (A.optsByRow && A.optsByRow[L] || A.opts)) sel.append(new Option(optLabel(o), o)); sel.value = TASK.picks[L] || ''; sel.disabled = TASK.reached;
@@ -4266,3 +4294,5 @@ Object.assign(window.__lab3d,{chlorideObservation,recordChloride,solidSpills,sol
 Object.assign(window.__lab3d,{miscibilityObservation,recordMixing,shakeBenchSample,JAR,loadSalt,discardSpatulaSalt,stockSaltInventory,updateSaltStock});
 
 Object.assign(window.__lab3d,{carbonateObservation,recordCarbonate});
+
+Object.assign(window.__lab3d,{discardPipette,pipetteWaste,pipetteWasteRoutes,neutralisationObservation,recordNeutral,saveMixingPrediction,makeMixingPrediction,mixingPredictionSupported});

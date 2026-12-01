@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {copperCycleObservation,makeSolubilityDesign,solubilityTrialRecord,chlorideObservation,miscibilityObservation,carbonateObservation} from './investigation_models.mjs';
+import {copperCycleObservation,makeSolubilityDesign,solubilityTrialRecord,chlorideObservation,miscibilityObservation,carbonateObservation,neutralisationObservation,makeMixingPrediction,mixingPredictionSupported} from './investigation_models.mjs';
 import {solubilityTrial} from './phase_state.mjs';
 const engine=vm.createContext({});vm.runInContext(fs.readFileSync(new URL('../lab/engine.js',import.meta.url),'utf8'),engine);
 const copper=()=>['A','B'].map(letter=>({letter,temp:22,solid:0,chem:{V:20,tot:{Cu:2,SO4:2,Cl:.2},solv:{},ind:{}}}));
@@ -78,4 +78,13 @@ test('new carbonate lab uses actual released CO2 and conserves carbon after visu
 test('carbonate evidence rejects missing baselines, acid/dose/control errors, lost carbon and contamination',()=>{
  const s=carbonate();carbonateEq(s);const baseline=carbonateObservation(s,'baseline');addAcid(s);assert.equal(carbonateObservation(s,'acid'),null);const valid=structuredClone(s);
  for(const mutate of [()=>s[1].chem.tot.Cl=4,()=>s[0].chem.V=25,()=>s[0].co2Released=0,()=>s[1].co2Released=.1,()=>s[0].chem.tot.Na=2,()=>s[0].chem.solv.ethanol=1,()=>s[1].held=true,()=>s[0].temp=50]){mutate();assert.equal(carbonateObservation(s,'acid',{baseline}),null);s.splice(0,2,...structuredClone(valid));}
+});
+
+const neutral=()=>['A','B'].map(letter=>({letter,temp:22,tilt:0,solid:0,neutPrev:0,chem:{V:20,tot:{Cl:2},solv:{},ind:{}}}));
+test('neutralisation lab records actual pH and a matched no-base thermal comparison',()=>{
+ const s=neutral();eq(s);const baseline=neutralisationObservation(s,'baseline');for(const v of s)v.chem.V=23;s[0].chem.tot.Na=1.5;s[0].neutPrev=1.5;s[0].temp+=1.5*57.3/(23*4.18);eq(s);const rows=neutralisationObservation(s,'compared',{baseline});assert.ok(rows);assert.ok(rows[0].pH>1.6&&rows[0].pH<1.8);assert.ok(rows[1].pH<1.1);assert.ok(rows[0].deltaTemperature>.8);assert.equal(rows[1].deltaTemperature,0);assert.equal(neutralisationObservation(s,'compared'),null);
+ const valid=structuredClone(s);for(const mutate of [()=>s[1].chem.tot.Na=2,()=>s[0].temp=22,()=>s[0].heatSource={},()=>s[0].chem.V=25,()=>s[0].chem.ind.univ=1]){mutate();eq(s);assert.equal(neutralisationObservation(s,'compared',{baseline}),null);s.splice(0,2,...structuredClone(valid));}
+});
+test('miscibility prediction locks an original claim and reason before transfer, preserves incorrect predictions and rejects late records',()=>{
+ const s=mixing(),task={mixingEvidence:{baseline:miscibilityObservation(s,'baseline')}};assert.equal(makeMixingPrediction(s,task,'oneTwo','short',0),null);const record=makeMixingPrediction(s,task,'bothTwo','I predict two phases in both because of their structures.',1);assert.ok(record);task.mixingPrediction=record;assert.equal(makeMixingPrediction(s,task,'oneTwo','A different claim after locking.',2),null);task.mixingEvidence.mixed=[{phaseCount:1},{phaseCount:2}];assert.equal(mixingPredictionSupported(task),false);task.mixingPrediction=null;task.mixingStarted=true;assert.equal(makeMixingPrediction(s,task,'oneTwo','After restoring the samples.',3),null);
 });

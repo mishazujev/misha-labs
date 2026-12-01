@@ -81,3 +81,23 @@ export function carbonateObservation(samples,stage,evidence={}){
  }
  return rows;
 }
+
+export function neutralisationObservation(samples,stage,evidence={}){
+ if(samples.length!==2||!['baseline','compared'].includes(stage)||stage==='compared'&&!evidence.baseline)return null;
+ const compared=stage==='compared',rows=[];
+ for(const [i,v]of samples.entries()){
+  if(!v||v.letter!=='AB'[i]||v.held||v.stowed||v.fly||v.tilt>=1||v.heatSource||v.heatSupport||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8)||!v.chem.eq)return null;
+  const c=v.chem;if(!near(c.V,compared?23:20,.1)||!near(c.tot.Cl||0,2,.02)||!near(c.tot.Na||0,compared&&!i?1.5:0,.02)||Object.entries(c.tot).some(([k,n])=>!['Cl','Na'].includes(k)&&n>1e-8)||[c.ind,c.solv].some(m=>Object.values(m||{}).some(n=>n>1e-8)))return null;
+  if(!(v.temp>=20&&v.temp<=30))return null;
+  if(!compared&&(v.temp>25||Math.abs(v.temp-samples[0].temp)>.3))return null;
+  const delta=compared?v.temp-evidence.baseline[i].temperature:0;
+  if(compared&&(!i?(c.eq.pH<1.5||c.eq.pH>1.85||delta<.25||delta>2||!near(v.neutPrev,1.5,.03)):(c.eq.pH<.9||c.eq.pH>1.3||Math.abs(delta)>.3)))return null;
+  rows.push({vessel:v.letter,volume:c.V,pH:c.eq.pH,temperature:v.temp,deltaTemperature:delta,sodium:c.tot.Na||0,chloride:c.tot.Cl,neutralised:v.neutPrev||0});
+ }
+ return rows;
+}
+export function makeMixingPrediction(samples,task,prediction,reason,recordedAt){
+ const text=String(reason||'').trim();if(task.mixingPrediction||task.mixingStarted||!task.mixingEvidence?.baseline||!miscibilityObservation(samples,'baseline')||!['oneTwo','bothOne','bothTwo','twoOne'].includes(prediction)||text.length<10||text.length>500)return null;
+ return {prediction,reason:text,recordedAt};
+}
+export function mixingPredictionSupported(task){if(!task.mixingPrediction||!task.mixingEvidence?.mixed||task.mixingEvidence.mixed.length<2)return null;const counts=task.mixingEvidence.mixed.slice(0,2).map(r=>r.phaseCount);const expected={oneTwo:[1,2],bothOne:[1,1],bothTwo:[2,2],twoOne:[2,1]}[task.mixingPrediction.prediction];return counts.every((n,i)=>n===expected[i]);}

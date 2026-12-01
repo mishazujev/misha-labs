@@ -15,6 +15,10 @@ test('chloride exports preserve blind labels and actual evidence without seriali
 });
 
 test('miscibility export preserves baseline/mixed inventory, shaking, learner explanation and bounded model limits',()=>{
- const task={id:'k311-mixing',reached:true,picks:{A:'one',B:'two',reason:'polarity'},mixingEvidence:{shaken:{A:true,B:true},baseline:[{vessel:'A',volume:20,water:20,organic:0,temperature:22,phaseCount:1,layers:[{id:'water',volume:20}]}],mixed:[{vessel:'B',volume:30,water:20,organic:10,temperature:22,phaseCount:2,layers:[{id:'water',volume:20},{id:'hexane',volume:10}]}]}};
+ const task={id:'k311-mixing',reached:true,picks:{A:'one',B:'two',reason:'polarity'},mixingPrediction:{prediction:'bothTwo',reason:'My original prediction',recordedAt:2},mixingEvidence:{shaken:{A:true,B:true},baseline:[{vessel:'A',volume:20,water:20,organic:0,temperature:22,phaseCount:1,layers:[{id:'water',volume:20}]}],mixed:[{vessel:'B',volume:30,water:20,organic:10,temperature:22,phaseCount:2,layers:[{id:'water',volume:20},{id:'hexane',volume:10}]}]}};
  const r=investigationReport(task,context),md=reportMarkdown(r);assert.equal(r.course,'K3');assert.deepEqual(r.skillIds,['K3-11']);assert.equal(r.observations.mixed[0].phaseCount,2);assert.equal(r.modelLimits.volumeContraction,false);assert.equal(r.shaking.B,true);assert.match(md,/hexane 10 mL/);assert.match(md,/Shaking recorded: A: yes; B: yes/);assert.match(md,/no contraction/);r.observations.mixed[0].layers[0].volume=99;assert.equal(task.mixingEvidence.mixed[0].layers[0].volume,20);assert.equal(r.units.water,'mL');
+});
+
+test('miscibility report retains the original prediction independently of final evidence',()=>{
+ const task={id:'k311-mixing',mixingPrediction:{prediction:'bothTwo',reason:'Original explanation',recordedAt:3},mixingEvidence:{mixed:[{phaseCount:1},{phaseCount:2}]}};const r=investigationReport(task,context);assert.equal(r.predictionSupported,false);assert.equal(r.preAdditionPrediction.reason,'Original explanation');task.mixingPrediction.reason='Changed';assert.equal(r.preAdditionPrediction.reason,'Original explanation');
 });

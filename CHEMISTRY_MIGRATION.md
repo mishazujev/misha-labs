@@ -46,3 +46,7 @@ Native Chloride detective (`k117-chloride`, K1-17 with a limited K1-18 choice), 
 ## 30 November review follow-up
 
 `chemistry/carbonate-reports-cleanup` extends PR #12 with native K1-17 carbonate/acid gas comparison (`k117-carbonate`, limited K1-18 equation choice) and K3-11 miscibility exports. Maintained sources were rebuilt; 57 numerical/language/deployment/host checks pass. Existing engine CO2 release is recorded cumulatively without changing equilibrium or bubble calculations. Fifty loose chemistry artifacts were relocated inside this project; supported browser checks and future evidence paths are project-local. See README and CHEMISTRY_WORKSPACE.md for hierarchy, browser evidence, archive manifest and limits. Pipette-discard waste accounting was deferred for the owner-requested cleanup and remains open. Unmerged/unpublished; no former-project generated page was copied.
+
+## 1 December review follow-up
+
+`chemistry/neutralisation-waste-predictions` extends PR #13 with native K1-17 Neutralisation or dilution? (`k117-neutralisation`), separate native pipette waste accounting and locked pre-transfer K3 miscibility predictions retained in reports. Maintained source was rebuilt; 61 checks pass. The former project stays read-only and no generated page was copied. See README for the full tree path, controlled partial-neutralisation protocol, browser evidence and remaining limits. Unmerged/unpublished.

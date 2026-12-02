@@ -50,3 +50,7 @@ Native Chloride detective (`k117-chloride`, K1-17 with a limited K1-18 choice), 
 ## 1 December review follow-up
 
 `chemistry/neutralisation-waste-predictions` extends PR #13 with native K1-17 Neutralisation or dilution? (`k117-neutralisation`), separate native pipette waste accounting and locked pre-transfer K3 miscibility predictions retained in reports. Maintained source was rebuilt; 61 checks pass. The former project stays read-only and no generated page was copied. See README for the full tree path, controlled partial-neutralisation protocol, browser evidence and remaining limits. Unmerged/unpublished.
+
+## 2 December review follow-up
+
+`chemistry/agcl-series-reports-stock` extends PR #14 with native K1-17 AgCl dose-series activity (`k117-agcl-series`), neutralisation JSON/Markdown exports and non-destructive stock-return rejection. Maintained source was rebuilt; 65 checks pass. The finite AgNO3 donor and matched water control are native apparatus, and actual equilibrium amounts conserve silver/chloride. All new artifacts remain project-local; no former-project generated page was copied. Full molecular graph editing remains unmigrated and is now the next shared K3-06 foundation plus one methane reference activity; legacy static K3.04/K3.05 IDs stay unchanged. See README for the full hierarchy, browser evidence and limitations. Unmerged/unpublished.

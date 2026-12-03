@@ -21,6 +21,9 @@ const publicFiles = new Set([
   join(root, "lab3d", "phase_state.mjs"),
   join(root, "lab3d", "investigation_models.mjs"),
   join(root, "lab3d", "investigation_reports.mjs"),
+  join(root, "lab3d", "molecule_graph.mjs"),
+  join(root, "lab3d", "molecule_panel.mjs"),
+  join(root, "lab3d", "molecule_text.mjs"),
   ...[
     "lab-biology.jpg",
     "lab-chemistry.jpg",

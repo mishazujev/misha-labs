@@ -2381,3 +2381,13 @@ for(const [i,lang]of ['en','et','ru','uk'].entries()) {
     "Записати: Третя добавка"
   ]
 };for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];})();
+// Dose-series report fields preserve model inventories, including donor C.
+for (const [lang, words] of Object.entries({
+ en:['Stage','Total silver','Total chloride','Dissolved silver','Dissolved chloride','Silver added','Donor volume','Donor silver remaining','Control water added','Recorded dose progression','Equilibrium inventories in mmol, not measured solid mass or filtered solution. No complexation, kinetic or photochemical model.'],
+ et:['Etapp','Hõbedat kokku','Kloriidi kokku','Lahustunud hõbe','Lahustunud kloriid','Lisatud hõbe','Doonori ruumala','Doonoris alles hõbe','Kontrollile lisatud vesi','Registreeritud lisamiste käik','Tasakaalulised ainehulgad millimoolides, mitte mõõdetud tahke aine mass ega filtreeritud lahus. Komplekside, kineetika ja fotokeemia mudel puudub.'],
+ ru:['Этап','Всего серебра','Всего хлорида','Растворённое серебро','Растворённый хлорид','Добавленное серебро','Объём донора','Серебро в доноре','Вода для контроля','Записанная последовательность добавлений','Равновесные количества в ммоль, не измеренная масса осадка или фильтрованный раствор. Без моделирования комплексов, кинетики и фотохимии.'],
+ uk:['Етап','Усього срібла','Усього хлориду','Розчинене срібло','Розчинений хлорид','Додане срібло','Об’єм донора','Срібло в донорі','Вода для контролю','Записана послідовність додавань','Рівноважні кількості в ммоль, не виміряна маса осаду чи фільтрований розчин. Без моделювання комплексів, кінетики та фотохімії.']
+})){
+ const keys=['stage','silverTotal','chlorideTotal','dissolvedSilver','dissolvedChloride','silverAdded','donorVolume','donorSilver','waterAdded','doseProgression'];
+ keys.forEach((key,i)=>I18N[lang]['x.report.'+key]=words[i]);I18N[lang]['x.agclSeries.reportLimits']=words[10];
+}

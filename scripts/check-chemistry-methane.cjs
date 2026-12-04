@@ -36,6 +36,8 @@ const { createServer } = require('node:net');
     await page.locator('#card .procedure-actions button').first().click();
     const leaf=page.locator('[data-lab-id="k306-methane"]');assert.equal(await leaf.count(),1);
     assert.deepEqual(await leaf.evaluate(e=>{const a=[];for(let n=e.parentElement;n;n=n.parentElement)if(n.matches('.labtree-node'))a.unshift(n.dataset.treeValue);return a;}),['high','organic','structure']);await leaf.locator('button.start').click();
+    async function downloadReport(format){const pending=page.waitForEvent('download');await page.locator('#report-'+format).click();const d=await pending;return readFileSync(await d.path(),'utf8');}
+    const partial=JSON.parse(await downloadReport('json'));assert.equal(partial.status,'in_progress');assert.deepEqual(partial.skillIds,['K3-06']);assert.equal(partial.course,'K3');assert.deepEqual(partial.molecule.atoms,[]);assert.equal(partial.evidence.reference,null);assert.equal(partial.path.length,4);
     const state=()=>page.evaluate(()=>JSON.parse(JSON.stringify(window.__lab3d.TASK.molecule)));
     const answer=async(shape='tetrahedral',electrons='fourPairs')=>{await page.locator('.ans select').nth(0).selectOption(shape);await page.locator('.ans select').nth(1).selectOption(electrons);await page.locator('.ans button').click();};
     const pair=async(a,b,button='bond')=>{await page.selectOption('#mol-atom-0',String(a));await page.selectOption('#mol-atom-1',String(b));await page.locator('#mol-'+button).click();};
@@ -61,8 +63,12 @@ const { createServer } = require('node:net');
     await answer('planar');assert.equal(await page.evaluate(()=>window.__lab3d.TASK.reached),false);
     await answer('tetrahedral','fourElectrons');assert.equal(await page.evaluate(()=>window.__lab3d.TASK.reached),false);
     await answer();assert.equal(await page.evaluate(()=>window.__lab3d.TASK.reached),true);assert.ok(await page.locator('#mol-add-C').isDisabled());
-    await page.locator('#mol-canvas').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(screenshots,'chemistry-dec3-methane.png'),fullPage:true});
-    await page.setViewportSize({width:390,height:844});await page.locator('#mol-view-dots').click();await page.locator('#molecule-panel svg').scrollIntoViewIfNeeded();const bounds=await page.locator('#molecule-panel').boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=390);await page.screenshot({path:path.join(screenshots,'chemistry-dec3-methane-mobile.png'),fullPage:true});
+
+    const graphBefore=await state();const completed=JSON.parse(await downloadReport('json'));assert.equal(completed.status,'complete');assert.equal(completed.evidence.ready,true);assert.equal(completed.evidence.summary.formula,'CH4');assert.equal(completed.molecule.bonds.length,4);assert.equal(completed.evidence.reference.angle,109.5);assert.deepEqual(completed.answers,{shape:'tetrahedral',electrons:'fourPairs'});assert.deepEqual(completed.path,['High school','Organic chemistry','Molecular structure and isomerism','Build methane, compare representations']);
+    for(const lang of ['et','ru','uk','en']){await page.selectOption('#lang',lang);const md=await downloadReport('md');assert.ok(!/x\.(molReport|report|mol)\./.test(md));assert.ok(md.includes('CH4'));assert.ok(md.includes('109.5'));assert.ok(md.includes('K3-06'));const json=JSON.parse(await downloadReport('json'));assert.equal(json.language,lang);assert.deepEqual(json.molecule,completed.molecule);assert.deepEqual(json.evidence,completed.evidence);assert.equal(json.path.length,4);}
+    assert.deepEqual(await state(),graphBefore);
+    await page.locator('#mol-canvas').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(screenshots,'chemistry-dec4-methane.png'),fullPage:true});
+    await page.setViewportSize({width:390,height:844});await page.locator('#mol-view-dots').click();await page.locator('#molecule-panel svg').scrollIntoViewIfNeeded();const bounds=await page.locator('#molecule-panel').boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=390);await page.screenshot({path:path.join(screenshots,'chemistry-dec4-methane-mobile.png'),fullPage:true});
     await page.locator('#reset').click();assert.equal((await state()).atoms.length,0);assert.equal((await state()).rotated,false);assert.equal(await page.evaluate(()=>window.__lab3d.TASK.reached),false);assert.equal(await page.locator('#mol-canvas').count(),0);
     assert.deepEqual(errors,[]);console.log(JSON.stringify({nativeLab:'k306-methane',path:['high','organic','structure'],graph:before,mobileBounds:bounds,errors},null,2));
   }finally{if(browser)await browser.close();child.kill();}

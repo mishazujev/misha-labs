@@ -2,7 +2,25 @@
 
 **Public Chemistry lab:** <https://labs.mishazujev.com/chemistry/lab3d/lab3d.html>
 
-## Current development — 3 December 2026
+## Current development — 4 December 2026
+
+**New daily lab: Build water, explain its bent shape**, native catalogue/task `k306-water`, confirmed **K3-06**, at **High school → Organic chemistry → Molecular structure and isomerism → Build water, explain its bent shape**. Learners build H2O, distinguish bonding from lone pairs and explain why its molecular shape and reference angle differ from methane.
+
+Implemented on `chemistry/water-builder-methane-reports`, stacked on [draft PR #16](https://github.com/mishazujev/misha-labs/pull/16). Review link will be recorded after opening the draft. Earlier drafts #5–#16 remain unmerged/unpublished. Main and owner physics assets are preserved. No merge or deployment is included; the last independently verified chemistry release remains the 22 November baseline.
+
+- [x] **Oxygen and water graph foundation.** Shared explicit C/H/O single-bond editing now enforces O ≤ 2 alongside C ≤ 4/H ≤ 1. Water recognition requires exactly one O, two H, two bonds and one connected saturated graph. Formula, shared pairs and view evidence derive from actual graph state. Two oxygen lone pairs are supplied only for validated neutral H2O; incomplete/unsupported graphs do not receive a general Lewis structure. Graph-ID-based positions preserve the correct oxygen centre even when a learner adds H first. Existing reference data supply 104.5° water and approximately 109.5° methane; no general geometry/force solver is claimed.
+- [x] **Distinct K3-06 water investigation.** Native tree launch, empty O/H palette, atom/bond correction, structural/electron-dot/rotatable bent 3D views, translated feedback and reset/retry are included. The electron-dot reference distinguishes four bonding electrons from four lone-pair electrons. Completion requires connected H2O, all three current views, actual rotation and correct shape/lone-pair/angle-comparison explanations. Invalid valence, extra/disconnected H, self/duplicate bonds, premature/wrong answers and repaired-graph evidence invalidation are checked. Pointer rotation and the keyboard rotation button both work. Methane's C/H palette, assessment and legacy K3.04/K3.05 remain intact.
+- [x] **Native methane report export.** Partial/completed JSON and Markdown preserve explicit atom IDs/elements/bonds, current formula/connectivity/shared pairs, graph revision, current view/rotation evidence, learner answers, full catalogue path and K3-06 only. Validated graphs include the idealised methane reference; partial/invalid graphs have no asserted reference geometry. Reports are independent snapshots and do not change the molecule. EN/ET/RU/UK downloads distinguish reference angles from measured data or calculated forces.
+
+**Verification:** all required suites plus 69 numerical/language/deployment/host checks pass; maintained HTML rebuilt and 29 production files packaged. Numerical checks cover oxygen valence, unchanged invalid edits, H-first graph identity, 104.5° geometry, target-specific evidence and independent methane reports. Packaged Chrome covers the new native water leaf's three ancestors, actual atom/bond interactions, two shared/two lone pairs, live canvas rotation, missing observations, wrong/correct explanations, repair/reset, four languages and 390 px mobile bounds. Methane partial/completed JSON and four-language Markdown downloads preserve the graph and current evidence. All eight packaged Chrome scenarios pass: water, methane/reports, catalogue, AgCl, neutralisation, copper/K3-11, chloride and miscibility. Desktop/mobile screenshots inspected; screenshots, downloads and logs stay inside ignored project-local artifacts.
+
+**Scope and remaining work:** explicit neutral C/H/O single bonds with methane and water references only; no automatic lone-pair or geometry prediction for arbitrary molecules. Water dots are a schematic, not an electron-density map. Ethane/ethanol, multiple bond orders, condensed formulas, functional groups, K3-07 editing and water report export remain open. Broader cabinet/granular migration, general partitioning and save/resume remain unfinished.
+
+**Next three developer actions:** add a bounded graph-driven ethane reference with two tetrahedral carbon centres; deliver a distinct K3-06 **Build ethane, compare two carbon centres** lab under the same high-school organic chemistry structure topic; extend molecular reports to the water investigation, preserving lone-pair/current-view evidence and its reference-model limits. Keep other molecular variants unchecked. **User attention:** review the draft chain before authorizing a chemistry release; the existing K3-19 curriculum decision remains unresolved.
+
+---
+
+## Earlier review batch — 3 December 2026
 
 **New daily lab: Build methane, compare representations**, native catalogue/task `k306-methane`, confirmed **K3-06**, at **High school → Organic chemistry → Molecular structure and isomerism → Build methane, compare representations**. Learners build the actual molecule; its graph drives the diagrams, 3D reference and assessment. Existing legacy K3.04/K3.05 entries keep their IDs and behaviour.
 

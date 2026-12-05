@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {editMolecule,moleculeSummary,visitMoleculeView,methanePositions,waterPositions} from './molecule_graph.mjs';
+import {editMolecule,moleculeSummary,visitMoleculeView,methanePositions,waterPositions,ethanePositions,ethaneCentres,visitCarbonCentre} from './molecule_graph.mjs';
 
 export function mountMoleculePanel(parent,task,t){
- const g=task.molecule,target=task.id==='k306-water'?'water':'methane';let view=task.moleculeView||'structural',disposeView=()=>{},selected=[null,null],feedback='';
+ const g=task.molecule,target=task.id==='k306-water'?'water':task.id==='k306-ethane'?'ethane':'methane';let view=task.moleculeView||'structural',disposeView=()=>{},selected=[null,null],feedback='';
  const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
  const root=el('section');root.className='activity molecule-panel';root.id='molecule-panel';parent.append(root);
  const button=(key,id,fn)=>{const b=el('button',t(key));b.type='button';b.className='btn';b.id='mol-'+id;b.disabled=task.reached;b.addEventListener('click',fn);return b;};
@@ -24,12 +24,17 @@ export function mountMoleculePanel(parent,task,t){
   bonds.append(button('bond','bond',()=>edit('addBond',...selected)),button('unbond','unbond',()=>edit('deleteBond',...selected)),button('delete','delete',()=>edit('deleteAtom',selected[0])));root.append(bonds);
   const summary=moleculeSummary(g);root.append(el('p',t('summary')+': '+summary.formula+' · '+t('components')+': '+summary.components+' · '+t('pairs')+': '+summary.pairs+' ('+summary.electrons+' e⁻)'));
   if(target==='water'&&summary.water){const pairs=el('p',t('lonePairs'));pairs.id='mol-lone-pairs';root.append(pairs);}
+  if(target==='ethane'&&summary.ethane){
+   const centres=el('div');centres.id='mol-centres';
+   for(const c of ethaneCentres(g)){const b=button('inspectCentre','centre-'+c.id,()=>{visitCarbonCentre(g,c.id);task.moleculeCentre=c.id;redraw();});b.textContent+=(g.centres[c.id]===g.revision?' ✓':'')+' C · '+c.id;b.setAttribute('aria-pressed',String(task.moleculeCentre===c.id));centres.append(b);}
+   const centre=ethaneCentres(g).find(c=>c.id===task.moleculeCentre);if(centre){const description=el('p',t('centre')+' C · '+centre.id+': '+t('neighbours')+' '+centre.neighbours.join(', ')+' · '+t('localShape'));description.id='mol-centre-description';centres.append(description);}root.append(centres);
+  }
   const status=el('p',t(feedback||'help'));status.id='mol-status';status.setAttribute('role','status');root.append(status);
   const tabs=el('div');tabs.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
   for(const v of ['structural','dots','space']){const b=button(v,'view-'+v,()=>{view=v;task.moleculeView=v;redraw();});b.disabled=false;b.setAttribute('aria-pressed',String(v===view));tabs.append(b);}root.append(tabs);
   visitMoleculeView(g,view,target);
   if(view==='space'){
-   const positions=target==='water'?waterPositions(g):methanePositions(g);if(!positions){root.append(el('p',t('finish')));return;}
+   const positions=target==='water'?waterPositions(g):target==='ethane'?ethanePositions(g):methanePositions(g);if(!positions){root.append(el('p',t('finish')));return;}
    root.append(el('p',t('geometry')));
    const host=el('div');host.style.cssText='width:100%;height:230px;min-width:0;background:#e8eef5;border-radius:8px;touch-action:none';root.append(host);
    const scene=new THREE.Scene();scene.background=new THREE.Color('#e8eef5');
@@ -37,7 +42,7 @@ export function mountMoleculePanel(parent,task,t){
    const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.domElement.id='mol-canvas';renderer.domElement.setAttribute('aria-label',t('space'));host.append(renderer.domElement);
    const controls=new OrbitControls(camera,renderer.domElement);controls.enablePan=false;controls.minDistance=4;controls.maxDistance=12;
    const model=new THREE.Group();scene.add(model,new THREE.HemisphereLight(0xffffff,0x444466,3));
-   for(const a of g.atoms){const sphere=new THREE.Mesh(new THREE.SphereGeometry(a.element==='H'?.27:.4,24,16),new THREE.MeshStandardMaterial({color:a.element==='O'?0xd84444:a.element==='C'?0x303b4f:0xffffff,roughness:.65}));sphere.position.fromArray(positions.get(a.id));model.add(sphere);}
+   for(const a of g.atoms){const sphere=new THREE.Mesh(new THREE.SphereGeometry(a.element==='H'?.27:.4,24,16),new THREE.MeshStandardMaterial({color:target==='ethane'&&task.moleculeCentre===a.id?0x7549ac:a.element==='O'?0xd84444:a.element==='C'?0x303b4f:0xffffff,roughness:.65}));sphere.position.fromArray(positions.get(a.id));model.add(sphere);}
    for(const [a,b]of g.bonds){const start=new THREE.Vector3(...positions.get(a)),end=new THREE.Vector3(...positions.get(b)),dir=end.clone().sub(start);const bond=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,dir.length(),12),new THREE.MeshStandardMaterial({color:0x70849b}));bond.position.copy(start.add(end).multiplyScalar(.5));bond.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());model.add(bond);}
    const render=()=>renderer.render(scene,camera);let interacting=false;const lastDirection=camera.position.clone().normalize();
    controls.addEventListener('start',()=>interacting=true);controls.addEventListener('end',()=>interacting=false);controls.addEventListener('change',()=>{const direction=camera.position.clone().sub(controls.target).normalize();if(interacting&&!task.reached&&direction.distanceTo(lastDirection)>1e-5)g.rotated=true;lastDirection.copy(direction);render();});
@@ -48,10 +53,11 @@ export function mountMoleculePanel(parent,task,t){
    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 320 260');svg.style.cssText='display:block;width:100%;max-height:260px;background:#eef3f8;border-radius:8px';svg.setAttribute('role','img');svg.setAttribute('aria-label',t(view)+' · '+summary.formula);
    const positions=new Map(g.atoms.map((a,i)=>[a.id,i===0?[160,130]:[160+105*Math.cos((i-1)*Math.PI*2/Math.max(1,g.atoms.length-1)),130+85*Math.sin((i-1)*Math.PI*2/Math.max(1,g.atoms.length-1))]]));
    if(target==='water'&&summary.water){const oxygen=g.atoms.find(a=>a.element==='O');positions.set(oxygen.id,[160,105]);g.atoms.filter(a=>a.element==='H').forEach((a,i)=>positions.set(a.id,[i?250:70,175]));}
+   if(target==='ethane'&&summary.ethane)ethaneCentres(g).forEach((c,i)=>{positions.set(c.id,[i?215:105,130]);c.hydrogens.forEach((id,j)=>positions.set(id,[i?[275,290,275][j]:[45,30,45][j],[50,130,215][j]]));});
    const shape=(tag,attrs,text)=>{const n=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text)n.textContent=text;svg.append(n);};
    for(const[a,b]of g.bonds){const[x1,y1]=positions.get(a),[x2,y2]=positions.get(b);if(view==='structural')shape('line',{x1,y1,x2,y2,stroke:'#425778','stroke-width':3});else{const x=(x1+x2)/2,y=(y1+y2)/2;for(const dx of [-5,5])shape('circle',{cx:x+dx,cy:y,r:3.5,fill:'#425778'});}}
    if(view==='dots'&&target==='water'&&summary.water){for(const x of [140,180])for(const dx of [-4,4])shape('circle',{cx:x+dx,cy:65,r:3.5,fill:'#7549ac','data-electrons':'lone-pair'});root.append(el('p',t('dotLegend')));}
-   for(const a of g.atoms){const[x,y]=positions.get(a.id);shape('circle',{cx:x,cy:y,r:19,fill:a.element==='O'?'#f8d4d4':a.element==='C'?'#d3dfed':'white',stroke:'#425778'});shape('text',{x,y:y+5,'text-anchor':'middle',fill:'#17283c','font-size':16},a.element);shape('text',{x,y:y+33,'text-anchor':'middle',fill:'#425778','font-size':11},String(a.id));}root.append(svg);
+   for(const a of g.atoms){const[x,y]=positions.get(a.id);shape('circle',{cx:x,cy:y,r:19,fill:target==='ethane'&&task.moleculeCentre===a.id?'#d9c8ee':a.element==='O'?'#f8d4d4':a.element==='C'?'#d3dfed':'white',stroke:'#425778'});shape('text',{x,y:y+5,'text-anchor':'middle',fill:'#17283c','font-size':16},a.element);shape('text',{x,y:y+33,'text-anchor':'middle',fill:'#425778','font-size':11},String(a.id));}root.append(svg);
   }
  }
  draw();return ()=>disposeView();

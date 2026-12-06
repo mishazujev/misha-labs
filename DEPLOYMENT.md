@@ -4,6 +4,14 @@ The Labs site follows the same deployment pattern as `classroom.mishazujev.com`:
 
 The workflow deliberately does not use `rsync --delete`. The private `.data/lab-analytics.sqlite` database on Zone is therefore never uploaded, deleted, or replaced.
 
+## Verified release - 6 December 2026
+
+The owner requested deployment of pending Chemistry updates. PRs #5-#18 were consolidated through their review branches and merged into current main, preserving the owner physics assets. The [feature deployment](https://github.com/mishazujev/misha-labs/actions/runs/47614804046) succeeded at `9daf4277fcb517be66f4281e3fe2bcd1d12b218f`. Live verification found a missing mobile viewport declaration; [PR #19](https://github.com/mishazujev/misha-labs/pull/19) corrects initial phone layout and adds a true mobile-startup regression. The [corrected deployment](https://github.com/mishazujev/misha-labs/actions/runs/47615389357) succeeded at `b198ff87fd44f4b796bc92825de1b0ac32236785`.
+
+Configuration validation, tests, SSH identity verification, upload, PM2 restart and public route checks passed. Independent checks matched live HTML and all eleven imported modules to the deployed Git source with LF-normalised SHA256; the hub, Chemistry route and media routes were healthy. Live desktop and true mobile contexts completed/reset the ethane task, switched all four languages and downloaded a water report without page errors. The initial mobile layout/visual viewport is now 390 px in the 390 px device test. The complete candidate passed all required suites, 71 node checks and all fourteen packaged browser scenarios; the viewport follow-up passed the updated initial-mobile catalogue test.
+
+The release leaves server-managed analytics data in place; live checks intercepted analytics requests to avoid adding test student records. All evidence is inside ignored `artifacts/chemistry/`. This authorization covers this release and its deployment correction; future chemistry feature releases still require authorization. The configuration and operational instructions below remain applicable.
+
 ## Deployment access — 22 November 2026
 
 The seven production variables below, `ZONE_SSH_PRIVATE_KEY` and `ZONE_SSH_KEY_PASSPHRASE` are configured in the GitHub `production` environment. A dedicated Labs key was created with the owner's approval; its private half is stored only in GitHub. The owner enabled its public half for `virt71341` in Zone and supplied the server's Ed25519 SHA256 fingerprint from Zone's SSH panel.

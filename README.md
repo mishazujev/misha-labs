@@ -2,11 +2,23 @@
 
 **Public Chemistry lab:** <https://labs.mishazujev.com/chemistry/lab3d/lab3d.html>
 
-## Current development — 5 December 2026
+## Published release - 6 December 2026
+
+The owner authorized deployment of the pending updates. **PRs #5 through #18 are merged and published** at the [live Chemistry lab](https://labs.mishazujev.com/chemistry/lab3d/lab3d.html). The release includes the structured catalogue, sample/phase/transfer controls, native K1/K3 investigations, methane/water/ethane builders and verified report exports. Existing physics assets are preserved; deployment does not replace server-managed analytics data.
+
+The [feature deployment](https://github.com/mishazujev/misha-labs/actions/runs/47614804046) succeeded at `9daf4277fcb517be66f4281e3fe2bcd1d12b218f`. Independent live verification found a missing mobile viewport setting, which made phones use a 980 px layout. [PR #19](https://github.com/mishazujev/misha-labs/pull/19) adds the standard device viewport and a real initial-touch-device regression. Its [corrected deployment](https://github.com/mishazujev/misha-labs/actions/runs/47615389357) succeeded at `b198ff87fd44f4b796bc92825de1b0ac32236785`.
+
+**Verification:** all required suites plus 71 numerical/language/deployment/host checks and all 14 maintained packaged Chrome scenarios pass for the combined release; the viewport follow-up additionally passes the updated catalogue and initial-mobile-startup scenario. Independent public checks match the live HTML and all 11 imported production modules to the deployed source (SHA256 with LF-normalised text). Live desktop and true 390 px mobile contexts both launch ethane through the correct tree, complete its actual graph/centre/view/rotation assessment, reset, switch EN/ET/RU/UK and download the water report without page errors. The mobile layout and visual viewport are both 390 px. Screenshots inspected; evidence remains under ignored project-local artifacts. Live verification intercepts analytics requests rather than adding production student records.
+
+This was a release of existing work, **not a new daily lab or a completed 6 December development batch**. The next three developer actions remain ammonia graph support, a distinct native ammonia investigation and ethane report export. K3-19 remains an owner curriculum decision. Future feature releases require their own authorization. Older dated entries describe the review state at that time; this release supersedes their pending/unpublished labels for PRs #5-#18.
+
+---
+
+## Latest completed daily batch — 5 December 2026
 
 **New daily lab: Build ethane, compare two carbon centres**, native catalogue/task `k306-ethane`, confirmed **K3-06**, at **High school → Organic chemistry → Molecular structure and isomerism → Build ethane, compare two carbon centres**. Learners build the C–C link and six C–H bonds, inspect each carbon's actual neighbours and distinguish local four-bond geometry from the molecule's seven shared pairs.
 
-Implemented on `chemistry/ethane-builder-water-reports`, stacked on [draft PR #17](https://github.com/mishazujev/misha-labs/pull/17). See [draft PR #18](https://github.com/mishazujev/misha-labs/pull/18), unmerged/unpublished. Earlier drafts #5–#17 remain unmerged/unpublished. Main and owner physics assets are preserved. No merge or deployment is included; the last independently verified chemistry release remains the 22 November baseline.
+Implemented on `chemistry/ethane-builder-water-reports` in [PR #18](https://github.com/mishazujev/misha-labs/pull/18), then merged and published with dependencies #5-#17 in the 6 December release above. Historical review branches remain available as evidence.
 
 - [x] **Bounded ethane graph reference.** Connected saturated C2H6 is recognised from actual explicit C/H single bonds. Both carbon neighbourhoods derive from graph IDs, each with three H and one C. One idealised staggered 3D reference places four bond directions tetrahedrally at each centre; sizes are illustrative. Disconnected CH3 fragments, extra atoms and unsupported structures receive no ethane geometry. All edits invalidate view, rotation and centre-inspection evidence. Methane/water and C/H/O valence limits remain intact.
 - [x] **Distinct K3-06 ethane investigation.** Native tree launch, empty C/H palette, atom/bond correction, structural/electron-dot/rotatable 3D views, per-carbon inspection/highlighting, translated instructions and reset/retry are included. Completion requires connected C2H6, inspection of both current carbon centres, all three current views, actual rotation and correct shape/shared-pair/neighbour explanations. Seven pairs/fourteen bonding electrons are counted once across the whole graph. Missing C–C linkage, extra H, invalid valence, missing inspections, premature/wrong answers and repaired-graph evidence invalidation are checked. Pointer and keyboard rotation are supported. Existing methane/water activities and legacy K3.04/K3.05 stay intact.
@@ -16,7 +28,7 @@ Implemented on `chemistry/ethane-builder-water-reports`, stacked on [draft PR #1
 
 **Scope and remaining work:** explicit neutral C/H/O single bonds with methane, water and one ethane reference. The ethane model supplies local tetrahedral geometry, not force minimisation, conformational energy, arbitrary molecular geometry or measured bond lengths. Ethanol, ammonia, multiple bond orders, condensed formulas, functional groups, K3-07 editing and ethane report export remain open. Broader cabinet/granular migration, general partitioning and save/resume remain unfinished.
 
-**Next three developer actions:** extend shared editing to neutral ammonia (N valence three, one reference lone pair and the existing 107° pyramidal model); deliver a distinct K3-06 **Build ammonia, compare atoms and electron pairs** lab under the same high-school organic chemistry structure topic; export ethane graphs with both carbon neighbourhoods and current inspection/view/rotation evidence. Preserve existing reference labs and keep broader variants unchecked. **User attention:** review the draft chain before authorizing a chemistry release; the existing K3-19 curriculum decision remains unresolved.
+**Next three developer actions:** extend shared editing to neutral ammonia (N valence three, one reference lone pair and the existing 107° pyramidal model); deliver a distinct K3-06 **Build ammonia, compare atoms and electron pairs** lab under the same high-school organic chemistry structure topic; export ethane graphs with both carbon neighbourhoods and current inspection/view/rotation evidence. Preserve existing reference labs and keep broader variants unchecked. **User attention:** the existing K3-19 curriculum decision remains unresolved. The pending release is published; future feature releases need separate authorization.
 
 ---
 

@@ -1828,3 +1828,566 @@ for(const [i,lang]of ['en','et','ru','uk'].entries()) {
 };for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];})();
 
 (()=>{const rows={vessel:['Vessel','Anum','Сосуд','Посудина'],volume:['Volume','Ruumala','Объём','Об’єм'],temperature:['Temperature','Temperatuur','Температура','Температура'],dose:['Salt dose','Soola kogus','Навеска соли','Наважка солі'],dissolved:['Dissolved','Lahustunud','Растворено','Розчинено'],residue:['Residue','Jääk','Остаток','Залишок'],copper:['Total Cu','Cu üldkogus','Всего Cu','Усього Cu'],precipitate:['Precipitate','Sade','Осадок','Осад'],pH:['Model pH','Mudeli pH','pH модели','pH моделі'],status_complete:['Complete','Lõpetatud','Завершено','Завершено'],status_in_progress:['In progress','Pooleli','В процессе','У процесі']};for(const [i,lang]of ['en','et','ru','uk'].entries())for(const [key,values]of Object.entries(rows))I18N[lang]['x.report.'+key]=values[i];})();
+
+(()=>{const rows={
+  "mixing.title": [
+    "Water and organic solvents: one phase or two?",
+    "Vesi ja orgaanilised lahustid: üks või kaks faasi?",
+    "Вода и органические растворители: одна фаза или две?",
+    "Вода й органічні розчинники: одна фаза чи дві?"
+  ],
+  "mixing.goal": [
+    "K3-11 · Compare ethanol and hexane mixing with water and explain the difference from molecular structure.",
+    "K3-11 · Võrdle etanooli ja heksaani segunemist veega ning selgita erinevust molekuli ehitusega.",
+    "K3-11 · Сравните смешивание этанола и гексана с водой и объясните различие строением молекул.",
+    "K3-11 · Порівняйте змішування етанолу й гексану з водою та поясніть відмінність будовою молекул."
+  ],
+  "mixing.desc": [
+    "Matched water samples, controlled solvent additions, shaking, phase observations and a structure-based conclusion.",
+    "Võrdsed veeproovid, kontrollitud lahustikogused, loksutamine, faaside vaatlus ja ehitusel põhinev järeldus.",
+    "Равные пробы воды, заданные добавки растворителей, встряхивание, наблюдение фаз и вывод о строении.",
+    "Однакові проби води, контрольовані добавки розчинників, струшування, спостереження фаз і висновок про будову."
+  ],
+  "mixing.steps": [
+    "Wear goggles and gloves; switch on the hood fan. Keep solvents away from flames and heating. A and B each contain 20 mL water; C contains 20 mL pure ethanol and D 20 mL hexane in this reference simulation.|Record the matched water baselines before adding anything. Keep the samples at 20–25 °C and at the same temperature.|Use the 10 mL pipette to transfer exactly 10 mL from C into A. Empty and rinse the pipette into the sink, then transfer exactly 10 mL from D into B. Keep the remaining donor samples; use the same water and solvent volumes in both comparisons.|Select A in Inspect sample and press Shake sample, then do the same for B. Wait for B to separate and refresh its inspection. Record the settled mixtures. A and B must each contain 30 mL.|Choose the observed number of phases in A and B, then a structure-based explanation. Ethanol has a polar OH group that can hydrogen-bond with water; hexane is nonpolar. Density determines layer order, not whether liquids mix.|This binary room-temperature model uses additive volumes and neglects mutual solubility and contraction. One phase is not proof of a chemical reaction. Other solvents and ratios need their own evidence. Start over clears the trial.",
+    "Pane ette kaitseprillid ja kätte kindad; lülita sisse tõmbekapi ventilaator. Hoia lahustid eemal leegist ja kuumutamisest. A ja B sisaldavad kumbki 20 mL vett, C 20 mL puhast etanooli ja D 20 mL heksaani selles mudelkatses.|Salvesta võrdsed veeproovid enne lisamist. Hoia proovide temperatuur sama ja vahemikus 20–25 °C.|Kanna 10 mL pipetiga täpselt 10 mL C-st A-sse. Tühjenda ja loputa pipett kraanikaussi, siis kanna täpselt 10 mL D-st B-sse. Säilita lähteproovide jäägid; kasuta mõlemas võrdluses võrdseid vee- ja lahustikoguseid.|Vali proovi vaatest A ja vajuta Loksuta proovi, seejärel tee sama B-ga. Oota B kihistumist ja värskenda vaatlust. Salvesta rahunenud segud. A ja B peavad sisaldama kumbki 30 mL.|Vali A ja B vaadeldud faaside arv ning ehitusel põhinev seletus. Etanooli polaarne OH-rühm saab moodustada veega vesiniksidemeid; heksaan on mittepolaarne. Tihedus määrab kihtide järjekorra, mitte segunemise.|Toatemperatuuri kahekomponentne mudel liidab ruumalad ning eirab vastastikust lahustuvust ja kontraktsiooni. Üks faas ei tõesta keemilist reaktsiooni. Muud lahustid ja vahekorrad vajavad eraldi tõendeid. Alusta uuesti kustutab katse.",
+    "Наденьте очки и перчатки, включите вентилятор вытяжки. Держите растворители вдали от огня и нагрева. В A и B по 20 мл воды; C содержит 20 мл чистого этанола, D — 20 мл гексана в этой модельной работе.|Запишите исходные равные пробы воды до добавок. Поддерживайте одинаковую температуру 20–25 °C.|Пипеткой на 10 мл перенесите ровно 10 мл из C в A. Опорожните и промойте пипетку в раковину, затем перенесите ровно 10 мл из D в B. Сохраните остатки исходных проб; сравнивайте равные объёмы воды и растворителя.|Выберите A в просмотре пробы и нажмите Встряхнуть пробу, затем повторите для B. Дождитесь разделения B и обновите просмотр. Запишите установившиеся смеси. В A и B должно быть по 30 мл.|Выберите наблюдаемое число фаз в A и B и объяснение через строение молекул. Полярная OH-группа этанола образует водородные связи с водой; гексан неполярен. Плотность задаёт порядок слоёв, а не смешиваемость.|Модель двух компонентов при комнатной температуре складывает объёмы и не учитывает взаимную растворимость и контракцию. Одна фаза не доказывает химическую реакцию. Для других растворителей и соотношений нужны отдельные данные. Начать заново очищает опыт.",
+    "Надягніть окуляри й рукавички, увімкніть вентилятор витяжки. Тримайте розчинники подалі від вогню й нагрівання. У A та B по 20 мл води; C містить 20 мл чистого етанолу, D — 20 мл гексану в цьому модельному досліді.|Запишіть початкові однакові проби води до добавок. Підтримуйте однакову температуру 20–25 °C.|Піпеткою на 10 мл перенесіть рівно 10 мл із C до A. Спорожніть і промийте піпетку в раковину, потім перенесіть рівно 10 мл із D до B. Збережіть залишки вихідних проб; порівнюйте однакові об’єми води й розчинника.|Виберіть A у перегляді проби й натисніть Струсити пробу, потім повторіть для B. Зачекайте розділення B й оновіть перегляд. Запишіть усталені суміші. У A та B має бути по 30 мл.|Виберіть спостережуване число фаз у A та B і пояснення через будову молекул. Полярна OH-група етанолу утворює водневі зв’язки з водою; гексан неполярний. Густина визначає порядок шарів, а не змішуваність.|Модель двох компонентів за кімнатної температури додає об’єми й не враховує взаємну розчинність і контракцію. Одна фаза не доводить хімічної реакції. Для інших розчинників і співвідношень потрібні окремі дані. Почати знову очищає дослід."
+  ],
+  "mixing.start": [
+    "Record the clean baselines first.",
+    "Salvesta esmalt puhtad lähteproovid.",
+    "Сначала запишите чистые исходные пробы.",
+    "Спочатку запишіть чисті вихідні проби."
+  ],
+  "mixing.done": [
+    "Observed: ethanol/water forms one phase; hexane/water forms two. The structure-based conclusion matches your evidence.",
+    "Vaadeldud: etanool/vesi annab ühe, heksaan/vesi kaks faasi. Ehitusel põhinev järeldus vastab tõenditele.",
+    "Наблюдение: этанол/вода — одна фаза, гексан/вода — две. Вывод о строении согласуется с данными.",
+    "Спостереження: етанол/вода — одна фаза, гексан/вода — дві. Висновок про будову узгоджується з даними."
+  ],
+  "mixing.sensory": [
+    "Observe phases; do not smell or taste solvents.",
+    "Vaatle faase; ära nuusuta ega maitse lahusteid.",
+    "Наблюдайте фазы; не нюхайте и не пробуйте растворители.",
+    "Спостерігайте фази; не нюхайте й не куштуйте розчинники."
+  ],
+  "mixing.notReady": [
+    "Use PPE and the fan. Check the recorded baseline, clean samples, matched volumes and temperatures, both shakes and settled B. Keep donor residues.",
+    "Kasuta kaitsevahendeid ja ventilaatorit. Kontrolli lähteproovi kirjet, puhtust, võrdseid koguseid ja temperatuure, mõlema proovi loksutamist ning B kihistumist. Säilita lähteproovide jäägid.",
+    "Нужны СИЗ и вытяжка. Проверьте исходную запись, чистоту, объёмы и температуры, встряхивание обеих проб и разделение B. Сохраните остатки исходных проб.",
+    "Потрібні ЗІЗ і витяжка. Перевірте початковий запис, чистоту, об’єми й температури, струшування обох проб і розділення B. Збережіть залишки вихідних проб."
+  ],
+  "mixing.record.baseline": [
+    "Record water baselines",
+    "Salvesta vee lähteproovid",
+    "Записать исходные пробы воды",
+    "Записати початкові проби води"
+  ],
+  "mixing.record.mixed": [
+    "Record settled mixtures",
+    "Salvesta rahunenud segud",
+    "Записать установившиеся смеси",
+    "Записати усталені суміші"
+  ],
+  "mixing.stage.baseline": [
+    "Baseline",
+    "Lähteproov",
+    "Исходная проба",
+    "Початкова проба"
+  ],
+  "mixing.stage.mixed": [
+    "After mixing",
+    "Pärast segamist",
+    "После смешивания",
+    "Після змішування"
+  ],
+  "mixing.measurement": [
+    "{stage} · {v}: {volume} mL · {temp} °C · phases: {phases} · water {water} mL · organic solvent {organic} mL",
+    "{stage} · {v}: {volume} mL · {temp} °C · faase: {phases} · vett {water} mL · orgaanilist lahustit {organic} mL",
+    "{stage} · {v}: {volume} мл · {temp} °C · фаз: {phases} · вода {water} мл · органический растворитель {organic} мл",
+    "{stage} · {v}: {volume} мл · {temp} °C · фаз: {phases} · вода {water} мл · органічний розчинник {organic} мл"
+  ],
+  "mixing.row.A": [
+    "Phases in A: water + ethanol",
+    "A faasid: vesi + etanool",
+    "Фазы в A: вода + этанол",
+    "Фази в A: вода + етанол"
+  ],
+  "mixing.row.B": [
+    "Phases in B: water + hexane",
+    "B faasid: vesi + heksaan",
+    "Фазы в B: вода + гексан",
+    "Фази в B: вода + гексан"
+  ],
+  "mixing.row.reason": [
+    "Explanation from molecular structure",
+    "Seletus molekuli ehituse põhjal",
+    "Объяснение строением молекул",
+    "Пояснення будовою молекул"
+  ],
+  "mixing.option.one": [
+    "One phase",
+    "Üks faas",
+    "Одна фаза",
+    "Одна фаза"
+  ],
+  "mixing.option.two": [
+    "Two phases",
+    "Kaks faasi",
+    "Две фазы",
+    "Дві фази"
+  ],
+  "mixing.option.polarity": [
+    "Ethanol can hydrogen-bond with water; nonpolar hexane cannot",
+    "Etanool saab moodustada veega vesiniksidemeid; mittepolaarne heksaan ei saa",
+    "Этанол образует водородные связи с водой; неполярный гексан — нет",
+    "Етанол утворює водневі зв’язки з водою; неполярний гексан — ні"
+  ],
+  "mixing.option.density": [
+    "Density alone determines whether two liquids mix",
+    "Ainult tihedus määrab, kas vedelikud segunevad",
+    "Только плотность определяет смешиваемость жидкостей",
+    "Лише густина визначає змішуваність рідин"
+  ],
+  "saltStock": [
+    "NaCl stock: {stock} g · On spatula: {carried} g",
+    "NaCl varu: {stock} g · Spaatlil: {carried} g",
+    "Запас NaCl: {stock} г · На шпателе: {carried} г",
+    "Запас NaCl: {stock} г · На шпателі: {carried} г"
+  ],
+  "chloride.reportLimits": [
+    "Candidates: sodium chloride and sodium nitrate only. A/B are blinded unknowns; C is known chloride positive and D the nitrate matrix blank. These observations do not identify arbitrary anions.",
+    "Võimalikud ained on ainult naatriumkloriid ja naatriumnitraat. A/B on tundmatud, C kloriidi positiivne kontroll ja D nitraadi maatrikstühiproov. Vaatlused ei tuvasta kõiki anioone.",
+    "Возможны только хлорид и нитрат натрия. A/B неизвестны, C — известный хлоридный положительный контроль, D — нитратная холостая проба. Наблюдения не определяют произвольные анионы.",
+    "Можливі лише хлорид і нітрат натрію. A/B невідомі, C — відомий хлоридний позитивний контроль, D — нітратна холоста проба. Спостереження не визначають довільні аніони."
+  ],
+  "report.appearance": [
+    "Appearance",
+    "Välimus",
+    "Внешний вид",
+    "Вигляд"
+  ],
+  "report.candidateLimits": [
+    "Candidate and control limits",
+    "Võimalike ainete ja kontrollide piirid",
+    "Ограничения кандидатов и контролей",
+    "Обмеження кандидатів і контролів"
+  ]
+};for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];})();
+
+(()=>{const rows={
+  "carbonate.title": [
+    "Carbonate and acid: where does the gas come from?",
+    "Karbonaat ja hape: kust tuleb gaas?",
+    "Карбонат и кислота: откуда газ?",
+    "Карбонат і кислота: звідки газ?"
+  ],
+  "carbonate.goal": [
+    "K1-17 · Compare a carbonate/acid reaction with a matched no-carbonate control and use recorded CO₂ evidence to justify a conclusion.",
+    "K1-17 · Võrdle karbonaadi ja happe reaktsiooni karbonaadita kontrolliga ning põhjenda järeldust CO₂ tõenditega.",
+    "K1-17 · Сравните реакцию карбоната с кислотой с контролем без карбоната и обоснуйте вывод данными о CO₂.",
+    "K1-17 · Порівняйте реакцію карбонату з кислотою з контролем без карбонату й обґрунтуйте висновок даними про CO₂."
+  ],
+  "carbonate.desc": [
+    "Matched volumes and sodium amounts, acid dosing, real engine CO₂ release and conserved carbon.",
+    "Võrdsed ruumalad ja naatriumikogused, happe lisamine, mudeli tegelik CO₂ eraldumine ja süsinikubilanss.",
+    "Равные объёмы и количества натрия, добавка кислоты, фактическое выделение CO₂ в модели и баланс углерода.",
+    "Однакові об’єми й кількості натрію, добавка кислоти, фактичне виділення CO₂ в моделі й баланс вуглецю."
+  ],
+  "carbonate.steps": [
+    "Wear goggles and gloves. Use open beakers; do not stopper a gas-producing reaction, heat it, smell it or taste it.|A contains 20 mL 0.10 M Na₂CO₃ (2.000 mmol carbon); B contains 20 mL 0.20 M NaCl with no carbonate. Both contain 4.000 mmol sodium. Record their clean baselines at the same room temperature before adding acid.|Use the 10 mL pipette to add exactly 10 mL of the supplied 0.50 M HCl to A. Empty and rinse the pipette into the sink, then add exactly 10 mL of the same acid to B. Both final volumes must be 30 mL.|Observe A and B and record the acid comparison. The cumulative model CO₂ counter keeps the evidence after visible bubbles fade. Total carbon in A is remaining dissolved carbon plus released CO₂; compare this with its 2.000 mmol baseline.|Select the sample that released gas and the balanced net ionic equation. Carbonate reacts with acid to form CO₂ and water; adding this acid to the NaCl control gives no CO₂. This known-sample comparison does not identify an arbitrary unknown gas.|Model release occurs only above the existing dissolved-CO₂ threshold. The counter is simulation evidence in mmol, not measured gas volume, collection efficiency or a gas identification test. Bubble appearance is illustrative. Start over clears the entire trial.",
+    "Pane ette kaitseprillid ja kätte kindad. Kasuta avatud klaase; ära sulge gaasi tekitavat reaktsiooni, kuumuta, nuusuta ega maitse.|A sisaldab 20 mL 0,10 M Na₂CO₃ (2,000 mmol süsinikku); B sisaldab 20 mL 0,20 M NaCl ilma karbonaadita. Mõlemas on 4,000 mmol naatriumi. Salvesta puhtad lähteproovid samal toatemperatuuril enne happe lisamist.|Lisa 10 mL pipetiga A-sse täpselt 10 mL kaasas olevat 0,50 M HCl. Tühjenda ja loputa pipett kraanikaussi ning lisa B-sse täpselt 10 mL sama hapet. Mõlema lõppmaht peab olema 30 mL.|Vaatle A-d ja B-d ning salvesta happevõrdlus. Mudeli kumulatiivne CO₂ loendur säilitab tõendi pärast mullide kadumist. A kogu süsinik on allesjäänud lahustunud süsiniku ja eraldunud CO₂ summa; võrdle seda algse 2,000 mmol-ga.|Vali gaasi eraldanud proov ja tasakaalustatud lühendatud ioonvõrrand. Karbonaat reageerib happega, andes CO₂ ja vee; NaCl kontrollile selle happe lisamine CO₂ ei anna. Teadaolevate proovide võrdlus ei tuvasta suvalist tundmatut gaasi.|Mudelis eraldub gaas alles olemasoleva lahustunud CO₂ piiri ületamisel. Loendur näitab mudeli mmol-e, mitte mõõdetud gaasimahtu, kogumise tõhusust ega gaasi tuvastamise katset. Mullid on illustratiivsed. Alusta uuesti kustutab kogu katse.",
+    "Наденьте очки и перчатки. Используйте открытые стаканы; не закрывайте газообразующую реакцию пробкой, не нагревайте, не нюхайте и не пробуйте.|A содержит 20 мл 0,10 М Na₂CO₃ (2,000 ммоль углерода); B — 20 мл 0,20 М NaCl без карбоната. В обоих по 4,000 ммоль натрия. Запишите чистые исходные пробы при одинаковой комнатной температуре до добавления кислоты.|Пипеткой на 10 мл добавьте в A ровно 10 мл имеющейся 0,50 М HCl. Опорожните и промойте пипетку в раковину, затем добавьте в B ровно 10 мл той же кислоты. Оба конечных объёма должны быть 30 мл.|Наблюдайте A и B и запишите сравнение после кислоты. Накопительный счётчик CO₂ модели сохраняет данные после исчезновения пузырьков. Углерод в A — сумма оставшегося растворённого углерода и выделившегося CO₂; сравните с исходными 2,000 ммоль.|Выберите пробу, выделившую газ, и уравненное сокращённое ионное уравнение. Карбонат с кислотой даёт CO₂ и воду; добавка этой кислоты к контролю NaCl не даёт CO₂. Сравнение известных проб не определяет произвольный неизвестный газ.|Газ в модели выделяется только выше существующего порога растворённого CO₂. Счётчик — данные симуляции в ммоль, а не измеренный объём газа, эффективность сбора или качественная проба на газ. Пузырьки иллюстративны. Начать заново очищает весь опыт.",
+    "Надягніть окуляри й рукавички. Використовуйте відкриті склянки; не закривайте реакцію з виділенням газу пробкою, не нагрівайте, не нюхайте й не куштуйте.|A містить 20 мл 0,10 М Na₂CO₃ (2,000 ммоль вуглецю); B — 20 мл 0,20 М NaCl без карбонату. В обох по 4,000 ммоль натрію. Запишіть чисті початкові проби за однакової кімнатної температури до додавання кислоти.|Піпеткою на 10 мл додайте до A рівно 10 мл наявної 0,50 М HCl. Спорожніть і промийте піпетку в раковину, потім додайте до B рівно 10 мл тієї самої кислоти. Обидва кінцеві об’єми мають бути 30 мл.|Спостерігайте A та B й запишіть порівняння після кислоти. Накопичувальний лічильник CO₂ моделі зберігає дані після зникнення бульбашок. Вуглець у A — сума залишеного розчиненого вуглецю й виділеного CO₂; порівняйте з початковими 2,000 ммоль.|Виберіть пробу, що виділила газ, і зрівняне скорочене йонне рівняння. Карбонат із кислотою дає CO₂ і воду; добавка цієї кислоти до контролю NaCl не дає CO₂. Порівняння відомих проб не визначає довільний невідомий газ.|Газ у моделі виділяється лише вище наявного порога розчиненого CO₂. Лічильник — дані симуляції в ммоль, а не виміряний об’єм газу, ефективність збору чи якісна проба на газ. Бульбашки ілюстративні. Почати знову очищає весь дослід."
+  ],
+  "carbonate.start": [
+    "Record both baselines before acid delivery.",
+    "Salvesta mõlemad lähteproovid enne happe lisamist.",
+    "Запишите обе исходные пробы до кислоты.",
+    "Запишіть обидві початкові проби до кислоти."
+  ],
+  "carbonate.done": [
+    "Recorded CO₂ and conserved carbon support your carbonate/acid conclusion.",
+    "Salvestatud CO₂ ja süsinikubilanss toetavad järeldust karbonaadi ja happe kohta.",
+    "Записанные CO₂ и баланс углерода подтверждают вывод о карбонате с кислотой.",
+    "Записані CO₂ і баланс вуглецю підтверджують висновок про карбонат із кислотою."
+  ],
+  "carbonate.sensory": [
+    "Observe bubbles and the model record; never identify a gas by smelling it.",
+    "Vaatle mulle ja mudeli kirjet; ära tuvasta gaasi nuusutades.",
+    "Наблюдайте пузырьки и запись модели; не определяйте газ по запаху.",
+    "Спостерігайте бульбашки й запис моделі; не визначайте газ за запахом."
+  ],
+  "carbonate.notReady": [
+    "Check PPE, recorded baselines, correct acid in both samples, clean 30 mL final volumes and the conserved carbon inventory.",
+    "Kontrolli kaitsevahendeid, lähteproovide kirjeid, õiget hapet mõlemas proovis, puhtaid 30 mL lõppmahte ja süsinikubilanssi.",
+    "Проверьте СИЗ, исходные записи, правильную кислоту в обеих пробах, чистоту, объёмы 30 мл и баланс углерода.",
+    "Перевірте ЗІЗ, початкові записи, правильну кислоту в обох пробах, чистоту, об’єми 30 мл і баланс вуглецю."
+  ],
+  "carbonate.record.baseline": [
+    "Record carbonate/control baselines",
+    "Salvesta karbonaadi ja kontrolli lähteproovid",
+    "Записать исходные карбонат и контроль",
+    "Записати початкові карбонат і контроль"
+  ],
+  "carbonate.record.acid": [
+    "Record acid comparison",
+    "Salvesta happevõrdlus",
+    "Записать сравнение после кислоты",
+    "Записати порівняння після кислоти"
+  ],
+  "carbonate.stage.baseline": [
+    "Baseline",
+    "Lähteproov",
+    "Исходная проба",
+    "Початкова проба"
+  ],
+  "carbonate.stage.acid": [
+    "After acid",
+    "Pärast hapet",
+    "После кислоты",
+    "Після кислоти"
+  ],
+  "carbonate.measurement": [
+    "{stage} · {v}: {volume} mL · {appearance} · model CO₂ released {gas} mmol · carbon remaining {remaining} mmol · total carbon {total} mmol",
+    "{stage} · {v}: {volume} mL · {appearance} · mudeli eraldunud CO₂ {gas} mmol · süsinikku alles {remaining} mmol · kogu süsinik {total} mmol",
+    "{stage} · {v}: {volume} мл · {appearance} · CO₂ выделилось в модели {gas} ммоль · углерода осталось {remaining} ммоль · всего углерода {total} ммоль",
+    "{stage} · {v}: {volume} мл · {appearance} · CO₂ виділилося в моделі {gas} ммоль · вуглецю залишилось {remaining} ммоль · усього вуглецю {total} ммоль"
+  ],
+  "carbonate.gas": [
+    "Gas released",
+    "Gaas eraldus",
+    "Газ выделился",
+    "Газ виділився"
+  ],
+  "carbonate.noGas": [
+    "No CO₂ released",
+    "CO₂ ei eraldunud",
+    "CO₂ не выделился",
+    "CO₂ не виділився"
+  ],
+  "carbonate.row.gas": [
+    "Which sample released CO₂?",
+    "Milline proov eraldas CO₂?",
+    "Какая проба выделила CO₂?",
+    "Яка проба виділила CO₂?"
+  ],
+  "carbonate.row.equation": [
+    "Net ionic equation",
+    "Lühendatud ioonvõrrand",
+    "Сокращённое ионное уравнение",
+    "Скорочене йонне рівняння"
+  ],
+  "carbonate.option.A": [
+    "A only",
+    "Ainult A",
+    "Только A",
+    "Лише A"
+  ],
+  "carbonate.option.B": [
+    "B only",
+    "Ainult B",
+    "Только B",
+    "Лише B"
+  ],
+  "carbonate.option.both": [
+    "Both samples",
+    "Mõlemad proovid",
+    "Обе пробы",
+    "Обидві проби"
+  ],
+  "carbonate.option.neither": [
+    "Neither sample",
+    "Kumbki proov ei eraldanud",
+    "Ни одна проба",
+    "Жодна проба"
+  ],
+  "carbonate.option.correct": [
+    "CO₃²⁻ + 2H⁺ → CO₂ + H₂O",
+    "CO₃²⁻ + 2H⁺ → CO₂ + H₂O",
+    "CO₃²⁻ + 2H⁺ → CO₂ + H₂O",
+    "CO₃²⁻ + 2H⁺ → CO₂ + H₂O"
+  ],
+  "carbonate.option.wrong": [
+    "CO₃²⁻ + H⁺ → CO₂ + H₂O",
+    "CO₃²⁻ + H⁺ → CO₂ + H₂O",
+    "CO₃²⁻ + H⁺ → CO₂ + H₂O",
+    "CO₃²⁻ + H⁺ → CO₂ + H₂O"
+  ],
+  "mixing.reportLimits": [
+    "Binary reference at 20–25 °C. Volumes are additive; contraction, mutual-solubility calculations and mixing enthalpy are not modelled. Layer order is bottom to top.",
+    "Kahekomponentne võrdlus 20–25 °C juures. Ruumalad liituvad; kontraktsiooni, vastastikust lahustuvust ja segunemisentalpiat ei arvutata. Kihtide järjekord on alt üles.",
+    "Двухкомпонентный пример при 20–25 °C. Объёмы складываются; контракция, взаимная растворимость и энтальпия смешения не рассчитываются. Слои перечислены снизу вверх.",
+    "Двокомпонентний приклад за 20–25 °C. Об’єми додаються; контракція, взаємна розчинність і ентальпія змішування не розраховуються. Шари перелічені знизу вгору."
+  ],
+  "report.modelLimits": [
+    "Model limits",
+    "Mudeli piirid",
+    "Ограничения модели",
+    "Обмеження моделі"
+  ],
+  "report.shaking": [
+    "Shaking recorded",
+    "Loksutamine salvestatud",
+    "Встряхивание записано",
+    "Струшування записане"
+  ],
+  "report.yes": [
+    "yes",
+    "jah",
+    "да",
+    "так"
+  ],
+  "report.no": [
+    "no",
+    "ei",
+    "нет",
+    "ні"
+  ],
+  "report.water": [
+    "Water",
+    "Vesi",
+    "Вода",
+    "Вода"
+  ],
+  "report.organic": [
+    "Organic solvent",
+    "Orgaaniline lahusti",
+    "Органический растворитель",
+    "Органічний розчинник"
+  ],
+  "report.phaseCount": [
+    "Phase count",
+    "Faaside arv",
+    "Число фаз",
+    "Кількість фаз"
+  ],
+  "report.layerOrder": [
+    "Layers: bottom to top",
+    "Kihid alt üles",
+    "Слои снизу вверх",
+    "Шари знизу вгору"
+  ]
+};for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];})();
+
+(()=>{const rows={solv_hexane:["Hexane","Heksaan","Гексан","Гексан"],solv_dcm:["Dichloromethane","Diklorometaan","Дихлорметан","Дихлорометан"]};for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];})();
+
+(()=>{const rows={"neutral.title": ["Neutralisation or dilution?", "Neutralisatsioon või lahjendamine?", "Нейтрализация или разбавление?", "Нейтралізація чи розбавлення?"], "neutral.goal": ["K1-17 · Compare base addition with a matched water control using recorded model pH and temperature.", "K1-17 · Võrdle aluse lisamist võrdse veekontrolliga mudeli pH ja temperatuuri põhjal.", "K1-17 · Сравните добавление основания с равной добавкой воды по записям pH и температуры модели.", "K1-17 · Порівняйте додавання основи з однаковою добавкою води за записами pH і температури моделі."], "neutral.desc": ["Two matched acid samples, base versus water, before/after evidence and a justified conclusion.", "Kaks võrdset happeproovi, alus või vesi, enne/pärast tõendid ja põhjendatud järeldus.", "Две равные пробы кислоты, основание или вода, данные до/после и обоснованный вывод.", "Дві однакові проби кислоти, основа чи вода, дані до/після й обґрунтований висновок."], "neutral.steps": ["Wear goggles and gloves. A and B each contain 20 mL 0.10 M HCl. Keep both at the same room temperature, with no heating or added indicators. Record both baselines.|Use the 10 mL pipette to add exactly 3.00 mL of 0.50 M NaOH to A. Empty and rinse the pipette into the sink, then add exactly 3.00 mL water to B. Both samples must end at 23.00 mL.|Record the comparison promptly, before the warmth dissipates. The guide records actual model pH and sample temperature; supplied thermometers can be used to explore temperature separately. Refresh the sample inspector as needed.|Identify which sample underwent neutralisation and justify it using both the pH and temperature comparison. B is a no-base dilution control: the water addition alone does not consume acid. A consumes part of the acid and remains acidic.|These are simulation observations, not a physical pH measurement or validated reaction-enthalpy experiment. Equal-volume controls do not make real heat losses identical. If you wait too long or change the setup, Start over clears the trial and prepares fresh samples.", "Pane ette prillid ja kätte kindad. A ja B sisaldavad kumbki 20 mL 0,10 M HCl. Hoia need samal toatemperatuuril, kuumutamata ja indikaatorita. Salvesta mõlemad lähteproovid.|Lisa 10 mL pipetiga A-sse täpselt 3,00 mL 0,50 M NaOH. Tühjenda ja loputa pipett kraanikaussi ning lisa B-sse täpselt 3,00 mL vett. Mõlema lõppmaht peab olema 23,00 mL.|Salvesta võrdlus kohe, enne soojuse hajumist. Juhend salvestab mudeli tegeliku pH ja proovi temperatuuri; kaasasolevate termomeetritega saab temperatuuri eraldi uurida. Vajadusel värskenda proovi vaatlust.|Tuvasta neutraliseerunud proov ja põhjenda seda nii pH kui ka temperatuuri võrdlusega. B on aluseta lahjenduskontroll: ainult vee lisamine hapet ei kuluta. A-s kulub osa happest ning proov jääb happeliseks.|Need on mudeli vaatlused, mitte füüsiline pH mõõtmine ega valideeritud reaktsioonientalpia katse. Võrdsed mahud ei taga tegelikus katses võrdset soojuskadu. Liigse ootamise või muudetud katse korral alusta värskete proovidega uuesti.", "Наденьте очки и перчатки. В A и B по 20 мл 0,10 М HCl. Держите их при одинаковой комнатной температуре без нагрева и индикатора. Запишите исходные пробы.|Пипеткой на 10 мл добавьте в A ровно 3,00 мл 0,50 М NaOH. Опорожните и промойте пипетку в раковину, затем добавьте в B ровно 3,00 мл воды. Оба конечных объёма — 23,00 мл.|Запишите сравнение сразу, пока тепло не рассеялось. Руководство записывает фактические pH модели и температуру пробы; имеющиеся термометры позволяют отдельно исследовать температуру. При необходимости обновляйте просмотр пробы.|Укажите нейтрализованную пробу и обоснуйте ответ сравнением pH и температуры. B — контроль разбавления без основания: одна вода не расходует кислоту. В A расходуется часть кислоты, и проба остаётся кислой.|Это наблюдения симуляции, а не физическое измерение pH или проверенный опыт по энтальпии реакции. Равные объёмы не гарантируют одинаковых реальных теплопотерь. При долгом ожидании или изменении условий начните заново со свежими пробами.", "Надягніть окуляри й рукавички. У A та B по 20 мл 0,10 М HCl. Тримайте їх за однакової кімнатної температури без нагрівання й індикатора. Запишіть початкові проби.|Піпеткою на 10 мл додайте до A рівно 3,00 мл 0,50 М NaOH. Спорожніть і промийте піпетку в раковину, потім додайте до B рівно 3,00 мл води. Обидва кінцеві об’єми — 23,00 мл.|Запишіть порівняння одразу, поки тепло не розсіялося. Інструкція записує фактичні pH моделі й температуру проби; наявні термометри дають змогу окремо дослідити температуру. За потреби оновлюйте перегляд проби.|Вкажіть нейтралізовану пробу й обґрунтуйте відповідь порівнянням pH і температури. B — контроль розбавлення без основи: сама вода не витрачає кислоту. У A витрачається частина кислоти, і проба лишається кислою.|Це спостереження симуляції, а не фізичне вимірювання pH чи перевірений дослід з ентальпії реакції. Рівні об’єми не гарантують однакових реальних тепловтрат. За довгого очікування чи змінених умов почніть знову зі свіжими пробами."], "neutral.start": ["Record matched acid baselines.", "Salvesta võrdsed happe lähteproovid.", "Запишите равные исходные пробы кислоты.", "Запишіть однакові початкові проби кислоти."], "neutral.done": ["Your recorded comparison supports neutralisation in A and dilution in B.", "Salvestatud võrdlus toetab A neutraliseerumist ja B lahjendamist.", "Записанное сравнение подтверждает нейтрализацию в A и разбавление в B.", "Записане порівняння підтверджує нейтралізацію в A й розбавлення в B."], "neutral.sensory": ["Use recorded pH and temperature, not taste or touch.", "Kasuta salvestatud pH-d ja temperatuuri, ära maitse ega puutu.", "Используйте записи pH и температуры, не вкус или прикосновение.", "Використовуйте записи pH й температури, не смак чи дотик."], "neutral.notReady": ["Check PPE, baselines, correct base/water destinations, 23 mL final samples and prompt temperature recording. Start over if samples have cooled or changed.", "Kontrolli kaitsevahendeid, lähteproove, aluse/vee sihtkohti, 23 mL lõppmahte ja õigeaegset temperatuurikirjet. Jahtunud või muudetud proovidega alusta uuesti.", "Проверьте СИЗ, исходные записи, основание/воду в нужных пробах, объёмы 23 мл и своевременную температуру. Остывшие или изменённые пробы требуют перезапуска.", "Перевірте ЗІЗ, початкові записи, основу/воду в потрібних пробах, об’єми 23 мл і своєчасну температуру. Охололі чи змінені проби потребують перезапуску."], "neutral.record.baseline": ["Record acid baselines", "Salvesta happe lähteproovid", "Записать исходные пробы кислоты", "Записати початкові проби кислоти"], "neutral.record.compared": ["Record base/water comparison", "Salvesta aluse/vee võrdlus", "Записать сравнение основания и воды", "Записати порівняння основи й води"], "neutral.measurement": ["{v}: {volume} mL · model pH {ph} · {temp} °C · change {delta} °C", "{v}: {volume} mL · mudeli pH {ph} · {temp} °C · muutus {delta} °C", "{v}: {volume} мл · pH модели {ph} · {temp} °C · изменение {delta} °C", "{v}: {volume} мл · pH моделі {ph} · {temp} °C · зміна {delta} °C"], "neutral.row.reaction": ["Which sample underwent neutralisation?", "Millises proovis toimus neutralisatsioon?", "В какой пробе шла нейтрализация?", "У якій пробі відбулася нейтралізація?"], "neutral.row.reason": ["Evidence-based explanation", "Tõenditel põhinev seletus", "Объяснение на основе данных", "Пояснення на основі даних"], "neutral.option.A": ["A only", "Ainult A", "Только A", "Лише A"], "neutral.option.both": ["Both A and B", "Nii A kui B", "Обе A и B", "Обидві A та B"], "neutral.option.evidence": ["A has a larger pH rise and warms; B has little temperature change. Both remain acidic.", "A pH tõuseb rohkem ja proov soojeneb; B temperatuur peaaegu ei muutu. Mõlemad jäävad happeliseks.", "В A pH растёт сильнее и проба теплеет; температура B почти не меняется. Обе остаются кислыми.", "У A pH зростає більше й проба теплішає; температура B майже не змінюється. Обидві лишаються кислими."], "neutral.option.dilution": ["Any equal liquid addition neutralises acid", "Igasugune võrdne vedelikulisand neutraliseerib happe", "Любая равная добавка жидкости нейтрализует кислоту", "Будь-яка однакова добавка рідини нейтралізує кислоту"], "pipetteWaste": ["Pipette waste: {v} mL · sink {s} mL · put down {p} mL", "Pipetijääk: {v} mL · kraanikaussi {s} mL · mahapanekul {p} mL", "Отходы пипетки: {v} мл · в раковину {s} мл · при укладке {p} мл", "Відходи піпетки: {v} мл · до раковини {s} мл · при покладанні {p} мл"], "pipSpill": ["Remaining aliquot {a} collected as pipette waste.", "Allesjäänud kogus {a} koguti pipetijäägiks.", "Остаток {a} собран как отходы пипетки.", "Залишок {a} зібрано як відходи піпетки."], "mixing.prediction": ["Predict A/B phases before transferring solvent; explain why (10–500 characters).", "Ennusta A/B faase enne lahusti ülekannet; põhjenda (10–500 märki).", "Предскажите фазы A/B до переноса растворителя; обоснуйте (10–500 знаков).", "Передбачте фази A/B до перенесення розчинника; обґрунтуйте (10–500 знаків)."], "mixing.predict.oneTwo": ["A: one; B: two", "A: üks; B: kaks", "A: одна; B: две", "A: одна; B: дві"], "mixing.predict.bothOne": ["Both one phase", "Mõlemad üks faas", "Обе одна фаза", "Обидві одна фаза"], "mixing.predict.bothTwo": ["Both two phases", "Mõlemad kaks faasi", "Обе две фазы", "Обидві дві фази"], "mixing.predict.twoOne": ["A: two; B: one", "A: kaks; B: üks", "A: две; B: одна", "A: дві; B: одна"], "mixing.savePrediction": ["Save prediction", "Salvesta ennustus", "Сохранить прогноз", "Зберегти прогноз"], "mixing.predictionFirst": ["Record clean baselines and save a prediction with a reason before any transfer. A saved prediction cannot be edited; reset for a new trial.", "Salvesta puhtad lähteproovid ning põhjendatud ennustus enne ülekannet. Salvestatud ennustust ei saa muuta; uueks katseks alusta uuesti.", "Запишите чистые исходные пробы и сохраните обоснованный прогноз до переноса. Сохранённый прогноз не редактируется; для нового опыта начните заново.", "Запишіть чисті початкові проби й збережіть обґрунтований прогноз до перенесення. Збережений прогноз не редагується; для нового досліду почніть знову."], "mixing.predictionSaved": ["Prediction saved: {prediction}. Reason: {reason}", "Ennustus salvestatud: {prediction}. Põhjendus: {reason}", "Прогноз сохранён: {prediction}. Обоснование: {reason}", "Прогноз збережено: {prediction}. Обґрунтування: {reason}"], "mixing.predictionSupported": ["Your recorded phases support the original prediction.", "Salvestatud faasid toetavad algset ennustust.", "Записанные фазы подтверждают исходный прогноз.", "Записані фази підтверджують початковий прогноз."], "mixing.predictionRevised": ["Your recorded phases call for revising the prediction. An incorrect prediction is valid inquiry; use evidence for your final explanation.", "Salvestatud faasid nõuavad ennustuse muutmist. Vale ennustus on uurimuses lubatud; lõppseletus põhinegu tõenditel.", "Записанные фазы требуют пересмотра прогноза. Неверный прогноз допустим в исследовании; итоговое объяснение опирается на данные.", "Записані фази потребують перегляду прогнозу. Хибний прогноз допустимий у дослідженні; підсумкове пояснення спирається на дані."]};for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];for(const lang of ["en","et","ru","uk"]){const parts=I18N[lang]["x.mixing.steps"].split("|");parts.splice(2,0,I18N[lang]["x.mixing.predictionFirst"]);I18N[lang]["x.mixing.steps"]=parts.join("|");}})();
+
+(()=>{const rows={
+  "agclSeries.title": [
+    "When does the precipitate stop increasing?",
+    "Millal sademe kogus enam ei kasva?",
+    "Когда количество осадка перестаёт расти?",
+    "Коли кількість осаду перестає зростати?"
+  ],
+  "agclSeries.goal": [
+    "K1-17 · Use a controlled silver-nitrate dose series to identify the limiting ion from actual precipitate and dissolved-ion evidence.",
+    "K1-17 · Tuvasta piirav ioon hõbenitraadi kontrollitud doosiseeria, sademe ja lahustunud ioonide tõendite põhjal.",
+    "K1-17 · Определите лимитирующий ион по контролируемой серии добавок нитрата серебра, осадку и растворённым ионам.",
+    "K1-17 · Визначте лімітуючий йон за контрольованою серією добавок нітрату срібла, осадом і розчиненими йонами."
+  ],
+  "agclSeries.desc": [
+    "Three equal AgNO₃ additions, a matched water control, recorded growth/plateau and conserved silver/chloride.",
+    "Kolm võrdset AgNO₃ lisandit, võrdne veekontroll, kasvu/platoo kirjed ja hõbeda/kloriidi bilanss.",
+    "Три равные добавки AgNO₃, равный водный контроль, записи роста/плато и баланс серебра/хлорида.",
+    "Три однакові добавки AgNO₃, однаковий водний контроль, записи зростання/плато й баланс срібла/хлориду."
+  ],
+  "agclSeries.steps": [
+    "Wear goggles and gloves. A and B each contain 20 mL 0.050 M NaCl (1.000 mmol chloride), with a matched dilute nitric-acid background. C contains 20 mL 0.10 M AgNO₃. Record all three baselines; keep the donors and controls.|Use the 10 mL pipette to transfer exactly 5.00 mL from C to A. Empty and rinse into the sink, then add 5.00 mL water to B. Record the first dose at matched 25 mL volumes.|Repeat the same 5.00 mL AgNO₃ and 5.00 mL water additions. Record the second dose at 30 mL each. C must now retain 10 mL. Compare the actual model AgCl amount and dissolved chloride.|Repeat once more, recording the third dose at 35 mL each; C must retain 5 mL. Does extra AgNO₃ still make appreciably more precipitate? Use dissolved Ag⁺ and Cl⁻ amounts to explain the plateau.|Choose the limiting ion and an evidence-based explanation. Record every stage in order. The water control must stay free of AgCl; settling changes appearance, not total precipitate amount. Ag⁺ + Cl⁻ → AgCl(s).|The guide shows equilibrium-model amounts in mmol, not measured sediment mass or a physically filtered supernatant. Trace dissolved ions remain at equilibrium; approximate plateaus are not exact zero-solubility claims. No complexation, filtration, kinetics or photochemistry is modelled here. Start over clears the trial.",
+    "Pane ette prillid ja kätte kindad. A ja B sisaldavad kumbki 20 mL 0,050 M NaCl (1,000 mmol kloriidi), võrdse lahja lämmastikhappe taustaga. C sisaldab 20 mL 0,10 M AgNO₃. Salvesta kõik lähteproovid ja säilita lähteanumad ning kontroll.|Kanna 10 mL pipetiga C-st A-sse täpselt 5,00 mL. Tühjenda ja loputa kraanikaussi ning lisa B-sse 5,00 mL vett. Salvesta esimene doos võrdsetel 25 mL ruumaladel.|Korda 5,00 mL AgNO₃ ja 5,00 mL vee lisamist. Salvesta teine doos 30 mL juures. C-s peab säilima 10 mL. Võrdle mudeli tegelikku AgCl kogust ja lahustunud kloriidi.|Korda veel kord ja salvesta kolmas doos 35 mL juures; C-s peab säilima 5 mL. Kas lisa-AgNO₃ annab veel märgatavalt sadet? Selgita platood lahustunud Ag⁺ ja Cl⁻ kogustega.|Vali piirav ioon ja tõenditel põhinev seletus. Salvesta etapid järjekorras. Veekontrollis ei tohi AgCl tekkida; settimine muudab välimust, mitte sademe üldkogust. Ag⁺ + Cl⁻ → AgCl(s).|Juhend näitab tasakaalumudeli mmol-e, mitte mõõdetud sette massi või füüsiliselt filtreeritud lahust. Tasakaalus säilivad ioonide jäljed; ligikaudne platoo ei tähenda null-lahustuvust. Komplekse, filtreerimist, kineetikat ega fotokeemiat siin ei modelleerita. Alusta uuesti kustutab katse.",
+    "Наденьте очки и перчатки. В A и B по 20 мл 0,050 М NaCl (1,000 ммоль хлорида) с одинаковым фоном разбавленной азотной кислоты. C содержит 20 мл 0,10 М AgNO₃. Запишите все исходные пробы; сохраните донор и контроль.|Пипеткой на 10 мл перенесите ровно 5,00 мл из C в A. Опорожните и промойте в раковину, затем добавьте 5,00 мл воды в B. Запишите первую добавку при равных объёмах 25 мл.|Повторите добавки 5,00 мл AgNO₃ и 5,00 мл воды. Запишите второй этап при 30 мл. В C должно остаться 10 мл. Сравните фактическое количество AgCl в модели и растворённый хлорид.|Повторите ещё раз и запишите третий этап при 35 мл; в C должно остаться 5 мл. Даёт ли избыток AgNO₃ заметно больше осадка? Объясните плато количествами растворённых Ag⁺ и Cl⁻.|Выберите лимитирующий ион и объяснение на основе данных. Записывайте этапы по порядку. В водном контроле AgCl не образуется; оседание меняет вид, а не общее количество осадка. Ag⁺ + Cl⁻ → AgCl(s).|Руководство показывает количества равновесной модели в ммоль, а не измеренную массу осадка или физически отфильтрованный раствор. Следы ионов остаются в равновесии; приблизительное плато не означает нулевую растворимость. Комплексообразование, фильтрация, кинетика и фотохимия здесь не моделируются. Начать заново очищает опыт.",
+    "Надягніть окуляри й рукавички. У A та B по 20 мл 0,050 М NaCl (1,000 ммоль хлориду) з однаковим фоном розбавленої азотної кислоти. C містить 20 мл 0,10 М AgNO₃. Запишіть усі початкові проби; збережіть донор і контроль.|Піпеткою на 10 мл перенесіть рівно 5,00 мл із C до A. Спорожніть і промийте до раковини, потім додайте 5,00 мл води до B. Запишіть першу добавку за однакових об’ємів 25 мл.|Повторіть добавки 5,00 мл AgNO₃ і 5,00 мл води. Запишіть другий етап за 30 мл. У C має лишитися 10 мл. Порівняйте фактичну кількість AgCl у моделі й розчинений хлорид.|Повторіть ще раз і запишіть третій етап за 35 мл; у C має лишитися 5 мл. Чи дає надлишок AgNO₃ помітно більше осаду? Поясніть плато кількостями розчинених Ag⁺ та Cl⁻.|Виберіть лімітуючий йон і пояснення на основі даних. Записуйте етапи за порядком. У водному контролі AgCl не утворюється; осідання змінює вигляд, а не загальну кількість осаду. Ag⁺ + Cl⁻ → AgCl(s).|Інструкція показує кількості рівноважної моделі в ммоль, а не виміряну масу осаду чи фізично відфільтрований розчин. Сліди йонів лишаються в рівновазі; приблизне плато не означає нульову розчинність. Комплексоутворення, фільтрація, кінетика й фотохімія тут не моделюються. Почати знову очищає дослід."
+  ],
+  "agclSeries.start": [
+    "Record all baselines before the first dose.",
+    "Salvesta kõik lähteproovid enne esimest doosi.",
+    "Запишите все исходные пробы до первой добавки.",
+    "Запишіть усі початкові проби до першої добавки."
+  ],
+  "agclSeries.done": [
+    "The recorded plateau and dissolved-ion evidence support chloride as the limiting ion.",
+    "Salvestatud platoo ja lahustunud ioonid toetavad kloriidi kui piirava iooni järeldust.",
+    "Записанные плато и растворённые ионы подтверждают, что лимитирует хлорид.",
+    "Записані плато й розчинені йони підтверджують, що лімітує хлорид."
+  ],
+  "agclSeries.sensory": [
+    "Observe particles and recorded amounts; do not touch or taste reagents.",
+    "Vaatle osakesi ja salvestatud koguseid; ära puutu ega maitse reagente.",
+    "Наблюдайте частицы и записи; не трогайте и не пробуйте реактивы.",
+    "Спостерігайте частинки й записи; не торкайтеся й не куштуйте реактиви."
+  ],
+  "agclSeries.notReady": [
+    "Check PPE, stage order, clean samples, correct C-to-A doses and B water controls, matched volumes and donor residue.",
+    "Kontrolli kaitsevahendeid, etappide järjekorda, proove, C→A doose, B veekontrolli, võrdseid ruumalasid ja lähteproovi jääki.",
+    "Проверьте СИЗ, порядок этапов, чистоту, дозы C→A, водный контроль B, равные объёмы и остаток донора.",
+    "Перевірте ЗІЗ, порядок етапів, чистоту, дози C→A, водний контроль B, однакові об’єми й залишок донора."
+  ],
+  "agclSeries.measurement": [
+    "{stage} · {v}: {volume} mL · model AgCl {ppt} mmol · dissolved Ag⁺ {ag} mmol · dissolved Cl⁻ {cl} mmol",
+    "{stage} · {v}: {volume} mL · mudeli AgCl {ppt} mmol · lahustunud Ag⁺ {ag} mmol · lahustunud Cl⁻ {cl} mmol",
+    "{stage} · {v}: {volume} мл · AgCl модели {ppt} ммоль · растворено Ag⁺ {ag} ммоль · растворено Cl⁻ {cl} ммоль",
+    "{stage} · {v}: {volume} мл · AgCl моделі {ppt} ммоль · розчинено Ag⁺ {ag} ммоль · розчинено Cl⁻ {cl} ммоль"
+  ],
+  "agclSeries.row.limit": [
+    "Which ion limits further precipitation?",
+    "Milline ioon piirab edasist sadenemist?",
+    "Какой ион ограничивает дальнейшее осаждение?",
+    "Який йон обмежує подальше осадження?"
+  ],
+  "agclSeries.row.evidence": [
+    "Explanation from recorded amounts",
+    "Seletus salvestatud kogustest",
+    "Объяснение по записанным количествам",
+    "Пояснення за записаними кількостями"
+  ],
+  "agclSeries.option.chloride": [
+    "Chloride",
+    "Kloriid",
+    "Хлорид",
+    "Хлорид"
+  ],
+  "agclSeries.option.silver": [
+    "Silver",
+    "Hõbe",
+    "Серебро",
+    "Срібло"
+  ],
+  "agclSeries.option.plateau": [
+    "AgCl approaches a plateau while excess dissolved silver remains",
+    "AgCl läheneb platoole, samal ajal jääb lahusesse hõbeda liig",
+    "AgCl выходит на плато, а избыток серебра остаётся растворённым",
+    "AgCl виходить на плато, а надлишок срібла лишається розчиненим"
+  ],
+  "agclSeries.option.settling": [
+    "Settling destroyed chloride so less solid is visible",
+    "Settimine hävitas kloriidi, mistõttu sadet on vähem näha",
+    "Оседание уничтожило хлорид, поэтому видно меньше осадка",
+    "Осідання знищило хлорид, тому видно менше осаду"
+  ],
+  "pipetteReturnBlocked": [
+    "Return to stock blocked. Keep the aliquot for a receiving vessel or discharge it to waste.",
+    "Varupudelisse tagastamine blokeeriti. Kanna kogus vastuvõtuanumasse või jäätmetesse.",
+    "Возврат в запас заблокирован. Перенесите порцию в приёмный сосуд или в отходы.",
+    "Повернення до запасу заблоковане. Перенесіть порцію до приймальної посудини або у відходи."
+  ],
+  "neutral.stage.baseline": [
+    "Baseline",
+    "Lähteproov",
+    "Исходная проба",
+    "Початкова проба"
+  ],
+  "neutral.stage.compared": [
+    "After base/water",
+    "Pärast alust/vett",
+    "После основания/воды",
+    "Після основи/води"
+  ],
+  "neutral.reportLimits": [
+    "pH and temperature are simulation observations, not physical instrument readings or validated reaction enthalpy. Both final samples remain acidic after partial neutralisation. Dose volumes below are derived from recorded sample-volume changes; protocol values are nominal.",
+    "pH ja temperatuur on mudeli vaatlused, mitte füüsilise mõõteriista näidud ega valideeritud reaktsioonientalpia. Mõlemad lõpp-proovid jäävad osalise neutralisatsiooni järel happeliseks. Lisatud ruumalad leitakse salvestatud proovimahu muutusest; protokolliväärtused on nominaalsed.",
+    "pH и температура — наблюдения симуляции, не показания физических приборов или проверенная энтальпия реакции. Обе конечные пробы остаются кислыми после частичной нейтрализации. Объёмы добавок выведены из записанных изменений объёма пробы; значения протокола номинальны.",
+    "pH і температура — спостереження симуляції, не покази фізичних приладів чи перевірена ентальпія реакції. Обидві кінцеві проби лишаються кислими після часткової нейтралізації. Об’єми добавок виведено із записаних змін об’єму проби; значення протоколу номінальні."
+  ],
+  "report.deltaTemperature": [
+    "Temperature change",
+    "Temperatuuri muutus",
+    "Изменение температуры",
+    "Зміна температури"
+  ],
+  "report.sodium": [
+    "Total Na",
+    "Na üldkogus",
+    "Всего Na",
+    "Усього Na"
+  ],
+  "report.chloride": [
+    "Total Cl",
+    "Cl üldkogus",
+    "Всего Cl",
+    "Усього Cl"
+  ],
+  "report.neutralised": [
+    "Neutralised equivalents",
+    "Neutraliseeritud ekvivalendid",
+    "Нейтрализованные эквиваленты",
+    "Нейтралізовані еквіваленти"
+  ],
+  "report.additions": [
+    "Recorded additions",
+    "Salvestatud lisandid",
+    "Записанные добавки",
+    "Записані добавки"
+  ],
+  "report.reagent": [
+    "Reagent",
+    "Reagent",
+    "Реактив",
+    "Реактив"
+  ],
+  "report.baseMmol": [
+    "Added base equivalents",
+    "Lisatud aluse ekvivalendid",
+    "Добавленные эквиваленты основания",
+    "Додані еквіваленти основи"
+  ],
+  "agclSeries.stage.baseline": [
+    "Baseline",
+    "Lähteproov",
+    "Исходная проба",
+    "Початкова проба"
+  ],
+  "agclSeries.record.baseline": [
+    "Record Baseline",
+    "Salvesta: Lähteproov",
+    "Записать: Исходная проба",
+    "Записати: Початкова проба"
+  ],
+  "agclSeries.stage.first": [
+    "First dose",
+    "Esimene doos",
+    "Первая добавка",
+    "Перша добавка"
+  ],
+  "agclSeries.record.first": [
+    "Record First dose",
+    "Salvesta: Esimene doos",
+    "Записать: Первая добавка",
+    "Записати: Перша добавка"
+  ],
+  "agclSeries.stage.equivalent": [
+    "Second dose",
+    "Teine doos",
+    "Вторая добавка",
+    "Друга добавка"
+  ],
+  "agclSeries.record.equivalent": [
+    "Record Second dose",
+    "Salvesta: Teine doos",
+    "Записать: Вторая добавка",
+    "Записати: Друга добавка"
+  ],
+  "agclSeries.stage.excess": [
+    "Third dose",
+    "Kolmas doos",
+    "Третья добавка",
+    "Третя добавка"
+  ],
+  "agclSeries.record.excess": [
+    "Record Third dose",
+    "Salvesta: Kolmas doos",
+    "Записать: Третья добавка",
+    "Записати: Третя добавка"
+  ]
+};for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];})();
+// Dose-series report fields preserve model inventories, including donor C.
+for (const [lang, words] of Object.entries({
+ en:['Stage','Total silver','Total chloride','Dissolved silver','Dissolved chloride','Silver added','Donor volume','Donor silver remaining','Control water added','Recorded dose progression','Equilibrium inventories in mmol, not measured solid mass or filtered solution. No complexation, kinetic or photochemical model.'],
+ et:['Etapp','Hõbedat kokku','Kloriidi kokku','Lahustunud hõbe','Lahustunud kloriid','Lisatud hõbe','Doonori ruumala','Doonoris alles hõbe','Kontrollile lisatud vesi','Registreeritud lisamiste käik','Tasakaalulised ainehulgad millimoolides, mitte mõõdetud tahke aine mass ega filtreeritud lahus. Komplekside, kineetika ja fotokeemia mudel puudub.'],
+ ru:['Этап','Всего серебра','Всего хлорида','Растворённое серебро','Растворённый хлорид','Добавленное серебро','Объём донора','Серебро в доноре','Вода для контроля','Записанная последовательность добавлений','Равновесные количества в ммоль, не измеренная масса осадка или фильтрованный раствор. Без моделирования комплексов, кинетики и фотохимии.'],
+ uk:['Етап','Усього срібла','Усього хлориду','Розчинене срібло','Розчинений хлорид','Додане срібло','Об’єм донора','Срібло в донорі','Вода для контролю','Записана послідовність додавань','Рівноважні кількості в ммоль, не виміряна маса осаду чи фільтрований розчин. Без моделювання комплексів, кінетики та фотохімії.']
+})){
+ const keys=['stage','silverTotal','chlorideTotal','dissolvedSilver','dissolvedChloride','silverAdded','donorVolume','donorSilver','waterAdded','doseProgression'];
+ keys.forEach((key,i)=>I18N[lang]['x.report.'+key]=words[i]);I18N[lang]['x.agclSeries.reportLimits']=words[10];
+}

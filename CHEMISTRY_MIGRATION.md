@@ -2,18 +2,32 @@
 
 The live site's source repository is `mishazujev/misha-labs`. The server maps `/chemistry/lab3d/lab3d.html` to `lab3d/lab3d.html`, generated from `head3d.html`, shared `lab/` code, translations, decor, elements and `main3d.js`. Imported modules must be included in both `scripts/prepare-deploy.mjs` and the public file list in `server.mjs`.
 
+## Molecular graph extension — 5 December 2026
+
+The current review branch builds on the verified methane/water editor with a distinct native `k306-ethane` investigation. Connected saturated C2H6, both carbon neighbourhoods and all seven shared pairs derive from actual explicit graph IDs/bonds. One idealised staggered reference provides tetrahedral bond directions at both carbon centres, reusing the approximately 109.5° tetrahedral teaching reference confirmed in K3-06. Learners must inspect both centres at the current revision; every edit clears that evidence along with views/rotation. No general geometry, force or conformational-energy solver is introduced. Water exports now preserve explicit graph/current evidence, its bounded lone-pair reference and a separate methane angle comparison. Existing methane/water and legacy IDs remain intact. No old-project files were changed; unpublished.
+
+## Molecular graph extension — 4 December 2026
+
+The current review branch builds on the verified 3 December explicit graph rather than replacing it with the older implicit-H editor. Shared C/H/O valence checking now supports O ≤ 2, actual connected H2O recognition and reference-only water lone pairs. The new native `k306-water` investigation derives structural/electron-dot/rotatable bent 3D views from learner-created graph IDs. It reuses `MOLECULE_MODELS.h2o.angle` (104.5°) and the existing methane reference; angles are not computed by a general VSEPR or force model. Methane report snapshots now preserve explicit atoms/bonds and current graph/view/rotation evidence. Broader molecular variants, multiple bond orders, condensed formulas and K3-07 editing remain open. No old-project files were changed; unpublished.
+
+## Molecular graph audit - 3 December 2026
+
+Read-only inspection of the historical project's `public/labs/chemistry/course-models.mjs` found `hydrogens`, `bondError`, `setBond`, `molecularCounts` and `molecularFormula`. Its graph computes implicit hydrogens, supports several bond orders and rejects ring creation. The new methane activity asks learners to add every hydrogen explicitly, so those functions were not copied wholesale. The shared `lab3d/molecule_graph.mjs` carries over useful validation principles: validate both endpoints before mutation, reject excess valence, preserve actual graph connectivity and derive the formula from state. It additionally rejects self/duplicate bonds and clears all view/rotation evidence on any edit. Deleting an atom removes its incident bonds.
+
+This is a scoped C/H single-bond foundation with one idealised tetrahedral methane reference. The 3D positions are assigned to actual graph IDs only after validating connected CH4; they are not a force minimisation or general VSEPR solver. No old generated page was copied, and no files in the old project were changed. Four-language learner controls, invalid-action feedback, successful/wrong attempts and reset are verified in the correct project. Broader molecular variants and K3-07 remain unfinished.
+
 Previous work remains in `C:/Users/user/coding/chemistry-labs-daily`, branch `chemistry/granular-transfer-k1-k3`, commit `9e7279c0bcd7bf235e7a2a03fd0ca746446a44f3`, [classroom-connect-91 PR #1](https://github.com/mishazujev/classroom-connect-91/pull/1). Do not copy its generated page over this project's page: this project has newer capability-based mechanics, equipment, lessons, Ukrainian support, heating, distillation and analytics.
 
 | Previous work | Current source and migration status |
 | --- | --- |
-| Granular transfer | `GRAVITY_SOLIDS` already transfers discrete pieces and aggregate NaCl via falling particles. It is not the previous per-grain wall/settling model. Bench deposition and complete source/receiver/spill mass checks remain to be migrated or verified. |
+| Granular transfer | `GRAVITY_SOLIDS` already transfers discrete pieces and aggregate NaCl via falling particles. It is not the previous per-grain wall/settling model. The 28 November review branch adds persistent aggregate NaCl bench piles, collected/sink ledgers and verified finite beaker/source/receiver/spill conservation. The 29 November review branch additionally verifies finite 20 g stock-jar/spatula delivery, exhaustion and collected/sink waste. Full per-grain walls and cabinet chunks remain open. |
 | K1-16 standard solution | No K1-16 task/catalogue entry or equivalent standard-solution workflow found. Existing balance and sample chemistry can support a native activity. Port the lesson only after reconciling equipment and curriculum IDs. |
-| K3-06/07 molecular editor | K3.04 shape views and K3.05 isomer/property comparisons exist. They do not implement the previous editable valence-aware molecular graph. The editor and its specific error feedback remain unmigrated. |
+| K3-06/07 molecular editor | The 3–5 December review branches add shared explicit C/H/O single-bond validation and distinct native K3-06 methane/water/ethane investigations, with actual topology, linked structural/electron-dot/rotatable 3D views and current-graph assessment. Ethane adds two-carbon inspection and a bounded tetrahedral reference. Methane and water report exports are verified. Legacy K3.04/K3.05 remain unchanged. Other molecules, multiple bond orders, condensed formulas, general geometry and the broader K3-07 editor remain open. See the scoped audits above; unpublished. |
 | Sample-preserving liquid transfer | **Ported this run.** Previously beaker transfers omitted thermal/reaction history and pipettes also omitted solvents. `sample_transfer.mjs` now supplies one composition/mixing/draining model to the actual bench paths. Six numerical tests cover conservation, dilution, temperature, heat history, preset reagents and partial/rejected dosing. |
 | Read-only sample inspector | **Implemented in the current review branch.** Beaker selection/tap and Refresh show analytical amounts, concentration, temperature and liquid/solid inventory without changing the sample. The report is inside the open guide, and four languages were checked in Chrome. Not yet published. |
-| Overflow and spill cleanup | **Liquid overflow/cleanup implemented in the current review branch.** Capacity acceptance, persistent coloured puddles, composition and collected waste are conserved through pour, pipette and 0.05 mL drop paths. Cleanup preserves the trial. Solid-spill accounting/cleanup remains pending. Not yet published. |
+| Overflow and spill cleanup | **Liquid overflow/cleanup implemented in the current review branch.** Capacity acceptance, persistent coloured puddles, composition and collected waste are conserved through pour, pipette and 0.05 mL drop paths. Cleanup preserves the trial. Aggregate NaCl spill accounting/cleanup is implemented and verified in the 28 November review branch; broader solid types remain open. Not yet published. |
 | Cap-controlled flow | **Implemented in the current review branch.** The shared gate blocks closed caps/stopcocks, including stock flow, cabinet pouring and closed-bottle pipetting. Explicit cap choices survive later drags; an active bottle has close/open controls. Numerical and actual UI stop/restart checks passed. Not yet published. |
-| Density layers and shaken separation | **Implemented in the 23 November review branch, depending on PR #5.** Water/hexane and water/DCM render density-ordered binary layers and an interface, with UI shake/recovery and conserved amounts. Unknown mixtures are explicitly unmodelled. Mutual solubility, solute partitioning and selective withdrawal remain pending. Not published. |
+| Density layers and shaken separation | **Implemented in the 23 November review branch, depending on PR #5.** Water/hexane and water/DCM render density-ordered binary layers and an interface, with UI shake/recovery and conserved amounts. Unknown mixtures are explicitly unmodelled. The 25 November review branch adds selective lower-phase withdrawal for water/hexane or water/DCM with aqueous NaCl in the mounted separatory funnel. Mutual solubility and general solute partitioning remain pending. Not published. |
 
 ## Publishing
 
@@ -34,3 +48,23 @@ The preflight, tests, remote access, upload, PM2 restart and public route checks
 - [ ] Curate and apply saturation data for the remaining cabinet compounds.
 
 Then reconcile the granular and lesson ports, condition-limited dissolution, AgCl settling, and K3-11 solvent comparisons. Keep the Notion history linked to its original project while marking migration state explicitly. A checked implementation item is not proof of deployment.
+
+## 28 November review follow-up
+
+Native Chloride detective (`k117-chloride`, K1-17 with a limited K1-18 choice), finite aggregate NaCl beaker/spill accounting and native copper/K3-11 JSON/Markdown exports are implemented on `chemistry/chloride-spills-reports`, stacked on PR #10. Maintained native sources and verified mechanisms were extended; no generated page from the former project was copied. See README for the full tree path, checks and remaining scope. Unmerged/unpublished.
+
+## 29 November review follow-up
+
+`chemistry/miscibility-stock-reports` extends the maintained native sources on PR #11: new K3-11 miscibility lab (`k311-mixing`), chloride JSON/Markdown reports with blind labels, and finite NaCl jar/spatula accounting. Rebuilt production page and 54 checks pass; README records full hierarchy, browser evidence and limitations. No former-project generated page was copied. Unmerged/unpublished; the broader granular and curriculum migrations stay open.
+
+## 30 November review follow-up
+
+`chemistry/carbonate-reports-cleanup` extends PR #12 with native K1-17 carbonate/acid gas comparison (`k117-carbonate`, limited K1-18 equation choice) and K3-11 miscibility exports. Maintained sources were rebuilt; 57 numerical/language/deployment/host checks pass. Existing engine CO2 release is recorded cumulatively without changing equilibrium or bubble calculations. Fifty loose chemistry artifacts were relocated inside this project; supported browser checks and future evidence paths are project-local. See README and CHEMISTRY_WORKSPACE.md for hierarchy, browser evidence, archive manifest and limits. Pipette-discard waste accounting was deferred for the owner-requested cleanup and remains open. Unmerged/unpublished; no former-project generated page was copied.
+
+## 1 December review follow-up
+
+`chemistry/neutralisation-waste-predictions` extends PR #13 with native K1-17 Neutralisation or dilution? (`k117-neutralisation`), separate native pipette waste accounting and locked pre-transfer K3 miscibility predictions retained in reports. Maintained source was rebuilt; 61 checks pass. The former project stays read-only and no generated page was copied. See README for the full tree path, controlled partial-neutralisation protocol, browser evidence and remaining limits. Unmerged/unpublished.
+
+## 2 December review follow-up
+
+`chemistry/agcl-series-reports-stock` extends PR #14 with native K1-17 AgCl dose-series activity (`k117-agcl-series`), neutralisation JSON/Markdown exports and non-destructive stock-return rejection. Maintained source was rebuilt; 65 checks pass. The finite AgNO3 donor and matched water control are native apparatus, and actual equilibrium amounts conserve silver/chloride. All new artifacts remain project-local; no former-project generated page was copied. Full molecular graph editing remains unmigrated and is now the next shared K3-06 foundation plus one methane reference activity; legacy static K3.04/K3.05 IDs stay unchanged. See README for the full hierarchy, browser evidence and limitations. Unmerged/unpublished.

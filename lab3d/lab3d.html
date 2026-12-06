@@ -24,7 +24,7 @@ html { -webkit-text-size-adjust: 100%; } body { touch-action: manipulation; -web
 .top { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .top b { font: 600 15px/1.2 var(--f-display); } .top small { color: var(--muted); display: block; font-size: 12px; }
 .top .sp { flex: 1; }
-.top select, .btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 12px; font: inherit; color: inherit; cursor: pointer; }
+.top select, .btn, .activity select, .activity textarea { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 12px; font: inherit; color: inherit; cursor: pointer; }
 .btn:hover { border-color: var(--accent); }
 .wrap { display: block; padding: 14px 16px 30px; max-width: 1600px; margin: 0 auto; }
 .stage { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; position: relative; border-radius: 12px; overflow: hidden; background: #eef2f1; min-height: 360px; height: min(72vh, 680px); }
@@ -138,6 +138,8 @@ html { -webkit-text-size-adjust: 100%; } body { touch-action: manipulation; -web
 .student-steps li { counter-increment: labstep; position: relative; padding: 9px 10px 9px 43px; min-height: 40px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); }
 .student-steps li::before { content: counter(labstep); position: absolute; left: 9px; top: 8px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: white; font: 600 12px var(--f-body); }
 .student-steps li.demo-current { border-color: var(--amber); background: #FFF4E5; box-shadow: none; }
+.activity select, .activity textarea { width: 100%; max-width: 100%; box-sizing: border-box; min-height: 40px; }
+.activity textarea { min-height: 64px; resize: vertical; }
 .procedure-actions, .report-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .procedure-actions .demo { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .demo-status { padding: 8px 10px; border-radius: 8px; background: #FFF4E5; color: #6B3A00; font-size: 13px; }
@@ -3506,6 +3508,225 @@ for(const [i,lang]of ['en','et','ru','uk'].entries()) {
 };for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];})();
 
 (()=>{const rows={solv_hexane:["Hexane","Heksaan","Гексан","Гексан"],solv_dcm:["Dichloromethane","Diklorometaan","Дихлорметан","Дихлорометан"]};for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];})();
+
+(()=>{const rows={"neutral.title": ["Neutralisation or dilution?", "Neutralisatsioon või lahjendamine?", "Нейтрализация или разбавление?", "Нейтралізація чи розбавлення?"], "neutral.goal": ["K1-17 · Compare base addition with a matched water control using recorded model pH and temperature.", "K1-17 · Võrdle aluse lisamist võrdse veekontrolliga mudeli pH ja temperatuuri põhjal.", "K1-17 · Сравните добавление основания с равной добавкой воды по записям pH и температуры модели.", "K1-17 · Порівняйте додавання основи з однаковою добавкою води за записами pH і температури моделі."], "neutral.desc": ["Two matched acid samples, base versus water, before/after evidence and a justified conclusion.", "Kaks võrdset happeproovi, alus või vesi, enne/pärast tõendid ja põhjendatud järeldus.", "Две равные пробы кислоты, основание или вода, данные до/после и обоснованный вывод.", "Дві однакові проби кислоти, основа чи вода, дані до/після й обґрунтований висновок."], "neutral.steps": ["Wear goggles and gloves. A and B each contain 20 mL 0.10 M HCl. Keep both at the same room temperature, with no heating or added indicators. Record both baselines.|Use the 10 mL pipette to add exactly 3.00 mL of 0.50 M NaOH to A. Empty and rinse the pipette into the sink, then add exactly 3.00 mL water to B. Both samples must end at 23.00 mL.|Record the comparison promptly, before the warmth dissipates. The guide records actual model pH and sample temperature; supplied thermometers can be used to explore temperature separately. Refresh the sample inspector as needed.|Identify which sample underwent neutralisation and justify it using both the pH and temperature comparison. B is a no-base dilution control: the water addition alone does not consume acid. A consumes part of the acid and remains acidic.|These are simulation observations, not a physical pH measurement or validated reaction-enthalpy experiment. Equal-volume controls do not make real heat losses identical. If you wait too long or change the setup, Start over clears the trial and prepares fresh samples.", "Pane ette prillid ja kätte kindad. A ja B sisaldavad kumbki 20 mL 0,10 M HCl. Hoia need samal toatemperatuuril, kuumutamata ja indikaatorita. Salvesta mõlemad lähteproovid.|Lisa 10 mL pipetiga A-sse täpselt 3,00 mL 0,50 M NaOH. Tühjenda ja loputa pipett kraanikaussi ning lisa B-sse täpselt 3,00 mL vett. Mõlema lõppmaht peab olema 23,00 mL.|Salvesta võrdlus kohe, enne soojuse hajumist. Juhend salvestab mudeli tegeliku pH ja proovi temperatuuri; kaasasolevate termomeetritega saab temperatuuri eraldi uurida. Vajadusel värskenda proovi vaatlust.|Tuvasta neutraliseerunud proov ja põhjenda seda nii pH kui ka temperatuuri võrdlusega. B on aluseta lahjenduskontroll: ainult vee lisamine hapet ei kuluta. A-s kulub osa happest ning proov jääb happeliseks.|Need on mudeli vaatlused, mitte füüsiline pH mõõtmine ega valideeritud reaktsioonientalpia katse. Võrdsed mahud ei taga tegelikus katses võrdset soojuskadu. Liigse ootamise või muudetud katse korral alusta värskete proovidega uuesti.", "Наденьте очки и перчатки. В A и B по 20 мл 0,10 М HCl. Держите их при одинаковой комнатной температуре без нагрева и индикатора. Запишите исходные пробы.|Пипеткой на 10 мл добавьте в A ровно 3,00 мл 0,50 М NaOH. Опорожните и промойте пипетку в раковину, затем добавьте в B ровно 3,00 мл воды. Оба конечных объёма — 23,00 мл.|Запишите сравнение сразу, пока тепло не рассеялось. Руководство записывает фактические pH модели и температуру пробы; имеющиеся термометры позволяют отдельно исследовать температуру. При необходимости обновляйте просмотр пробы.|Укажите нейтрализованную пробу и обоснуйте ответ сравнением pH и температуры. B — контроль разбавления без основания: одна вода не расходует кислоту. В A расходуется часть кислоты, и проба остаётся кислой.|Это наблюдения симуляции, а не физическое измерение pH или проверенный опыт по энтальпии реакции. Равные объёмы не гарантируют одинаковых реальных теплопотерь. При долгом ожидании или изменении условий начните заново со свежими пробами.", "Надягніть окуляри й рукавички. У A та B по 20 мл 0,10 М HCl. Тримайте їх за однакової кімнатної температури без нагрівання й індикатора. Запишіть початкові проби.|Піпеткою на 10 мл додайте до A рівно 3,00 мл 0,50 М NaOH. Спорожніть і промийте піпетку в раковину, потім додайте до B рівно 3,00 мл води. Обидва кінцеві об’єми — 23,00 мл.|Запишіть порівняння одразу, поки тепло не розсіялося. Інструкція записує фактичні pH моделі й температуру проби; наявні термометри дають змогу окремо дослідити температуру. За потреби оновлюйте перегляд проби.|Вкажіть нейтралізовану пробу й обґрунтуйте відповідь порівнянням pH і температури. B — контроль розбавлення без основи: сама вода не витрачає кислоту. У A витрачається частина кислоти, і проба лишається кислою.|Це спостереження симуляції, а не фізичне вимірювання pH чи перевірений дослід з ентальпії реакції. Рівні об’єми не гарантують однакових реальних тепловтрат. За довгого очікування чи змінених умов почніть знову зі свіжими пробами."], "neutral.start": ["Record matched acid baselines.", "Salvesta võrdsed happe lähteproovid.", "Запишите равные исходные пробы кислоты.", "Запишіть однакові початкові проби кислоти."], "neutral.done": ["Your recorded comparison supports neutralisation in A and dilution in B.", "Salvestatud võrdlus toetab A neutraliseerumist ja B lahjendamist.", "Записанное сравнение подтверждает нейтрализацию в A и разбавление в B.", "Записане порівняння підтверджує нейтралізацію в A й розбавлення в B."], "neutral.sensory": ["Use recorded pH and temperature, not taste or touch.", "Kasuta salvestatud pH-d ja temperatuuri, ära maitse ega puutu.", "Используйте записи pH и температуры, не вкус или прикосновение.", "Використовуйте записи pH й температури, не смак чи дотик."], "neutral.notReady": ["Check PPE, baselines, correct base/water destinations, 23 mL final samples and prompt temperature recording. Start over if samples have cooled or changed.", "Kontrolli kaitsevahendeid, lähteproove, aluse/vee sihtkohti, 23 mL lõppmahte ja õigeaegset temperatuurikirjet. Jahtunud või muudetud proovidega alusta uuesti.", "Проверьте СИЗ, исходные записи, основание/воду в нужных пробах, объёмы 23 мл и своевременную температуру. Остывшие или изменённые пробы требуют перезапуска.", "Перевірте ЗІЗ, початкові записи, основу/воду в потрібних пробах, об’єми 23 мл і своєчасну температуру. Охололі чи змінені проби потребують перезапуску."], "neutral.record.baseline": ["Record acid baselines", "Salvesta happe lähteproovid", "Записать исходные пробы кислоты", "Записати початкові проби кислоти"], "neutral.record.compared": ["Record base/water comparison", "Salvesta aluse/vee võrdlus", "Записать сравнение основания и воды", "Записати порівняння основи й води"], "neutral.measurement": ["{v}: {volume} mL · model pH {ph} · {temp} °C · change {delta} °C", "{v}: {volume} mL · mudeli pH {ph} · {temp} °C · muutus {delta} °C", "{v}: {volume} мл · pH модели {ph} · {temp} °C · изменение {delta} °C", "{v}: {volume} мл · pH моделі {ph} · {temp} °C · зміна {delta} °C"], "neutral.row.reaction": ["Which sample underwent neutralisation?", "Millises proovis toimus neutralisatsioon?", "В какой пробе шла нейтрализация?", "У якій пробі відбулася нейтралізація?"], "neutral.row.reason": ["Evidence-based explanation", "Tõenditel põhinev seletus", "Объяснение на основе данных", "Пояснення на основі даних"], "neutral.option.A": ["A only", "Ainult A", "Только A", "Лише A"], "neutral.option.both": ["Both A and B", "Nii A kui B", "Обе A и B", "Обидві A та B"], "neutral.option.evidence": ["A has a larger pH rise and warms; B has little temperature change. Both remain acidic.", "A pH tõuseb rohkem ja proov soojeneb; B temperatuur peaaegu ei muutu. Mõlemad jäävad happeliseks.", "В A pH растёт сильнее и проба теплеет; температура B почти не меняется. Обе остаются кислыми.", "У A pH зростає більше й проба теплішає; температура B майже не змінюється. Обидві лишаються кислими."], "neutral.option.dilution": ["Any equal liquid addition neutralises acid", "Igasugune võrdne vedelikulisand neutraliseerib happe", "Любая равная добавка жидкости нейтрализует кислоту", "Будь-яка однакова добавка рідини нейтралізує кислоту"], "pipetteWaste": ["Pipette waste: {v} mL · sink {s} mL · put down {p} mL", "Pipetijääk: {v} mL · kraanikaussi {s} mL · mahapanekul {p} mL", "Отходы пипетки: {v} мл · в раковину {s} мл · при укладке {p} мл", "Відходи піпетки: {v} мл · до раковини {s} мл · при покладанні {p} мл"], "pipSpill": ["Remaining aliquot {a} collected as pipette waste.", "Allesjäänud kogus {a} koguti pipetijäägiks.", "Остаток {a} собран как отходы пипетки.", "Залишок {a} зібрано як відходи піпетки."], "mixing.prediction": ["Predict A/B phases before transferring solvent; explain why (10–500 characters).", "Ennusta A/B faase enne lahusti ülekannet; põhjenda (10–500 märki).", "Предскажите фазы A/B до переноса растворителя; обоснуйте (10–500 знаков).", "Передбачте фази A/B до перенесення розчинника; обґрунтуйте (10–500 знаків)."], "mixing.predict.oneTwo": ["A: one; B: two", "A: üks; B: kaks", "A: одна; B: две", "A: одна; B: дві"], "mixing.predict.bothOne": ["Both one phase", "Mõlemad üks faas", "Обе одна фаза", "Обидві одна фаза"], "mixing.predict.bothTwo": ["Both two phases", "Mõlemad kaks faasi", "Обе две фазы", "Обидві дві фази"], "mixing.predict.twoOne": ["A: two; B: one", "A: kaks; B: üks", "A: две; B: одна", "A: дві; B: одна"], "mixing.savePrediction": ["Save prediction", "Salvesta ennustus", "Сохранить прогноз", "Зберегти прогноз"], "mixing.predictionFirst": ["Record clean baselines and save a prediction with a reason before any transfer. A saved prediction cannot be edited; reset for a new trial.", "Salvesta puhtad lähteproovid ning põhjendatud ennustus enne ülekannet. Salvestatud ennustust ei saa muuta; uueks katseks alusta uuesti.", "Запишите чистые исходные пробы и сохраните обоснованный прогноз до переноса. Сохранённый прогноз не редактируется; для нового опыта начните заново.", "Запишіть чисті початкові проби й збережіть обґрунтований прогноз до перенесення. Збережений прогноз не редагується; для нового досліду почніть знову."], "mixing.predictionSaved": ["Prediction saved: {prediction}. Reason: {reason}", "Ennustus salvestatud: {prediction}. Põhjendus: {reason}", "Прогноз сохранён: {prediction}. Обоснование: {reason}", "Прогноз збережено: {prediction}. Обґрунтування: {reason}"], "mixing.predictionSupported": ["Your recorded phases support the original prediction.", "Salvestatud faasid toetavad algset ennustust.", "Записанные фазы подтверждают исходный прогноз.", "Записані фази підтверджують початковий прогноз."], "mixing.predictionRevised": ["Your recorded phases call for revising the prediction. An incorrect prediction is valid inquiry; use evidence for your final explanation.", "Salvestatud faasid nõuavad ennustuse muutmist. Vale ennustus on uurimuses lubatud; lõppseletus põhinegu tõenditel.", "Записанные фазы требуют пересмотра прогноза. Неверный прогноз допустим в исследовании; итоговое объяснение опирается на данные.", "Записані фази потребують перегляду прогнозу. Хибний прогноз допустимий у дослідженні; підсумкове пояснення спирається на дані."]};for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];for(const lang of ["en","et","ru","uk"]){const parts=I18N[lang]["x.mixing.steps"].split("|");parts.splice(2,0,I18N[lang]["x.mixing.predictionFirst"]);I18N[lang]["x.mixing.steps"]=parts.join("|");}})();
+
+(()=>{const rows={
+  "agclSeries.title": [
+    "When does the precipitate stop increasing?",
+    "Millal sademe kogus enam ei kasva?",
+    "Когда количество осадка перестаёт расти?",
+    "Коли кількість осаду перестає зростати?"
+  ],
+  "agclSeries.goal": [
+    "K1-17 · Use a controlled silver-nitrate dose series to identify the limiting ion from actual precipitate and dissolved-ion evidence.",
+    "K1-17 · Tuvasta piirav ioon hõbenitraadi kontrollitud doosiseeria, sademe ja lahustunud ioonide tõendite põhjal.",
+    "K1-17 · Определите лимитирующий ион по контролируемой серии добавок нитрата серебра, осадку и растворённым ионам.",
+    "K1-17 · Визначте лімітуючий йон за контрольованою серією добавок нітрату срібла, осадом і розчиненими йонами."
+  ],
+  "agclSeries.desc": [
+    "Three equal AgNO₃ additions, a matched water control, recorded growth/plateau and conserved silver/chloride.",
+    "Kolm võrdset AgNO₃ lisandit, võrdne veekontroll, kasvu/platoo kirjed ja hõbeda/kloriidi bilanss.",
+    "Три равные добавки AgNO₃, равный водный контроль, записи роста/плато и баланс серебра/хлорида.",
+    "Три однакові добавки AgNO₃, однаковий водний контроль, записи зростання/плато й баланс срібла/хлориду."
+  ],
+  "agclSeries.steps": [
+    "Wear goggles and gloves. A and B each contain 20 mL 0.050 M NaCl (1.000 mmol chloride), with a matched dilute nitric-acid background. C contains 20 mL 0.10 M AgNO₃. Record all three baselines; keep the donors and controls.|Use the 10 mL pipette to transfer exactly 5.00 mL from C to A. Empty and rinse into the sink, then add 5.00 mL water to B. Record the first dose at matched 25 mL volumes.|Repeat the same 5.00 mL AgNO₃ and 5.00 mL water additions. Record the second dose at 30 mL each. C must now retain 10 mL. Compare the actual model AgCl amount and dissolved chloride.|Repeat once more, recording the third dose at 35 mL each; C must retain 5 mL. Does extra AgNO₃ still make appreciably more precipitate? Use dissolved Ag⁺ and Cl⁻ amounts to explain the plateau.|Choose the limiting ion and an evidence-based explanation. Record every stage in order. The water control must stay free of AgCl; settling changes appearance, not total precipitate amount. Ag⁺ + Cl⁻ → AgCl(s).|The guide shows equilibrium-model amounts in mmol, not measured sediment mass or a physically filtered supernatant. Trace dissolved ions remain at equilibrium; approximate plateaus are not exact zero-solubility claims. No complexation, filtration, kinetics or photochemistry is modelled here. Start over clears the trial.",
+    "Pane ette prillid ja kätte kindad. A ja B sisaldavad kumbki 20 mL 0,050 M NaCl (1,000 mmol kloriidi), võrdse lahja lämmastikhappe taustaga. C sisaldab 20 mL 0,10 M AgNO₃. Salvesta kõik lähteproovid ja säilita lähteanumad ning kontroll.|Kanna 10 mL pipetiga C-st A-sse täpselt 5,00 mL. Tühjenda ja loputa kraanikaussi ning lisa B-sse 5,00 mL vett. Salvesta esimene doos võrdsetel 25 mL ruumaladel.|Korda 5,00 mL AgNO₃ ja 5,00 mL vee lisamist. Salvesta teine doos 30 mL juures. C-s peab säilima 10 mL. Võrdle mudeli tegelikku AgCl kogust ja lahustunud kloriidi.|Korda veel kord ja salvesta kolmas doos 35 mL juures; C-s peab säilima 5 mL. Kas lisa-AgNO₃ annab veel märgatavalt sadet? Selgita platood lahustunud Ag⁺ ja Cl⁻ kogustega.|Vali piirav ioon ja tõenditel põhinev seletus. Salvesta etapid järjekorras. Veekontrollis ei tohi AgCl tekkida; settimine muudab välimust, mitte sademe üldkogust. Ag⁺ + Cl⁻ → AgCl(s).|Juhend näitab tasakaalumudeli mmol-e, mitte mõõdetud sette massi või füüsiliselt filtreeritud lahust. Tasakaalus säilivad ioonide jäljed; ligikaudne platoo ei tähenda null-lahustuvust. Komplekse, filtreerimist, kineetikat ega fotokeemiat siin ei modelleerita. Alusta uuesti kustutab katse.",
+    "Наденьте очки и перчатки. В A и B по 20 мл 0,050 М NaCl (1,000 ммоль хлорида) с одинаковым фоном разбавленной азотной кислоты. C содержит 20 мл 0,10 М AgNO₃. Запишите все исходные пробы; сохраните донор и контроль.|Пипеткой на 10 мл перенесите ровно 5,00 мл из C в A. Опорожните и промойте в раковину, затем добавьте 5,00 мл воды в B. Запишите первую добавку при равных объёмах 25 мл.|Повторите добавки 5,00 мл AgNO₃ и 5,00 мл воды. Запишите второй этап при 30 мл. В C должно остаться 10 мл. Сравните фактическое количество AgCl в модели и растворённый хлорид.|Повторите ещё раз и запишите третий этап при 35 мл; в C должно остаться 5 мл. Даёт ли избыток AgNO₃ заметно больше осадка? Объясните плато количествами растворённых Ag⁺ и Cl⁻.|Выберите лимитирующий ион и объяснение на основе данных. Записывайте этапы по порядку. В водном контроле AgCl не образуется; оседание меняет вид, а не общее количество осадка. Ag⁺ + Cl⁻ → AgCl(s).|Руководство показывает количества равновесной модели в ммоль, а не измеренную массу осадка или физически отфильтрованный раствор. Следы ионов остаются в равновесии; приблизительное плато не означает нулевую растворимость. Комплексообразование, фильтрация, кинетика и фотохимия здесь не моделируются. Начать заново очищает опыт.",
+    "Надягніть окуляри й рукавички. У A та B по 20 мл 0,050 М NaCl (1,000 ммоль хлориду) з однаковим фоном розбавленої азотної кислоти. C містить 20 мл 0,10 М AgNO₃. Запишіть усі початкові проби; збережіть донор і контроль.|Піпеткою на 10 мл перенесіть рівно 5,00 мл із C до A. Спорожніть і промийте до раковини, потім додайте 5,00 мл води до B. Запишіть першу добавку за однакових об’ємів 25 мл.|Повторіть добавки 5,00 мл AgNO₃ і 5,00 мл води. Запишіть другий етап за 30 мл. У C має лишитися 10 мл. Порівняйте фактичну кількість AgCl у моделі й розчинений хлорид.|Повторіть ще раз і запишіть третій етап за 35 мл; у C має лишитися 5 мл. Чи дає надлишок AgNO₃ помітно більше осаду? Поясніть плато кількостями розчинених Ag⁺ та Cl⁻.|Виберіть лімітуючий йон і пояснення на основі даних. Записуйте етапи за порядком. У водному контролі AgCl не утворюється; осідання змінює вигляд, а не загальну кількість осаду. Ag⁺ + Cl⁻ → AgCl(s).|Інструкція показує кількості рівноважної моделі в ммоль, а не виміряну масу осаду чи фізично відфільтрований розчин. Сліди йонів лишаються в рівновазі; приблизне плато не означає нульову розчинність. Комплексоутворення, фільтрація, кінетика й фотохімія тут не моделюються. Почати знову очищає дослід."
+  ],
+  "agclSeries.start": [
+    "Record all baselines before the first dose.",
+    "Salvesta kõik lähteproovid enne esimest doosi.",
+    "Запишите все исходные пробы до первой добавки.",
+    "Запишіть усі початкові проби до першої добавки."
+  ],
+  "agclSeries.done": [
+    "The recorded plateau and dissolved-ion evidence support chloride as the limiting ion.",
+    "Salvestatud platoo ja lahustunud ioonid toetavad kloriidi kui piirava iooni järeldust.",
+    "Записанные плато и растворённые ионы подтверждают, что лимитирует хлорид.",
+    "Записані плато й розчинені йони підтверджують, що лімітує хлорид."
+  ],
+  "agclSeries.sensory": [
+    "Observe particles and recorded amounts; do not touch or taste reagents.",
+    "Vaatle osakesi ja salvestatud koguseid; ära puutu ega maitse reagente.",
+    "Наблюдайте частицы и записи; не трогайте и не пробуйте реактивы.",
+    "Спостерігайте частинки й записи; не торкайтеся й не куштуйте реактиви."
+  ],
+  "agclSeries.notReady": [
+    "Check PPE, stage order, clean samples, correct C-to-A doses and B water controls, matched volumes and donor residue.",
+    "Kontrolli kaitsevahendeid, etappide järjekorda, proove, C→A doose, B veekontrolli, võrdseid ruumalasid ja lähteproovi jääki.",
+    "Проверьте СИЗ, порядок этапов, чистоту, дозы C→A, водный контроль B, равные объёмы и остаток донора.",
+    "Перевірте ЗІЗ, порядок етапів, чистоту, дози C→A, водний контроль B, однакові об’єми й залишок донора."
+  ],
+  "agclSeries.measurement": [
+    "{stage} · {v}: {volume} mL · model AgCl {ppt} mmol · dissolved Ag⁺ {ag} mmol · dissolved Cl⁻ {cl} mmol",
+    "{stage} · {v}: {volume} mL · mudeli AgCl {ppt} mmol · lahustunud Ag⁺ {ag} mmol · lahustunud Cl⁻ {cl} mmol",
+    "{stage} · {v}: {volume} мл · AgCl модели {ppt} ммоль · растворено Ag⁺ {ag} ммоль · растворено Cl⁻ {cl} ммоль",
+    "{stage} · {v}: {volume} мл · AgCl моделі {ppt} ммоль · розчинено Ag⁺ {ag} ммоль · розчинено Cl⁻ {cl} ммоль"
+  ],
+  "agclSeries.row.limit": [
+    "Which ion limits further precipitation?",
+    "Milline ioon piirab edasist sadenemist?",
+    "Какой ион ограничивает дальнейшее осаждение?",
+    "Який йон обмежує подальше осадження?"
+  ],
+  "agclSeries.row.evidence": [
+    "Explanation from recorded amounts",
+    "Seletus salvestatud kogustest",
+    "Объяснение по записанным количествам",
+    "Пояснення за записаними кількостями"
+  ],
+  "agclSeries.option.chloride": [
+    "Chloride",
+    "Kloriid",
+    "Хлорид",
+    "Хлорид"
+  ],
+  "agclSeries.option.silver": [
+    "Silver",
+    "Hõbe",
+    "Серебро",
+    "Срібло"
+  ],
+  "agclSeries.option.plateau": [
+    "AgCl approaches a plateau while excess dissolved silver remains",
+    "AgCl läheneb platoole, samal ajal jääb lahusesse hõbeda liig",
+    "AgCl выходит на плато, а избыток серебра остаётся растворённым",
+    "AgCl виходить на плато, а надлишок срібла лишається розчиненим"
+  ],
+  "agclSeries.option.settling": [
+    "Settling destroyed chloride so less solid is visible",
+    "Settimine hävitas kloriidi, mistõttu sadet on vähem näha",
+    "Оседание уничтожило хлорид, поэтому видно меньше осадка",
+    "Осідання знищило хлорид, тому видно менше осаду"
+  ],
+  "pipetteReturnBlocked": [
+    "Return to stock blocked. Keep the aliquot for a receiving vessel or discharge it to waste.",
+    "Varupudelisse tagastamine blokeeriti. Kanna kogus vastuvõtuanumasse või jäätmetesse.",
+    "Возврат в запас заблокирован. Перенесите порцию в приёмный сосуд или в отходы.",
+    "Повернення до запасу заблоковане. Перенесіть порцію до приймальної посудини або у відходи."
+  ],
+  "neutral.stage.baseline": [
+    "Baseline",
+    "Lähteproov",
+    "Исходная проба",
+    "Початкова проба"
+  ],
+  "neutral.stage.compared": [
+    "After base/water",
+    "Pärast alust/vett",
+    "После основания/воды",
+    "Після основи/води"
+  ],
+  "neutral.reportLimits": [
+    "pH and temperature are simulation observations, not physical instrument readings or validated reaction enthalpy. Both final samples remain acidic after partial neutralisation. Dose volumes below are derived from recorded sample-volume changes; protocol values are nominal.",
+    "pH ja temperatuur on mudeli vaatlused, mitte füüsilise mõõteriista näidud ega valideeritud reaktsioonientalpia. Mõlemad lõpp-proovid jäävad osalise neutralisatsiooni järel happeliseks. Lisatud ruumalad leitakse salvestatud proovimahu muutusest; protokolliväärtused on nominaalsed.",
+    "pH и температура — наблюдения симуляции, не показания физических приборов или проверенная энтальпия реакции. Обе конечные пробы остаются кислыми после частичной нейтрализации. Объёмы добавок выведены из записанных изменений объёма пробы; значения протокола номинальны.",
+    "pH і температура — спостереження симуляції, не покази фізичних приладів чи перевірена ентальпія реакції. Обидві кінцеві проби лишаються кислими після часткової нейтралізації. Об’єми добавок виведено із записаних змін об’єму проби; значення протоколу номінальні."
+  ],
+  "report.deltaTemperature": [
+    "Temperature change",
+    "Temperatuuri muutus",
+    "Изменение температуры",
+    "Зміна температури"
+  ],
+  "report.sodium": [
+    "Total Na",
+    "Na üldkogus",
+    "Всего Na",
+    "Усього Na"
+  ],
+  "report.chloride": [
+    "Total Cl",
+    "Cl üldkogus",
+    "Всего Cl",
+    "Усього Cl"
+  ],
+  "report.neutralised": [
+    "Neutralised equivalents",
+    "Neutraliseeritud ekvivalendid",
+    "Нейтрализованные эквиваленты",
+    "Нейтралізовані еквіваленти"
+  ],
+  "report.additions": [
+    "Recorded additions",
+    "Salvestatud lisandid",
+    "Записанные добавки",
+    "Записані добавки"
+  ],
+  "report.reagent": [
+    "Reagent",
+    "Reagent",
+    "Реактив",
+    "Реактив"
+  ],
+  "report.baseMmol": [
+    "Added base equivalents",
+    "Lisatud aluse ekvivalendid",
+    "Добавленные эквиваленты основания",
+    "Додані еквіваленти основи"
+  ],
+  "agclSeries.stage.baseline": [
+    "Baseline",
+    "Lähteproov",
+    "Исходная проба",
+    "Початкова проба"
+  ],
+  "agclSeries.record.baseline": [
+    "Record Baseline",
+    "Salvesta: Lähteproov",
+    "Записать: Исходная проба",
+    "Записати: Початкова проба"
+  ],
+  "agclSeries.stage.first": [
+    "First dose",
+    "Esimene doos",
+    "Первая добавка",
+    "Перша добавка"
+  ],
+  "agclSeries.record.first": [
+    "Record First dose",
+    "Salvesta: Esimene doos",
+    "Записать: Первая добавка",
+    "Записати: Перша добавка"
+  ],
+  "agclSeries.stage.equivalent": [
+    "Second dose",
+    "Teine doos",
+    "Вторая добавка",
+    "Друга добавка"
+  ],
+  "agclSeries.record.equivalent": [
+    "Record Second dose",
+    "Salvesta: Teine doos",
+    "Записать: Вторая добавка",
+    "Записати: Друга добавка"
+  ],
+  "agclSeries.stage.excess": [
+    "Third dose",
+    "Kolmas doos",
+    "Третья добавка",
+    "Третя добавка"
+  ],
+  "agclSeries.record.excess": [
+    "Record Third dose",
+    "Salvesta: Kolmas doos",
+    "Записать: Третья добавка",
+    "Записати: Третя добавка"
+  ]
+};for(const [i,lang]of ["en","et","ru","uk"].entries())for(const [key,values]of Object.entries(rows))I18N[lang]["x."+key]=values[i];})();
+// Dose-series report fields preserve model inventories, including donor C.
+for (const [lang, words] of Object.entries({
+ en:['Stage','Total silver','Total chloride','Dissolved silver','Dissolved chloride','Silver added','Donor volume','Donor silver remaining','Control water added','Recorded dose progression','Equilibrium inventories in mmol, not measured solid mass or filtered solution. No complexation, kinetic or photochemical model.'],
+ et:['Etapp','Hõbedat kokku','Kloriidi kokku','Lahustunud hõbe','Lahustunud kloriid','Lisatud hõbe','Doonori ruumala','Doonoris alles hõbe','Kontrollile lisatud vesi','Registreeritud lisamiste käik','Tasakaalulised ainehulgad millimoolides, mitte mõõdetud tahke aine mass ega filtreeritud lahus. Komplekside, kineetika ja fotokeemia mudel puudub.'],
+ ru:['Этап','Всего серебра','Всего хлорида','Растворённое серебро','Растворённый хлорид','Добавленное серебро','Объём донора','Серебро в доноре','Вода для контроля','Записанная последовательность добавлений','Равновесные количества в ммоль, не измеренная масса осадка или фильтрованный раствор. Без моделирования комплексов, кинетики и фотохимии.'],
+ uk:['Етап','Усього срібла','Усього хлориду','Розчинене срібло','Розчинений хлорид','Додане срібло','Об’єм донора','Срібло в донорі','Вода для контролю','Записана послідовність додавань','Рівноважні кількості в ммоль, не виміряна маса осаду чи фільтрований розчин. Без моделювання комплексів, кінетики та фотохімії.']
+})){
+ const keys=['stage','silverTotal','chlorideTotal','dissolvedSilver','dissolvedChloride','silverAdded','donorVolume','donorSilver','waterAdded','doseProgression'];
+ keys.forEach((key,i)=>I18N[lang]['x.report.'+key]=words[i]);I18N[lang]['x.agclSeries.reportLimits']=words[10];
+}
 /* Lab inventory shown on the closet and cabinet shelves (see "Virtual Lab Inventory" doc).
    Items here are display-only for now: tapping one opens a note; later rounds make them usable.
    n = [en, ru, et]; lv = MS | HS | Uni; sh = shelf T | M2 | M1 | B (top, eye level, lower middle, bottom).
@@ -3802,6 +4023,9 @@ window.ELEMENTS = [
 ];
 </script>
 <script type="module">
+import {newMolecule,moleculeReady} from './molecule_graph.mjs';
+import {mountMoleculePanel} from './molecule_panel.mjs';
+import {moleculeText} from './molecule_text.mjs';
 import { investigationReport, reportMarkdown } from './investigation_reports.mjs';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -3810,9 +4034,9 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { C4H10O_ISOMERS, EVAPORATION_MODEL, HEAT_CONDUCTION_ORDER, MOLECULE_MODELS, UNKNOWN_SOLIDS, carbonateReactionTime, ionicConductivity, conductivityBrightness, conductivityCategory, evaporativeCoolingAt, peroxideOxygenRate, solutionMass, reagentBottleMass } from './course_lab_models.mjs';
 import { MECHANICAL_PROFILES, applyMechanicalProfile, hasMechanicalCapability, mechanicalGeometry, mechanicalRadius, mechanicalCarryHeight, canTransferPhase, containerProfileForPhase } from './mechanics_core.mjs';
-import { sampleComposition, mixSample, drainSample, excessOf } from './sample_transfer.mjs';
+import { sampleComposition, mixSample, drainSample, excessOf, discardAliquot } from './sample_transfer.mjs';
 import { doseCapacity, flowAllowed, sampleSnapshot, saltLanding, depositSalt, saltInventory, loadSalt, discardSpatulaSalt, stockSaltInventory } from './bench_state.mjs';
-import { copperCycleObservation, makeSolubilityDesign, solubilityTrialRecord, chlorideObservation, miscibilityObservation, carbonateObservation } from './investigation_models.mjs';
+import { copperCycleObservation, makeSolubilityDesign, solubilityTrialRecord, chlorideObservation, miscibilityObservation, carbonateObservation, neutralisationObservation, makeMixingPrediction, mixingPredictionSupported, agclSeriesObservation } from './investigation_models.mjs';
 import { waterVolume, dissolutionDomain, dissolutionRoom, dissolveSalt, liquidLayers, advancePhases, shakeSample, NACL, separatorSupported, drainLowerPhase, solubilityTrial, makeSolubilityHypothesis, hydrationEvidence } from './phase_state.mjs';
 
 /* =====================================================================
@@ -3827,6 +4051,7 @@ const clamp = THREE.MathUtils.clamp, D2R = THREE.MathUtils.degToRad;
 /* ---------------- i18n ---------------- */
 let LANG = (() => { try { const s = localStorage.getItem('lab.lang'); if (s && I18N[s]) return s; } catch (e) { } const n = (navigator.language || 'en').slice(0, 2); return n === 'et' ? 'et' : n === 'uk' ? 'uk' : n === 'ru' ? 'ru' : 'en'; })();
 function T(k, p) { let s = (I18N[LANG] && I18N[LANG][k]) ?? I18N.en[k] ?? k; if (p) s = s.replace(/\{(\w+)\}/g, (m, q) => { const v = p[q]; return v && typeof v === 'object' && v.k ? T(v.k, v.p) : (v ?? ''); }); return s; }
+for(const lang of ['en','et','ru','uk'])Object.assign(I18N[lang],moleculeText[lang]);
 const NONMETAL_TEXT = {
   'x.chlorineWater': 'Chlorine water', 'x.bromineWater': 'Bromine water', 'x.iodineSolution': 'Iodine solution', 'x.kbr': 'Potassium bromide', 'x.ki': 'Potassium iodide',
   'x.hoodAutoStage': 'The complete experiment has been placed inside the fume cupboard. Switch on the extraction fan before opening or heating reagents.',
@@ -4085,6 +4310,8 @@ function drawStream(key, a, b, rate) {
   m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, b), 24, .0008 + rate * .0005, 10), streamMat); m.renderOrder = 2; scene.add(m); streams.set(key, m);
 }
 const drops = []; const dropGeo = new THREE.SphereGeometry(1, 16, 12);
+let stockReturnWarning=false;
+const pipetteWaste={V:0,tot:{},ind:{},solv:{}},pipetteWasteRoutes={sink:0,putDown:0};
 const liquidSpills = [], cleanedLiquid = { V: 0, tot: {}, ind: {}, solv: {} };
 let inspectedSample = 'A', inspectionShown = false;
 function spillLiquid(comp, volume, x = 0, z = 0) {
@@ -4240,6 +4467,7 @@ function addLiquid(v, comp, dV, wx, wz) {
   // Inherited sample warmth is mixing, not newly generated reaction heat.
   v.warmLogT += v.temp - previousTemp;
   if (TASK && TASK.id === 'nonmetals-halogens') reactHalogens(v, { ...comp, _dV: dV });
+  if(TASK.id==='k311-mixing')TASK.mixingStarted=true;
   v.eqDirty = true; v.visualKick = 1; v.layerSettle = 0;
   if (wx != null && (Object.keys(bulkInd).length || Object.keys(comp.ind).length)) {
     const loc = { V: 1, tot: {}, ind: {} }; for (const k in bulk) loc.tot[k] = bulk[k] / 2; for (const k in comp.tot) loc.tot[k] = (loc.tot[k] || 0) + comp.tot[k] / 2;
@@ -4248,7 +4476,7 @@ function addLiquid(v, comp, dV, wx, wz) {
   }
   return dV;
 }
-function removeLiquid(v, dV) { const c = v.chem; c.neutralised = v.neutPrev; const removed = drainSample(c, Math.min(dV, Math.max(0, c.V - FILM))); v.neutPrev = c.neutralised; if (removed > 0) v.eqDirty = true; return removed; }
+function removeLiquid(v, dV) { const c = v.chem; c.neutralised = v.neutPrev; const removed = drainSample(c, Math.min(dV, Math.max(0, c.V - FILM))); v.neutPrev = c.neutralised; if (removed > 0) {v.eqDirty = true;if(TASK.id==='k311-mixing')TASK.mixingStarted=true;} return removed; }
 function doEq(v) {
   v.eqDirty = false; const c = v.chem; if (c.V <= 0.01) { c.eq = { pH: 7, ppt: {}, dis: {} }; return; }
   const gas = equilibrate(c);
@@ -4754,17 +4982,21 @@ function pipTake(o, tg, dV) {
   else return 0;
   o.src = o.srcId; return dV;
 }
+function discardPipette(o,requested=o.chem.V,route='putDown'){
+ const volume=discardAliquot(o.chem,pipetteWaste,requested);pipetteWasteRoutes[route]+=volume;updateBenchStatus();return volume;
+}
 function pipGive(o, tg, dV) {
-  if (tg.kind === 'bottle' && !flowAllowed(tg.b)) return 0;
+  if(tg.kind==='bottle'){if(o.chem.V>0&&dV>0){const now=performance.now();if(o.returnWarningAt==null||now-o.returnWarningAt>2000){logE('mistake',[['x.pipetteReturnBlocked']]);o.returnWarningAt=now;}stockReturnWarning=true;updateBenchStatus();}return 0;}
   const c = o.chem; dV = Math.min(dV, c.V); if (dV <= 0) return 0;
+  stockReturnWarning=false;
+  if(tg.kind==='sink'){const moved=discardPipette(o,dV,'sink');if(c.V<1e-4&&o.waterOnly)o.src=null;return moved;}
   const comp = sampleComposition(c, { id: 'pip' + (o.big ? 10 : 3) + o.srcId, f: o.srcF });
   const tip = o.g.position;
   if (tg.kind === 'vessel') { addLiquid(tg.v, comp, dV, tip.x, tip.z); const l = worldToLocal(tg.v, tip); if (Math.random() < .3) addWave(tg.v, l.x, l.z, .0003); }
-  else if (tg.kind === 'bottle') { tg.b.V += dV; if (!o.backLogged) { o.backLogged = true; logE('mistake', [['x.backToBottle']]); } }
   else if (Math.random() < .5) SPL.push({ x: tip.x, y: tip.y, z: tip.z, vx: (Math.random() - .5) * .1, vy: .05, vz: (Math.random() - .5) * .1, r: .0005 });
   drainSample(c, dV);
   if (c.V < 1e-4 && tg.kind === 'sink' && o.waterOnly) o.src = null;
-  return dV;
+  updateBenchStatus();return dV;
 }
 function updatePipette(o, dt, t) {
   if (o.demoPose) {
@@ -4775,7 +5007,7 @@ function updatePipette(o, dt, t) {
     o.lying = false; o.in = null;
     let tg = null;
     if (o.pz) { tg = o.pz.tg; if (!o.docked && Math.abs(scr.x - o.pz.x0) > 90) { o.block = tg; o.pz = null; tg = null; } }
-    if (!o.pz) { tg = o.held ? pipTarget(o) : null; o.backLogged = false; }
+    if (!o.pz) { tg = o.held ? pipTarget(o) : null; }
     o.tg = tg; let p;
     if (tg) p = pipPose(o, tg);
     else p = V3(ptr.x, .06, ptr.z);
@@ -6161,6 +6393,28 @@ function recordCarbonate(stage){
  TASK.carbonateEvidence[stage]=rows;if(stage==='acid'){TASK.evidence.gas=true;TASK.evidence.equation=true;}
  for(const r of rows)logE('obs',[['x.carbonate.measurement',{stage:T('x.carbonate.stage.'+stage),v:r.vessel,volume:fmt(r.volume,2),gas:fmt(r.co2Released,3),remaining:fmt(r.carbonRemaining,3),total:fmt(r.totalCarbon,3),appearance:T('x.carbonate.'+r.appearance)}]]);renderCard();
 }
+TASKS.push({id:'k117-neutralisation',lab:true,code:'K1-17',title:'x.neutral.title',goal:'x.neutral.goal',steps:'x.neutral.steps',start:'x.neutral.start',done:'x.neutral.done',sensory:'x.neutral.sensory',
+ setup:[['beaker:A',{V:20,tot:{Cl:2}}],['beaker:B',{V:20,tot:{Cl:2}}],['bottle:naoh'],['bottle:water'],['p10'],['thermo:1'],['thermo:2']],
+ answer:{rows:['reaction','reason'],rowKey:'x.neutral.row.',optKey:'x.neutral.option.',opts:[],optsByRow:{reaction:['A','both'],reason:['evidence','dilution']},fixed:{reaction:'A',reason:'evidence'},needSeen:true}
+});
+TASKS.push({id:'k306-ethane',lab:true,code:'K3-06',title:'x.ethane.title',goal:'x.ethane.goal',steps:'x.ethane.steps',start:'x.ethane.start',done:'x.ethane.done',sensory:'x.ethane.scope',setup:[],answer:{rows:['shape','pairs','neighbours'],rowKey:'x.ethane.row.',optKey:'x.ethane.option.',opts:[],optsByRow:{shape:['bothTetrahedral','flat'],pairs:['seven','eight'],neighbours:['threeHoneC','fourH']},fixed:{shape:'bothTetrahedral',pairs:'seven',neighbours:'threeHoneC'}}});
+TASKS.push({id:'k306-water',lab:true,code:'K3-06',title:'x.water.title',goal:'x.water.goal',steps:'x.water.steps',start:'x.water.start',done:'x.water.done',sensory:'x.water.scope',setup:[],answer:{rows:['shape','pairs','compare'],rowKey:'x.water.row.',optKey:'x.water.option.',opts:[],optsByRow:{shape:['bent','linear'],pairs:['twoLone','zeroLone'],compare:['smaller','same']},fixed:{shape:'bent',pairs:'twoLone',compare:'smaller'}}});
+TASKS.push({id:'k306-methane',lab:true,code:'K3-06',title:'x.mol.title',goal:'x.mol.goal',steps:'x.mol.steps',start:'x.mol.start',done:'x.mol.done',sensory:'x.mol.scope',setup:[],answer:{rows:['shape','electrons'],rowKey:'x.mol.row.',optKey:'x.mol.option.',opts:[],optsByRow:{shape:['tetrahedral','planar'],electrons:['fourPairs','fourElectrons']},fixed:{shape:'tetrahedral',electrons:'fourPairs'}}});
+TASKS.push({id:'k117-agcl-series',lab:true,code:'K1-17',title:'x.agclSeries.title',goal:'x.agclSeries.goal',steps:'x.agclSeries.steps',start:'x.agclSeries.start',done:'x.agclSeries.done',sensory:'x.agclSeries.sensory',
+ setup:[['beaker:A',{V:20,tot:{Na:1,Cl:1,NO3:.2}}],['beaker:B',{V:20,tot:{Na:1,Cl:1,NO3:.2}}],['beaker:C',{V:20,tot:{Ag:2,NO3:2}}],['bottle:water'],['p10']],
+ answer:{rows:['limit','evidence'],rowKey:'x.agclSeries.row.',optKey:'x.agclSeries.option.',opts:[],optsByRow:{limit:['chloride','silver'],evidence:['plateau','settling']},fixed:{limit:'chloride',evidence:'plateau'},needSeen:true}
+});
+function agclSamples(){return ['A','B','C'].map(L=>vessels.find(v=>v.letter===L));}
+function recordAgclSeries(stage){const samples=agclSamples();for(const v of samples)if(v.eqDirty)doEq(v);const rows=PPE.goggles&&PPE.gloves&&agclSeriesObservation(samples,stage,TASK.agclSeriesEvidence);if(!rows||TASK.agclSeriesEvidence[stage]){logE('mistake',[['x.agclSeries.notReady']]);renderCard();return;}TASK.agclSeriesEvidence[stage]=rows;if(stage==='excess'){TASK.evidence.limit=true;TASK.evidence.evidence=true;}for(const r of rows)logE('obs',[['x.agclSeries.measurement',{stage:T('x.agclSeries.stage.'+stage),v:r.vessel,volume:fmt(r.volume,2),ppt:fmt(r.precipitate,4),ag:fmt(r.dissolvedSilver,4),cl:fmt(r.dissolvedChloride,4)}]]);renderCard();}
+function neutralSamples(){return ['A','B'].map(L=>vessels.find(v=>v.letter===L));}
+function recordNeutral(stage){
+ const samples=neutralSamples();for(const v of samples)if(v.eqDirty)doEq(v);
+ const rows=PPE.goggles&&PPE.gloves&&neutralisationObservation(samples,stage,TASK.neutralEvidence);
+ if(!rows||TASK.neutralEvidence[stage]){logE('mistake',[['x.neutral.notReady']]);renderCard();return;}
+ TASK.neutralEvidence[stage]=rows;if(stage==='compared'){TASK.evidence.reaction=true;TASK.evidence.reason=true;}
+ for(const r of rows)logE('obs',[['x.neutral.measurement',{v:r.vessel,volume:fmt(r.volume,2),ph:fmt(r.pH,2),temp:fmt(r.temperature,2),delta:fmt(r.deltaTemperature,2)}]]);renderCard();
+}
+function saveMixingPrediction(){const prediction=makeMixingPrediction(mixingSamples(),TASK,TASK.mixingPredictionDraft,TASK.mixingReason,(performance.now()-NB.t0)/1000);if(!prediction){logE('mistake',[['x.mixing.predictionFirst']]);renderCard();return;}TASK.mixingPrediction=prediction;logE('info',[['x.mixing.predictionSaved',{prediction:T('x.mixing.predict.'+prediction.prediction),reason:prediction.reason}]]);renderCard();}
 function mixingSamples(){return ['A','B','C','D'].map(L=>vessels.find(v=>v.letter===L));}
 function shakeBenchSample(v){
  shakeSample(v);
@@ -6168,6 +6422,7 @@ function shakeBenchSample(v){
 }
 function recordMixing(stage){
  const rows=PPE.goggles&&PPE.gloves&&HOOD.fan&&miscibilityObservation(mixingSamples(),stage,TASK.mixingEvidence);
+ if(stage==='mixed'&&!TASK.mixingPrediction){logE('mistake',[['x.mixing.predictionFirst']]);renderCard();return;}
  if(!rows||TASK.mixingEvidence[stage]){logE('mistake',[['x.mixing.notReady']]);renderCard();return;}
  TASK.mixingEvidence[stage]=rows;
  if(stage==='mixed')for(const key of ['A','B','reason'])TASK.evidence[key]=true;
@@ -6215,9 +6470,10 @@ function recordSolubility(blank) {
   renderCard();
 }
 function dealUnknowns(task) {
+  task.molecule=newMolecule();task.moleculeView='structural';task.moleculeCentre=null;
   task.key = {}; task.picks = {}; task.num = '';
   task.evidence = task.answer && task.answer.needSeen ? {} : null;
-  task.carbonateEvidence={}; task.mixingEvidence={shaken:{}}; task.chlorideKey=null; task.chlorideEvidence={}; task.copperEvidence={}; task.design=null; task.designDraft={independent:'',controls:''}; task.trials=[]; task.trialLogStart=0;
+  task.agclSeriesEvidence={}; task.neutralEvidence={};task.mixingPrediction=null;task.mixingPredictionDraft='';task.mixingReason='';task.mixingStarted=false; task.carbonateEvidence={}; task.mixingEvidence={shaken:{}}; task.chlorideKey=null; task.chlorideEvidence={}; task.copperEvidence={}; task.design=null; task.designDraft={independent:'',controls:''}; task.trials=[]; task.trialLogStart=0;
   task.doses = {}; task.blank = null; task.comparison = null; task.hypothesis = null; task.hypothesisDraft = ''; task.hypothesisReason = ''; task.saltStarted = false; task.explanationView = 'water';
   task.activityDone = new Set(); task.activityResults = {};
   for (const L of UNK) { REAG['u' + L].tot = {}; }
@@ -6239,8 +6495,13 @@ function runActivityTrial(trial) {
 }
 function checkAnswers() {
   const A = TASK.answer; let wrong = 0;
+  if(TASK.id==='k306-ethane'&&!moleculeReady(TASK.molecule,'ethane')){logE('mistake',[['x.ethane.notReady']]);renderCard();return;}
+  if(TASK.id==='k306-water'&&!moleculeReady(TASK.molecule,'water')){logE('mistake',[['x.water.notReady']]);renderCard();return;}
+  if(TASK.id==='k306-methane'&&!moleculeReady(TASK.molecule)){logE('mistake',[['x.mol.notReady']]);renderCard();return;}
   if(TASK.id==='k117-carbonate'&&(!PPE.goggles||!PPE.gloves||!carbonateObservation(carbonateSamples(),'acid',TASK.carbonateEvidence))){logE('mistake',[['x.carbonate.notReady']]);renderCard();return;}
-  if(TASK.id==='k311-mixing'&&(!PPE.goggles||!PPE.gloves||!HOOD.fan||!miscibilityObservation(mixingSamples(),'mixed',TASK.mixingEvidence))){logE('mistake',[['x.mixing.notReady']]);renderCard();return;}
+  if(TASK.id==='k117-agcl-series'&&(!PPE.goggles||!PPE.gloves||!agclSeriesObservation(agclSamples(),'excess',TASK.agclSeriesEvidence))){logE('mistake',[['x.agclSeries.notReady']]);renderCard();return;}
+  if(TASK.id==='k117-neutralisation'&&(!PPE.goggles||!PPE.gloves||!neutralisationObservation(neutralSamples(),'compared',TASK.neutralEvidence))){logE('mistake',[['x.neutral.notReady']]);renderCard();return;}
+  if(TASK.id==='k311-mixing'&&(!TASK.mixingPrediction||!PPE.goggles||!PPE.gloves||!HOOD.fan||!miscibilityObservation(mixingSamples(),'mixed',TASK.mixingEvidence))){logE('mistake',[['x.mixing.notReady']]);renderCard();return;}
   if(TASK.id==='k117-chloride'&&(!PPE.goggles||!PPE.gloves||!chlorideObservation(chlorideSamples(),'tested',TASK.chlorideKey,TASK.chlorideEvidence))){logE('mistake',[['x.chloride.notReady']]);renderCard();return;}
   if(TASK.id==='k117-copper' && (!PPE.goggles || !PPE.gloves || !copperCycleObservation(copperSamples(),'dissolved',TASK.copperEvidence))) { logE('mistake',[['x.copper.notReady']]); renderCard(); return; }
   if (TASK.id === 'k311' && (!TASK.design || !TASK.hypothesis || !TASK.blank || !PPE.goggles || !HOOD.fan || !solubilityTrial(k311Samples(), TASK.doses))) { logE('mistake', [['x.k311.notReady']]); renderCard(); return; }
@@ -6550,6 +6811,8 @@ function stageTaskInHood() {
 function resetState() {
   for (const d of drops) scene.remove(d.m); drops.length = 0; GR.length = 0; SPL.length = 0; grainMesh.count = 0;
   for (const s of liquidSpills) { scene.remove(s.mesh); s.mesh.geometry.dispose(); s.mesh.material.dispose(); } liquidSpills.length = 0;
+  stockReturnWarning=false;for(const p of pipettes)p.returnWarningAt=null;
+  Object.assign(pipetteWaste,{V:0,tot:{},ind:{},solv:{},temp:22,acidEq:0,baseEq:0,neutralised:0});pipetteWasteRoutes.sink=pipetteWasteRoutes.putDown=0;
   Object.assign(cleanedLiquid, { V: 0, tot: {}, ind: {}, solv: {}, temp: 22, acidEq: 0, baseEq: 0, neutralised: 0 });
   for(const s of solidSpills){scene.remove(s.mesh);s.mesh.geometry.dispose();s.mesh.material.dispose();}solidSpills.length=0;solidWaste.collected=solidWaste.sink=0;
   RIG.reset(); RIG.g.visible = !!(TASK && TASK.id === 'k112');
@@ -6594,6 +6857,7 @@ function setupTask(task, mode = task.free ? 'free' : 'independent') {
     const kinds=Math.random()<.5?['chloride','nitrate']:['nitrate','chloride'];task.chlorideKey={A:kinds[0],B:kinds[1]};task.answer.fixed={...task.chlorideKey,equation:'agclCorrect'};
     for(const v of chlorideSamples()){const kind=v.letter==='C'?'chloride':v.letter==='D'?'nitrate':task.chlorideKey[v.letter];v.chem.V=20;v.chem.tot=kind==='chloride'?{Na:2,Cl:2,NO3:.2}:{Na:2,NO3:2.2};equilibrate(v.chem);v.eqDirty=true;setSampleTag(v,v.letter+' · '+T(['A','B'].includes(v.letter)?'x.chloride.unknown':v.letter==='C'?'x.chloride.positive':'x.chloride.blank'),'20 mL');}
   }
+  if(task.id==='k117-agcl-series')for(const [L,text]of [['A','NaCl 0.050 M'],['B','NaCl 0.050 M'],['C','AgNO₃ 0.10 M']])setSampleTag(vessels.find(v=>v.letter===L),L+' · '+text,'20 mL');
   if(task.id==='k117-carbonate')for(const [L,text]of [['A','Na₂CO₃ 0.10 M'],['B','NaCl 0.20 M']])setSampleTag(vessels.find(v=>v.letter===L),L+' · '+text,'20 mL');
   if(task.id==='k311-mixing')for(const [L,key]of [['A','water'],['B','water'],['C','ethanol'],['D','hexane']])setSampleTag(vessels.find(v=>v.letter===L),L+' · '+T('x.solv_'+key),'20 mL');
   if (task.id === 'k311') { setSampleTag(vessels.find(v => v.letter === 'A'), 'A · H₂O', '40 mL'); setSampleTag(vessels.find(v => v.letter === 'B'), 'B · C₆H₁₄', '40 mL'); }
@@ -6643,6 +6907,8 @@ const LABS = [
   { id: 'nonmetals-spc', run: 'nonmetals-spc', level: 'high', course: 'inorganic', tp: 'nonmetals', icon: '🔥', title: 'x.nonmetalsSpc.title', goal: 'x.nonmetalsSpc.goal', desc: 'x.nonmetalsSpc.desc', time: '12–15 min' },
   { id: 'nonmetals-halogens', run: 'nonmetals-halogens', level: 'high', course: 'inorganic', tp: 'nonmetals', icon: '🧪', title: 'x.halogens.title', goal: 'x.halogens.goal', desc: 'x.halogens.desc', time: '8–10 min' },
   { id: 'combustion', run: 'combustion', level: 'high', course: 'organic', tp: 'hydrocarbons', icon: '🔥', title: 'lab.comb.title', goal: 'lab.comb.goal', desc: 'lab.comb.desc', time: '8–10 min' },
+  {id:'k117-agcl-series',run:'k117-agcl-series',level:'high',course:'general',tp:'ionreactions',icon:'🧪',title:'x.agclSeries.title',goal:'x.agclSeries.goal',desc:'x.agclSeries.desc',time:'15–20 min'},
+  {id:'k117-neutralisation',run:'k117-neutralisation',level:'high',course:'general',tp:'ionreactions',icon:'🌡️',title:'x.neutral.title',goal:'x.neutral.goal',desc:'x.neutral.desc',time:'12–15 min'},
   {id:'k117-carbonate',run:'k117-carbonate',level:'high',course:'general',tp:'ionreactions',icon:'🫧',title:'x.carbonate.title',goal:'x.carbonate.goal',desc:'x.carbonate.desc',time:'10–15 min'},
   {id:'k311-mixing',run:'k311-mixing',level:'high',course:'organic',tp:'solubility',icon:'🧪',title:'x.mixing.title',goal:'x.mixing.goal',desc:'x.mixing.desc',time:'12–15 min'},
   {id:'k117-chloride',run:'k117-chloride',level:'high',course:'general',tp:'ionreactions',icon:'🔎',title:'x.chloride.title',goal:'x.chloride.goal',desc:'x.chloride.desc',time:'12–15 min'},
@@ -6653,6 +6919,9 @@ const LABS = [
   { id: 'k113', run: 'k113', level: 'high', course: 'inorganic', tp: 'bond', icon: '💧', title: 'x.k113.title', goal: 'x.k113.goal', desc: 'x.k113.desc', time: '12–15 min' },
   { id: 'k114', run: 'k114', level: 'high', course: 'inorganic', tp: 'bond', icon: '🔎', title: 'x.k114.title', goal: 'x.k114.goal', desc: 'x.k114.desc', time: '20–25 min' },
   { id: 'k115', run: 'k115', level: 'high', course: 'inorganic', tp: 'kinetics', icon: '⏱️', title: 'x.k115.title', goal: 'x.k115.goal', desc: 'x.k115.desc', time: '20–25 min' },
+  {id:'k306-methane',run:'k306-methane',level:'high',course:'organic',tp:'structure',icon:'🧬',title:'x.mol.title',goal:'x.mol.goal',desc:'x.mol.desc',time:'10–15 min'},
+  {id:'k306-water',run:'k306-water',level:'high',course:'organic',tp:'structure',icon:'💧',title:'x.water.title',goal:'x.water.goal',desc:'x.water.desc',time:'10-15 min'},
+  {id:'k306-ethane',run:'k306-ethane',level:'high',course:'organic',tp:'structure',icon:'🧬',title:'x.ethane.title',goal:'x.ethane.goal',desc:'x.ethane.desc',time:'15-20 min'},
   { id: 'k304', run: 'k304', level: 'high', course: 'organic', tp: 'structure', icon: '🧬', title: 'x.k304.title', goal: 'x.k304.goal', desc: 'x.k304.desc', time: '15–20 min' },
   { id: 'k305', run: 'k305', level: 'high', course: 'organic', tp: 'structure', icon: '🧩', title: 'x.k305.title', goal: 'x.k305.goal', desc: 'x.k305.desc', time: '18–22 min' },
   { id: 'k3v01', run: 'k3v01', level: 'high', course: 'organic', tp: 'carboxylic', icon: '⚡', title: 'x.k3v01.title', goal: 'x.k3v01.goal', desc: 'x.k3v01.desc', time: '15–18 min' },
@@ -6872,7 +7141,7 @@ function startHold(o, e, part) {
     if (o.kind === 'pipette') { o.pz = null; o.tg = null; o.cand = null; o.block = null; }
     else if (o.pour) { o.pour.y0 = e.clientY; o.pour.x0 = e.clientX; o.pour.base = o.tilt; }
   }
-  if (hasMechanicalCapability(o, 'contain')) for (const q of pipettes) if (q.docked && q.pz && (q.pz.tg.v === o || q.pz.tg.b === o)) { q.docked = false; q.pz = null; q.home.copy(findSpot(q, q.g.position.x + q.L / 2, q.g.position.z, .03)).add(V3(-q.L / 2, .0072, 0)); q.lying = true; if (q.chem.V > .004) { logE('mistake', [['x.pipSpill', { a: fmtPip(q) }]]); q.chem = { V: 0, tot: {}, ind: {} }; } }
+  if (hasMechanicalCapability(o, 'contain')) for (const q of pipettes) if (q.docked && q.pz && (q.pz.tg.v === o || q.pz.tg.b === o)) { q.docked = false; q.pz = null; q.home.copy(findSpot(q, q.g.position.x + q.L / 2, q.g.position.z, .03)).add(V3(-q.L / 2, .0072, 0)); q.lying = true; if (q.chem.V > 0) { logE('mistake', [['x.pipSpill', { a: fmtPip(q) }]]); discardPipette(q); } }
   if (o.kind === 'dropper') o.dragWhole = part === 'dropperBody';
   setOnBalance(o, false);
   held = o; o.held = true; hover = null; $('tip').hidden = true;
@@ -7018,7 +7287,7 @@ function release() {
   } else if (o.kind === 'dropper' && o.zoneV) { o.parked = o.zoneV; o.count = 0; }
   if (o.kind === 'electrode' || o.kind === 'rod' || o.kind === 'thermo') { const v = stickVessel(o); if (v) { o.lying = false; o.in = v; o.inAngle = Math.atan2(o.g.position.x - v.g.position.x, o.g.position.z - v.g.position.z) || 0; logE('info', [[o.kind === 'electrode' ? 'x.elIn' : o.cond ? 'x.condIn' : o.kind === 'thermo' ? 'x.thIn' : 'x.rodIn', { v: v.letter, n: o.n }]]); if (o.kind === 'thermo' && !o.cond) analyticsActivity('measure:temperature', 1, v.temp, 'measure:temperature'); if (o.kind === 'electrode' && METER.on) { doEq(v); analyticsActivity('measure:ph', 1, v.chem.eq.pH, 'measure:ph'); if (TASK.id === 'phmeasure' && ['A', 'B', 'C'].includes(v.letter)) { TASK.seen.add(v.letter); logE('obs', [['lab.ph.readValue', { v: v.letter, ph: fmt(v.chem.eq.pH, 2) }]]); checkTask(); } if (TASK.id === 'k3v01' && TASK.evidence) { const band = v.chem.eq.pH < 1.6 ? 'ph1' : v.chem.eq.pH < 3.2 ? 'ph29' : 'ph34'; if (v.letter === 'A') TASK.evidence.hclPH = band; if (v.letter === 'B') TASK.evidence.acPH = band; if (v.letter === 'C') TASK.evidence.dilutedPH = band; logE('obs', [['lab.ph.readValue', { v: v.letter, ph: fmt(v.chem.eq.pH, 2) }]]); } } } }
   if (o.kind === 'pipette') { o.home.copy(findSpot(o, o.g.position.x + o.L / 2, o.g.position.z, .03)).add(V3(-o.L / 2, .0072, 0)); o.lying = true;
-    if (o.chem.V > .004) { logE('mistake', [['x.pipSpill', { a: fmtPip(o) }]]); o.chem = { V: 0, tot: {}, ind: {} }; } }
+    if (o.chem.V > 0) { logE('mistake', [['x.pipSpill', { a: fmtPip(o) }]]); discardPipette(o); } }
   if (o.kind === 'spatula' && o.grams > 0 && o.overJar) { const mass=discardSpatulaSalt(o,solidWaste); logE('info', [['x.spatulaSpill', { g: fmt(mass, 3) }]]); updateBenchStatus(); }
 }
 renderer.domElement.addEventListener('pointerup', release); renderer.domElement.addEventListener('pointercancel', release);
@@ -7416,6 +7685,8 @@ function updateBenchStatus() {
   const e = $('spillStatus');
   if (e) { const text = T('x.spillStatus', { v: fmt(liquidSpills.reduce((sum, s) => sum + s.chem.V, 0), 2), w: fmt(cleanedLiquid.V, 2) }); if (e.textContent !== text) e.textContent = text; }
   const solid=$('solidStatus');if(solid){const text=T('x.saltStock',{stock:fmt(JAR.grams,3),carried:fmt(spatula.grams,3)})+' · '+T('x.solidStatus',{g:fmt(solidSpills.reduce((n,s)=>n+s.mass,0),3),w:fmt(solidWaste.collected,3),s:fmt(solidWaste.sink,3)});if(solid.textContent!==text)solid.textContent=text;}
+  const pw=$('pipetteWasteStatus');if(pw){const text=T('x.pipetteWaste',{v:fmt(pipetteWaste.V,3),s:fmt(pipetteWasteRoutes.sink,3),p:fmt(pipetteWasteRoutes.putDown,3)});if(pw.textContent!==text)pw.textContent=text;}
+  const blocked=$('stockReturnStatus');if(blocked){blocked.hidden=!stockReturnWarning;blocked.textContent=stockReturnWarning?T('x.pipetteReturnBlocked'):'';}
   updateCapControl();
 }
 function activeBottle() { return bottles.find(b => b.held || b.docked); }
@@ -7521,11 +7792,15 @@ function buildInvestigationReport(){
  const lab=LABS.find(l=>l.run===TASK.id);return investigationReport(TASK,{title:T(TASK.title),language:LANG,startedAt:new Date(NB.started).toISOString(),exportedAt:new Date().toISOString(),path:[T('x.levelHigh'),T('x.course.'+lab.course),T('topic.'+lab.tp),T(TASK.title)],notebook:plainLog(),answerText:Object.entries(TASK.picks||{}).map(([key,value])=>({question:T(TASK.answer.rowKey+key),answer:value?T(TASK.answer.optKey+value):'—'}))});
 }
 function downloadInvestigation(format){
- const report=buildInvestigationReport(),labels={};for(const key of ['course','skills','path','status','source','observations','trial','hypothesis','reason','controls','answers','notebook','vessel','volume','temperature','dose','dissolved','residue','copper','precipitate','pH','status_complete','status_in_progress','appearance','candidateLimits','modelLimits','shaking','yes','no','water','organic','phaseCount','layerOrder'])labels[key]=T('x.report.'+key);
- for(const key of ['water','hexane','same'])labels['prediction_'+key]=T('x.k311.option.'+key);for(const stage of ['baseline','positive','dissolved'])labels['stage_'+stage]=T('x.copper.stage.'+stage);if(TASK.id==='k117-chloride')for(const stage of ['baseline','tested'])labels['stage_'+stage]=T('x.chloride.stage.'+stage);for(const value of ['clear','precipitate'])labels['appearance_'+value]=T('x.chloride.'+value);labels.chlorideLimits=T('x.chloride.reportLimits');if(TASK.id==='k311-mixing')for(const stage of ['baseline','mixed'])labels['stage_'+stage]=T('x.mixing.stage.'+stage);for(const id of ['water','ethanol','hexane'])labels['layer_'+id]=T('x.solv_'+id);labels.layer_mixed=T('x.phaseSingle');labels.mixingLimits=T('x.mixing.reportLimits');labels.designDescription=T('x.k311.designSaved');
+ const report=buildInvestigationReport(),labels={};for(const key of ['course','skills','path','status','source','observations','trial','hypothesis','reason','controls','answers','notebook','vessel','volume','temperature','dose','dissolved','residue','copper','precipitate','pH','status_complete','status_in_progress','appearance','candidateLimits','modelLimits','shaking','yes','no','water','organic','phaseCount','layerOrder','deltaTemperature','sodium','chloride','neutralised','additions','reagent','baseMmol','stage','silverTotal','chlorideTotal','dissolvedSilver','dissolvedChloride','silverAdded','donorVolume','donorSilver','waterAdded','doseProgression'])labels[key]=T('x.report.'+key);
+ for(const key of ['water','hexane','same'])labels['prediction_'+key]=T('x.k311.option.'+key);for(const stage of ['baseline','positive','dissolved'])labels['stage_'+stage]=T('x.copper.stage.'+stage);if(TASK.id==='k117-chloride')for(const stage of ['baseline','tested'])labels['stage_'+stage]=T('x.chloride.stage.'+stage);for(const value of ['clear','precipitate'])labels['appearance_'+value]=T('x.chloride.'+value);labels.chlorideLimits=T('x.chloride.reportLimits');if(TASK.id==='k311-mixing')for(const stage of ['baseline','mixed'])labels['stage_'+stage]=T('x.mixing.stage.'+stage);for(const id of ['water','ethanol','hexane'])labels['layer_'+id]=T('x.solv_'+id);labels.layer_mixed=T('x.phaseSingle');labels.mixingLimits=T('x.mixing.reportLimits');for(const key of ['oneTwo','bothOne','bothTwo','twoOne'])labels['prediction_'+key]=T('x.mixing.predict.'+key);if(TASK.id==='k117-neutralisation')for(const stage of ['baseline','compared'])labels['stage_'+stage]=T('x.neutral.stage.'+stage);labels.neutralLimits=T('x.neutral.reportLimits');labels.reagent_water=T('x.solv_water');labels.designDescription=T('x.k311.designSaved');
+ if(TASK.id==='k117-agcl-series')for(const stage of ['baseline','first','equivalent','excess'])labels['stage_'+stage]=T('x.agclSeries.stage.'+stage);labels.agclLimits=T('x.agclSeries.reportLimits');
+ for(const key of ['graph','atomId','element','from','to','order','formula','components','pairs','electrons','revision','representations','structural','dots','space','observed','rotated','geometry','angle'])labels[key]=T('x.molReport.'+key);labels.methaneLimits=T('x.molReport.limits');labels.geometry_tetrahedral=T('x.mol.option.tetrahedral');labels.geometry_bent=T('x.water.option.bent');labels.waterLimits=T('x.waterReport.limits');labels.lonePairs=T('x.waterReport.lonePairs');labels.comparison=T('x.waterReport.comparison');
  const text=format==='json'?JSON.stringify(report,null,2):reportMarkdown(report,labels),blob=new Blob([text],{type:format==='json'?'application/json;charset=utf-8':'text/markdown;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=TASK.id+'-report.'+(format==='json'?'json':'md');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+let moleculePanelCleanup=null;
 function renderCard() {
+  moleculePanelCleanup?.();moleculePanelCleanup=null;
   const c = $('card'); c.replaceChildren();
   const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   if (typeof refreshTags === 'function' && ITEMS[0].tagTex) refreshTags();
@@ -7542,8 +7817,10 @@ function renderCard() {
   const status = h('p'); status.id = 'spillStatus'; status.setAttribute('aria-live', 'polite');
   const report = h('div', 'sample-report'); report.id = 'sampleReport'; report.hidden = true;
   const solidClean=h('button','btn',T('x.cleanSalt'));solidClean.type='button';solidClean.addEventListener('click',cleanSaltSpills);const solidStatus=h('p');solidStatus.id='solidStatus';solidStatus.setAttribute('aria-live','polite');
-  samples.append(label, select, inspect, cleanup, solidClean, status, solidStatus, report); c.append(samples); updateBenchStatus();
-  if(['k117-copper','k117-chloride','k311','k311-mixing'].includes(TASK.id)){const exports=h('div','report-actions');for(const format of ['md','json']){const b=h('button','btn',T('x.report.download.'+format));b.type='button';b.id='report-'+format;b.addEventListener('click',()=>downloadInvestigation(format));exports.append(b);}c.append(exports);}
+  const wasteStatus=h('p');wasteStatus.id='pipetteWasteStatus';wasteStatus.setAttribute('aria-live','polite');
+  const blocked=h('p');blocked.id='stockReturnStatus';blocked.setAttribute('role','status');blocked.setAttribute('aria-live','polite');
+  samples.append(label, select, inspect, cleanup, solidClean, status, solidStatus,wasteStatus,blocked, report); c.append(samples); updateBenchStatus();
+  if(['k306-water','k306-methane','k117-agcl-series','k117-copper','k117-chloride','k117-neutralisation','k311','k311-mixing'].includes(TASK.id)){const exports=h('div','report-actions');for(const format of ['md','json']){const b=h('button','btn',T('x.report.download.'+format));b.type='button';b.id='report-'+format;b.addEventListener('click',()=>downloadInvestigation(format));exports.append(b);}c.append(exports);}
   if (inspectionShown && inspectorOpen) inspectSample(vessels.find(v => v.letter === inspectedSample) || vessels[0]);
   if (instructorTab === 'procedure') {
     const lab = LABS.find(l => l.run === TASK.id), course = lab ? lab.course : 'inorganic';
@@ -7583,7 +7860,11 @@ function renderCard() {
     if(TASK.id==='k117-carbonate'){
       const group=h('section','activity');for(const stage of ['baseline','acid']){const b=h('button','btn',T('x.carbonate.record.'+stage));b.type='button';b.id='carbonate-'+stage;b.disabled=!!TASK.carbonateEvidence[stage]||TASK.reached;b.addEventListener('click',()=>recordCarbonate(stage));group.append(b);for(const r of TASK.carbonateEvidence[stage]||[])group.append(h('p',null,T('x.carbonate.measurement',{stage:T('x.carbonate.stage.'+stage),v:r.vessel,volume:fmt(r.volume,2),gas:fmt(r.co2Released,3),remaining:fmt(r.carbonRemaining,3),total:fmt(r.totalCarbon,3),appearance:T('x.carbonate.'+r.appearance)})));}c.append(group);
     }
+    if(TASK.id==='k117-agcl-series'){const group=h('section','activity');for(const stage of ['baseline','first','equivalent','excess']){const b=h('button','btn',T('x.agclSeries.record.'+stage));b.type='button';b.id='agcl-series-'+stage;b.disabled=!!TASK.agclSeriesEvidence[stage]||TASK.reached;b.addEventListener('click',()=>recordAgclSeries(stage));group.append(b);for(const r of TASK.agclSeriesEvidence[stage]||[])group.append(h('p',null,T('x.agclSeries.measurement',{stage:T('x.agclSeries.stage.'+stage),v:r.vessel,volume:fmt(r.volume,2),ppt:fmt(r.precipitate,4),ag:fmt(r.dissolvedSilver,4),cl:fmt(r.dissolvedChloride,4)})));}c.append(group);}
+    if(TASK.id==='k117-neutralisation'){const group=h('section','activity');for(const stage of ['baseline','compared']){const b=h('button','btn',T('x.neutral.record.'+stage));b.type='button';b.id='neutral-'+stage;b.disabled=!!TASK.neutralEvidence[stage]||TASK.reached;b.addEventListener('click',()=>recordNeutral(stage));group.append(b);for(const r of TASK.neutralEvidence[stage]||[])group.append(h('p',null,T('x.neutral.measurement',{v:r.vessel,volume:fmt(r.volume,2),ph:fmt(r.pH,2),temp:fmt(r.temperature,2),delta:fmt(r.deltaTemperature,2)})));}c.append(group);}
     if(TASK.id==='k311-mixing'){
+      const prediction=h('section','activity'),select=h('select'),reason=h('textarea');select.id='mixing-prediction';select.setAttribute('aria-label',T('x.mixing.prediction'));select.append(new Option('—',''));for(const key of ['oneTwo','bothOne','bothTwo','twoOne'])select.append(new Option(T('x.mixing.predict.'+key),key));select.value=TASK.mixingPrediction?.prediction||TASK.mixingPredictionDraft;select.disabled=!!TASK.mixingPrediction;select.addEventListener('change',()=>TASK.mixingPredictionDraft=select.value);reason.id='mixing-reason';reason.maxLength=500;reason.setAttribute('aria-label',T('x.report.reason'));reason.value=TASK.mixingPrediction?.reason||TASK.mixingReason;reason.disabled=!!TASK.mixingPrediction;reason.addEventListener('input',()=>TASK.mixingReason=reason.value);const save=h('button','btn',T('x.mixing.savePrediction'));save.type='button';save.id='save-mixing-prediction';save.disabled=!!TASK.mixingPrediction;save.addEventListener('click',saveMixingPrediction);prediction.append(h('p',null,T('x.mixing.prediction')),select,reason,save);if(TASK.mixingEvidence.mixed)prediction.append(h('p',null,T(mixingPredictionSupported(TASK)?'x.mixing.predictionSupported':'x.mixing.predictionRevised')));c.append(prediction);
+
       const group=h('section','activity');for(const stage of ['baseline','mixed']){const b=h('button','btn',T('x.mixing.record.'+stage));b.type='button';b.id='mixing-'+stage;b.disabled=!!TASK.mixingEvidence[stage]||TASK.reached;b.addEventListener('click',()=>recordMixing(stage));group.append(b);for(const r of (TASK.mixingEvidence[stage]||[]).filter(r=>['A','B'].includes(r.vessel)))group.append(h('p',null,T('x.mixing.measurement',{stage:T('x.mixing.stage.'+stage),v:r.vessel,volume:fmt(r.volume,2),temp:fmt(r.temperature,1),phases:r.phaseCount,water:fmt(r.water,2),organic:fmt(r.organic,2)})));}c.append(group);
     }
     if(TASK.id==='k117-chloride'){
@@ -7595,7 +7876,8 @@ function renderCard() {
         for(const r of TASK.copperEvidence[stage]||[]) group.append(h('p',null,T('x.copper.measurement',{stage:T('x.copper.stage.'+stage),v:r.vessel,volume:fmt(r.volume,2),cu:fmt(r.copper,3),ppt:fmt(r.precipitate,4),ph:fmt(r.pH,2)})));
       } c.append(group);
     }
-    if (TASK.answer) { const A = TASK.answer, box = h('div', ['k311','k311-mixing','k117-carbonate','k117-copper','k117-chloride'].includes(TASK.id) ? 'ans solubility-answer' : 'ans'); box.append(h('div', 'cap', T('x.ansTitle')));
+    if(['k306-methane','k306-water','k306-ethane'].includes(TASK.id)){const prefix=TASK.id==='k306-water'?'x.water.':TASK.id==='k306-ethane'?'x.ethane.':'x.mol.';moleculePanelCleanup=mountMoleculePanel(c,TASK,key=>T((Object.hasOwn(I18N[LANG],prefix+key)?prefix:'x.mol.')+key));}
+    if (TASK.answer) { const A = TASK.answer, box = h('div', ['k306-ethane','k306-water','k306-methane','k311','k311-mixing','k117-agcl-series','k117-neutralisation','k117-carbonate','k117-copper','k117-chloride'].includes(TASK.id) ? 'ans solubility-answer' : 'ans'); box.append(h('div', 'cap', T('x.ansTitle')));
       const optLabel = o => A.optKey ? T(A.optKey + o) : A.cat ? T('x.ans_' + o) : SOLF[o];
       for (const L of A.rows || Object.keys(TASK.key)) { const row = h('label', 'arow'); row.append(h('span', null, A.rowKey ? T(A.rowKey + L) : T('x.bottleL', { l: L })));
         const sel = document.createElement('select'); sel.append(new Option('—', '')); for (const o of (A.optsByRow && A.optsByRow[L] || A.opts)) sel.append(new Option(optLabel(o), o)); sel.value = TASK.picks[L] || ''; sel.disabled = TASK.reached;
@@ -8070,4 +8352,8 @@ Object.assign(window.__lab3d,{chlorideObservation,recordChloride,solidSpills,sol
 Object.assign(window.__lab3d,{miscibilityObservation,recordMixing,shakeBenchSample,JAR,loadSalt,discardSpatulaSalt,stockSaltInventory,updateSaltStock});
 
 Object.assign(window.__lab3d,{carbonateObservation,recordCarbonate});
+
+Object.assign(window.__lab3d,{discardPipette,pipetteWaste,pipetteWasteRoutes,neutralisationObservation,recordNeutral,saveMixingPrediction,makeMixingPrediction,mixingPredictionSupported});
+
+Object.assign(window.__lab3d,{agclSeriesObservation,recordAgclSeries});
 </script>

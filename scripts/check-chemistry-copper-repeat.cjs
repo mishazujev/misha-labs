@@ -1,22 +1,21 @@
+const {screenshots,runtimeDir,downloads}=require('./chemistry-artifacts.cjs');
 const { readFileSync } = require('node:fs');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const { spawn } = require('node:child_process');
-const { mkdtempSync } = require('node:fs');
-const { tmpdir } = require('node:os');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { createServer } = require('node:net');
 (async () => {
   const probe = createServer(); await new Promise(resolve => probe.listen(0, '127.0.0.1', resolve));
   const port = probe.address().port; await new Promise(resolve => probe.close(resolve));
-  const child = spawn(process.execPath, ['server.mjs'], { cwd: path.resolve(__dirname, '../.deploy'), env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', LAB_DATA_DIR: mkdtempSync(path.join(tmpdir(), 'chem-nov22-')) }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, ['server.mjs'], { cwd: path.resolve(__dirname, '../.deploy'), env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', LAB_DATA_DIR: runtimeDir }, stdio: ['ignore', 'pipe', 'pipe'] });
   let browser;
   try {
     await new Promise((resolve, reject) => { const timeout = setTimeout(() => reject(Error('server timeout')), 10000); child.stdout.on('data', data => { if (String(data).includes('running')) { clearTimeout(timeout); resolve(); } }); child.once('exit', code => reject(Error('server exited ' + code))); });
     const base = `http://127.0.0.1:${port}`;
     const moduleResponse = await fetch(base + '/chemistry/lab3d/sample_transfer.mjs');
     assert.equal(moduleResponse.status, 200); assert.match(moduleResponse.headers.get('content-type'), /javascript/);
-    browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-webgl', '--use-angle=swiftshader'] });
+    browser = await chromium.launch({ channel: 'chrome', headless: true, downloadsPath: downloads, args: ['--enable-webgl', '--use-angle=swiftshader'] });
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(() => { const schedule = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => schedule(t => { if (!window.__pauseLab) cb(t); }); });
@@ -49,8 +48,8 @@ const { createServer } = require('node:net');
     await page.locator('.ans select').nth(0).selectOption('precipWrong');await page.locator('.ans button').click();assert.equal(await page.evaluate(()=>window.__lab3d.TASK.reached),false);
     await page.locator('.ans select').nth(0).selectOption('precipCorrect');await page.locator('.ans button').click();assert.equal(await page.evaluate(()=>window.__lab3d.TASK.reached),true);
     const copperDownload=page.waitForEvent('download');await page.locator('#report-json').click();const copperReport=JSON.parse(readFileSync(await(await copperDownload).path(),'utf8'));assert.deepEqual(copperReport.skillIds,['K1-17','K1-18']);assert.equal(copperReport.status,'complete');assert.equal(copperReport.observations.dissolved[0].copper,2);assert.equal(copperReport.path.length,4);
-    await page.locator('.ans').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(process.env.LAB_SCREENSHOT_DIR||tmpdir(),'chemistry-nov27-copper-cycle.png'),fullPage:true});
-    await page.setViewportSize({width:390,height:844});await page.locator('.ans').scrollIntoViewIfNeeded();const answerBounds=await page.locator('.ans').boundingBox();assert.ok(answerBounds.x>=0&&answerBounds.x+answerBounds.width<=390);await page.screenshot({path:path.join(process.env.LAB_SCREENSHOT_DIR||tmpdir(),'chemistry-nov27-copper-mobile.png'),fullPage:true});await page.setViewportSize({width:1440,height:1000});
+    await page.locator('.ans').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(screenshots,'chemistry-nov27-copper-cycle.png'),fullPage:true});
+    await page.setViewportSize({width:390,height:844});await page.locator('.ans').scrollIntoViewIfNeeded();const answerBounds=await page.locator('.ans').boundingBox();assert.ok(answerBounds.x>=0&&answerBounds.x+answerBounds.width<=390);await page.screenshot({path:path.join(screenshots,'chemistry-nov27-copper-mobile.png'),fullPage:true});await page.setViewportSize({width:1440,height:1000});
     await page.locator('#reset').click();assert.equal(await page.evaluate(()=>window.__lab3d.TASK.reached),false);assert.deepEqual(await page.evaluate(()=>window.__lab3d.TASK.copperEvidence),{});
     // K3-11 controls and retained repeat investigation.
     await page.evaluate(()=>{const l=window.__lab3d;l.setupTask(l.TASKS.find(t=>t.id==='k311'));l.HOOD.fan=true;});
@@ -69,7 +68,7 @@ const { createServer } = require('node:net');
     const inventory=await page.evaluate(()=>JSON.stringify(window.__lab3d.vessels.map(v=>v.chem)));const dataDownload=page.waitForEvent('download');await page.locator('#report-json').click();const trialReport=JSON.parse(readFileSync(await(await dataDownload).path(),'utf8'));assert.deepEqual(trialReport.skillIds,['K3-11']);assert.equal(trialReport.retainedTrials.length,1);assert.equal(trialReport.retainedTrials[0].measurements[0].dose,.5);assert.equal(trialReport.currentTrial.measurements[0].dose,.48);const markdownDownload=page.waitForEvent('download');await page.locator('#report-md').click();const markdown=readFileSync(await(await markdownDownload).path(),'utf8');assert.ok(markdown.includes('K3-11')&&markdown.includes('0.48')&&markdown.includes('Trial 2'));assert.equal(await page.evaluate(()=>JSON.stringify(window.__lab3d.vessels.map(v=>v.chem))),inventory);
     const times=await page.evaluate(()=>window.__lab3d.NB.log.map(e=>e.t));assert.ok(times.every((t,i)=>i===0||t>=times[i-1]));
     for(const lang of ['et','ru','uk','en']){await page.selectOption('#lang',lang);assert.equal(await page.locator('.trial-history tbody tr').count(),4);}
-    await page.setViewportSize({width:390,height:844});await page.locator('.trial-history').scrollIntoViewIfNeeded();const bounds=await page.locator('.trial-scroll').boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=390);assert.equal(await page.locator('.trial-history tbody tr').count(),4);await page.locator('.trial-scroll').focus();await page.keyboard.press('ArrowRight');await page.waitForFunction(()=>document.querySelector('.trial-scroll').scrollLeft>0,null,{polling:50});await page.screenshot({path:path.join(process.env.LAB_SCREENSHOT_DIR||tmpdir(),'chemistry-nov27-repeats-mobile.png'),fullPage:true});
+    await page.setViewportSize({width:390,height:844});await page.locator('.trial-history').scrollIntoViewIfNeeded();const bounds=await page.locator('.trial-scroll').boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=390);assert.equal(await page.locator('.trial-history tbody tr').count(),4);await page.locator('.trial-scroll').focus();await page.keyboard.press('ArrowRight');await page.waitForFunction(()=>document.querySelector('.trial-scroll').scrollLeft>0,null,{polling:50});await page.screenshot({path:path.join(screenshots,'chemistry-nov27-repeats-mobile.png'),fullPage:true});
     await page.locator('#reset').click();assert.deepEqual(await page.evaluate(()=>window.__lab3d.TASK.trials),[]);assert.equal(await page.locator('.trial-history').count(),0);
     assert.deepEqual(errors,[]);assert.ok(analytics.every(s=>s===204));console.log(JSON.stringify({positive,final,repeatRows:4,analytics,errors},null,2));
   } finally {if(browser)await browser.close();child.kill();}

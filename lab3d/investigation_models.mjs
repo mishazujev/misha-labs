@@ -62,3 +62,60 @@ export function miscibilityObservation(samples, stage, evidence={}, options={}) 
  }
  return rows;
 }
+
+// Native open-beaker carbonate/acid reference: 2 mmol carbonate in A versus
+// sodium-matched NaCl blank B. Each receives 10 mL of 0.50 M HCl.
+// co2Released is the actual non-decaying sum returned by the existing engine;
+// it is not the illustrative bubble intensity or a measured gas volume.
+export function carbonateObservation(samples,stage,evidence={}){
+ if(samples.length!==2||!['baseline','acid'].includes(stage)||stage==='acid'&&!evidence.baseline)return null;
+ const reacted=stage==='acid',rows=[];
+ for(const [i,v]of samples.entries()){
+  if(!v||v.letter!=='AB'[i]||v.held||v.stowed||v.fly||v.tilt>=1||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8)||!v.chem.eq)return null;
+  const c=v.chem,released=v.co2Released||0,carbon=c.tot.Ct||0;
+  if(!near(c.V,reacted?30:20,.15)||!near(c.tot.Na||0,4,.03)||!near(c.tot.Cl||0,(i?4:0)+(reacted?5:0),.04)||!near(carbon+released,i?0:2,.02))return null;
+  if(Object.entries(c.tot).some(([k,n])=>!['Na','Cl','Ct'].includes(k)&&n>1e-8)||[c.ind,c.solv].some(map=>Object.values(map||{}).some(n=>n>1e-8)))return null;
+  if(!(v.temp>=20&&v.temp<=35)||!reacted&&(v.temp>25||Math.abs(v.temp-samples[0].temp)>.5))return null;
+  if(!reacted?released>1e-8:i?released>1e-8:released<.8||released>1.1)return null;
+  rows.push({vessel:v.letter,volume:c.V,temperature:v.temp,carbonRemaining:carbon,co2Released:released,totalCarbon:carbon+released,pH:c.eq.pH,appearance:released>.001?'gas':'noGas'});
+ }
+ return rows;
+}
+
+export function neutralisationObservation(samples,stage,evidence={}){
+ if(samples.length!==2||!['baseline','compared'].includes(stage)||stage==='compared'&&!evidence.baseline)return null;
+ const compared=stage==='compared',rows=[];
+ for(const [i,v]of samples.entries()){
+  if(!v||v.letter!=='AB'[i]||v.held||v.stowed||v.fly||v.tilt>=1||v.heatSource||v.heatSupport||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8)||!v.chem.eq)return null;
+  const c=v.chem;if(!near(c.V,compared?23:20,.1)||!near(c.tot.Cl||0,2,.02)||!near(c.tot.Na||0,compared&&!i?1.5:0,.02)||Object.entries(c.tot).some(([k,n])=>!['Cl','Na'].includes(k)&&n>1e-8)||[c.ind,c.solv].some(m=>Object.values(m||{}).some(n=>n>1e-8)))return null;
+  if(!(v.temp>=20&&v.temp<=30))return null;
+  if(!compared&&(v.temp>25||Math.abs(v.temp-samples[0].temp)>.3))return null;
+  const delta=compared?v.temp-evidence.baseline[i].temperature:0;
+  if(compared&&(!i?(c.eq.pH<1.5||c.eq.pH>1.85||delta<.25||delta>2||!near(v.neutPrev,1.5,.03)):(c.eq.pH<.9||c.eq.pH>1.3||Math.abs(delta)>.3)))return null;
+  rows.push({vessel:v.letter,volume:c.V,pH:c.eq.pH,temperature:v.temp,deltaTemperature:delta,sodium:c.tot.Na||0,chloride:c.tot.Cl,neutralised:v.neutPrev||0});
+ }
+ return rows;
+}
+export function makeMixingPrediction(samples,task,prediction,reason,recordedAt){
+ const text=String(reason||'').trim();if(task.mixingPrediction||task.mixingStarted||!task.mixingEvidence?.baseline||!miscibilityObservation(samples,'baseline')||!['oneTwo','bothOne','bothTwo','twoOne'].includes(prediction)||text.length<10||text.length>500)return null;
+ return {prediction,reason:text,recordedAt};
+}
+export function mixingPredictionSupported(task){if(!task.mixingPrediction||!task.mixingEvidence?.mixed||task.mixingEvidence.mixed.length<2)return null;const counts=task.mixingEvidence.mixed.slice(0,2).map(r=>r.phaseCount);const expected={oneTwo:[1,2],bothOne:[1,1],bothTwo:[2,2],twoOne:[2,1]}[task.mixingPrediction.prediction];return counts.every((n,i)=>n===expected[i]);}
+
+// Known chloride/AgNO3 reference, not a general precipitation or filtering model.
+// A/B: matched 20 mL NaCl with dilute HNO3 background; C: 20 mL 0.10 M AgNO3.
+export function agclSeriesObservation(samples,stage,evidence={}){
+ const stages=['baseline','first','equivalent','excess'],n=stages.indexOf(stage);
+ if(samples.length!==3||n<0||n>0&&!evidence[stages[n-1]])return null;
+ const rows=[];
+ for(const [i,v]of samples.entries()){
+  if(!v||v.letter!=='ABC'[i]||v.held||v.stowed||v.fly||v.tilt>=1||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8)||!v.chem.eq)return null;
+  const c=v.chem,expected=i===2?{Na:0,Cl:0,Ag:2-.5*n,NO3:2-.5*n}:{Na:1,Cl:1,Ag:i===0?.5*n:0,NO3:.2+(i===0?.5*n:0)};
+  if(!near(c.V,i===2?20-5*n:20+5*n,.15)||Object.entries(expected).some(([k,x])=>!near(c.tot[k]||0,x,.02))||Object.entries(c.tot).some(([k,x])=>!(k in expected)&&x>1e-8)||[c.ind,c.solv].some(m=>Object.values(m||{}).some(x=>x>1e-8)))return null;
+  if(!(v.temp>=20&&v.temp<=26)||Math.abs(v.temp-samples[0].temp)>.5||Object.entries(c.eq.ppt||{}).some(([id,x])=>id!=='AgCl'&&x>1e-8))return null;
+  const ppt=c.eq.ppt?.AgCl||0,ag=Math.max(0,(c.tot.Ag||0)-ppt),cl=Math.max(0,(c.tot.Cl||0)-ppt);
+  if(i===0&&n>0?(n===1?ppt<.47||ppt>.53:n===2?ppt<.97:ppt<.995||ag<.45||cl>.002):ppt>1e-8)return null;
+  rows.push({vessel:v.letter,volume:c.V,temperature:v.temp,silverTotal:c.tot.Ag||0,chlorideTotal:c.tot.Cl||0,precipitate:ppt,dissolvedSilver:ag,dissolvedChloride:cl});
+ }
+ return rows;
+}

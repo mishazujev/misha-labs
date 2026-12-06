@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {copperCycleObservation,makeSolubilityDesign,solubilityTrialRecord,chlorideObservation,miscibilityObservation,carbonateObservation,neutralisationObservation,makeMixingPrediction,mixingPredictionSupported} from './investigation_models.mjs';
+import {copperCycleObservation,makeSolubilityDesign,solubilityTrialRecord,chlorideObservation,miscibilityObservation,carbonateObservation,neutralisationObservation,makeMixingPrediction,mixingPredictionSupported,agclSeriesObservation} from './investigation_models.mjs';
 import {solubilityTrial} from './phase_state.mjs';
 const engine=vm.createContext({});vm.runInContext(fs.readFileSync(new URL('../lab/engine.js',import.meta.url),'utf8'),engine);
 const copper=()=>['A','B'].map(letter=>({letter,temp:22,solid:0,chem:{V:20,tot:{Cu:2,SO4:2,Cl:.2},solv:{},ind:{}}}));
@@ -87,4 +87,16 @@ test('neutralisation lab records actual pH and a matched no-base thermal compari
 });
 test('miscibility prediction locks an original claim and reason before transfer, preserves incorrect predictions and rejects late records',()=>{
  const s=mixing(),task={mixingEvidence:{baseline:miscibilityObservation(s,'baseline')}};assert.equal(makeMixingPrediction(s,task,'oneTwo','short',0),null);const record=makeMixingPrediction(s,task,'bothTwo','I predict two phases in both because of their structures.',1);assert.ok(record);task.mixingPrediction=record;assert.equal(makeMixingPrediction(s,task,'oneTwo','A different claim after locking.',2),null);task.mixingEvidence.mixed=[{phaseCount:1},{phaseCount:2}];assert.equal(mixingPredictionSupported(task),false);task.mixingPrediction=null;task.mixingStarted=true;assert.equal(makeMixingPrediction(s,task,'oneTwo','After restoring the samples.',3),null);
+});
+
+const agclSeries=()=>['A','B','C'].map((letter,i)=>({letter,temp:22,tilt:0,solid:0,chem:{V:20,tot:i===2?{Ag:2,NO3:2}:{Na:1,Cl:1,NO3:.2},solv:{},ind:{}}}));
+function seriesDose(s){s[0].chem.V+=5;s[0].chem.tot.Ag=(s[0].chem.tot.Ag||0)+.5;s[0].chem.tot.NO3+=.5;s[1].chem.V+=5;s[2].chem.V-=5;s[2].chem.tot.Ag-=.5;s[2].chem.tot.NO3-=.5;eq(s);}
+test('native AgCl dose series uses actual equilibrium, retained donors and dissolved ions to establish a plateau with conserved silver/chloride',()=>{
+ const s=agclSeries();eq(s);const evidence={baseline:agclSeriesObservation(s,'baseline')};assert.ok(evidence.baseline);
+ for(const stage of ['first','equivalent','excess']){seriesDose(s);evidence[stage]=agclSeriesObservation(s,stage,evidence);assert.ok(evidence[stage]);const [a,b,c]=evidence[stage];assert.ok(Math.abs(a.precipitate+a.dissolvedSilver+c.silverTotal-2)<1e-9);assert.ok(Math.abs(a.precipitate+a.dissolvedChloride-1)<1e-9);assert.equal(b.precipitate,0);}
+ assert.ok(evidence.first[0].precipitate>.49&&evidence.first[0].precipitate<.51);assert.ok(evidence.excess[0].precipitate-evidence.equivalent[0].precipitate<.002);assert.ok(evidence.excess[0].dissolvedSilver>.49);assert.ok(evidence.excess[0].dissolvedChloride<.001);assert.equal(s[2].chem.V,5);
+});
+test('AgCl series rejects skipped stages, contaminated controls, wrong doses and missing donor inventories',()=>{
+ const s=agclSeries();eq(s);const baseline=agclSeriesObservation(s,'baseline');seriesDose(s);assert.equal(agclSeriesObservation(s,'first'),null);assert.equal(agclSeriesObservation(s,'excess',{baseline}),null);const valid=structuredClone(s);
+ for(const mutate of [()=>s[1].chem.tot.Ag=.5,()=>s[2].chem.V=20,()=>s[0].chem.V=24,()=>s[0].chem.ind.univ=1,()=>s[2].stowed=true,()=>s[0].temp=40]){mutate();eq(s);assert.equal(agclSeriesObservation(s,'first',{baseline}),null);s.splice(0,3,...structuredClone(valid));}
 });

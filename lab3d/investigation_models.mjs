@@ -101,3 +101,21 @@ export function makeMixingPrediction(samples,task,prediction,reason,recordedAt){
  return {prediction,reason:text,recordedAt};
 }
 export function mixingPredictionSupported(task){if(!task.mixingPrediction||!task.mixingEvidence?.mixed||task.mixingEvidence.mixed.length<2)return null;const counts=task.mixingEvidence.mixed.slice(0,2).map(r=>r.phaseCount);const expected={oneTwo:[1,2],bothOne:[1,1],bothTwo:[2,2],twoOne:[2,1]}[task.mixingPrediction.prediction];return counts.every((n,i)=>n===expected[i]);}
+
+// Known chloride/AgNO3 reference, not a general precipitation or filtering model.
+// A/B: matched 20 mL NaCl with dilute HNO3 background; C: 20 mL 0.10 M AgNO3.
+export function agclSeriesObservation(samples,stage,evidence={}){
+ const stages=['baseline','first','equivalent','excess'],n=stages.indexOf(stage);
+ if(samples.length!==3||n<0||n>0&&!evidence[stages[n-1]])return null;
+ const rows=[];
+ for(const [i,v]of samples.entries()){
+  if(!v||v.letter!=='ABC'[i]||v.held||v.stowed||v.fly||v.tilt>=1||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8)||!v.chem.eq)return null;
+  const c=v.chem,expected=i===2?{Na:0,Cl:0,Ag:2-.5*n,NO3:2-.5*n}:{Na:1,Cl:1,Ag:i===0?.5*n:0,NO3:.2+(i===0?.5*n:0)};
+  if(!near(c.V,i===2?20-5*n:20+5*n,.15)||Object.entries(expected).some(([k,x])=>!near(c.tot[k]||0,x,.02))||Object.entries(c.tot).some(([k,x])=>!(k in expected)&&x>1e-8)||[c.ind,c.solv].some(m=>Object.values(m||{}).some(x=>x>1e-8)))return null;
+  if(!(v.temp>=20&&v.temp<=26)||Math.abs(v.temp-samples[0].temp)>.5||Object.entries(c.eq.ppt||{}).some(([id,x])=>id!=='AgCl'&&x>1e-8))return null;
+  const ppt=c.eq.ppt?.AgCl||0,ag=Math.max(0,(c.tot.Ag||0)-ppt),cl=Math.max(0,(c.tot.Cl||0)-ppt);
+  if(i===0&&n>0?(n===1?ppt<.47||ppt>.53:n===2?ppt<.97:ppt<.995||ag<.45||cl>.002):ppt>1e-8)return null;
+  rows.push({vessel:v.letter,volume:c.V,temperature:v.temp,silverTotal:c.tot.Ag||0,chlorideTotal:c.tot.Cl||0,precipitate:ppt,dissolvedSilver:ag,dissolvedChloride:cl});
+ }
+ return rows;
+}

@@ -17,7 +17,7 @@ const engine = fs.readFileSync(new URL('../lab/engine.js', import.meta.url), 'ut
 function bench() {
   const logs = [];
   const spills = { V: 0, tot: {}, ind: {}, solv: {} };
-  const context = vm.createContext({ discardAliquot, pipetteWaste:{V:0,tot:{},ind:{},solv:{}},pipetteWasteRoutes:{sink:0,putDown:0},updateBenchStatus(){},sampleComposition, mixSample, drainSample, excessOf, doseCapacity, flowAllowed, sampleSnapshot, performance, console, window: {},
+  const context = vm.createContext({ stockReturnWarning:false,discardAliquot, pipetteWaste:{V:0,tot:{},ind:{},solv:{}},pipetteWasteRoutes:{sink:0,putDown:0},updateBenchStatus(){},sampleComposition, mixSample, drainSample, excessOf, doseCapacity, flowAllowed, sampleSnapshot, performance, console, window: {},
     NB: { session: null }, TASK: {}, FILM: .4,
     logE: (...args) => logs.push(args), endSession() {}, ppeCheck() {}, spawnPlume() {}, addWave() {},
     spillLiquid: (comp, volume) => mixSample(spills, comp, volume),
@@ -153,4 +153,10 @@ test('native pipette sink and put-down waste preserve aliquot composition, solve
  const core=bench(),pip=pipette(),untouched=vessel(10);pip.chem={V:5,tot:{Na:1,Cl:1},ind:{univ:2},solv:{ethanol:1},temp:35,acidEq:1,baseEq:1,neutralised:1};const before=JSON.stringify(untouched);
  near(core.pipGive(pip,{kind:'sink'},2),2);near(core.pipetteWaste.V,2);near(core.pipetteWaste.tot.Na,.4);near(core.pipetteWaste.solv.ethanol,.4);near(core.pipetteWaste.temp,35);near(core.pipetteWaste.neutralised,.4);near(core.discardPipette(pip),3);near(core.pipetteWaste.V,5);near(core.pipetteWaste.tot.Cl,1);near(core.pipetteWasteRoutes.sink,2);near(core.pipetteWasteRoutes.putDown,3);near(pip.chem.V,0);assert.equal(JSON.stringify(untouched),before);
  pip.chem={V:.001,tot:{Cl:.0001},ind:{},solv:{}};near(core.discardPipette(pip),.001);near(core.pipetteWaste.V,5.001);assert.equal(core.discardPipette(pip),0);
+});
+
+test('native pipette rejects open and closed stock returns without losing aliquots or altering stock, then permits a valid receiving vessel',()=>{
+ const core=bench(),pip=pipette(),b={V:100,open:false},v=vessel();pip.chem={V:5,tot:{Na:1,Cl:1},ind:{univ:2},solv:{ethanol:1},temp:35,acidEq:1,baseEq:1,neutralised:1};const before=JSON.stringify(pip.chem);
+ for(const open of [false,true]){b.open=open;const stock=JSON.stringify(b);assert.equal(core.pipGive(pip,{kind:'bottle',b},2),0);assert.equal(JSON.stringify(pip.chem),before);assert.equal(JSON.stringify(b),stock);}
+ assert.ok(core.logs.some(args=>args[1]?.[0]?.[0]==='x.pipetteReturnBlocked'));assert.equal(core.pipGive(pip,{kind:'vessel',v},2),2);near(v.chem.tot.Na,.4);near(pip.chem.V,3);near(core.pipetteWaste.V,0);
 });

@@ -54,3 +54,10 @@ export function drainSample(chem, requested) {
   }
   return volume;
 }
+
+// Collect an aliquot as an analytical waste ledger without equilibrating it.
+export function discardAliquot(chem,waste,requested=chem.V){
+ if(!Number.isFinite(requested)||requested<=0)return 0;
+ const volume=Math.min(requested,Math.max(0,chem.V));if(!volume)return 0;
+ mixSample(waste,sampleComposition(chem),volume);drainSample(chem,volume);return volume;
+}

@@ -2,11 +2,21 @@
 
 **Public Chemistry lab:** <https://labs.mishazujev.com/chemistry/lab3d/lab3d.html>
 
-## Current development — 6 December 2026
+## Published release — 7 December 2026
+
+The owner requested deployment of pending updates. [PR #21](https://github.com/mishazujev/misha-labs/pull/21) is merged and published at the [live Chemistry lab](https://labs.mishazujev.com/chemistry/lab3d/lab3d.html): **Build ammonia, compare atoms and electron pairs** (`k306-ammonia`, K3-06), neutral nitrogen graph support and native ethane report exports. The ammonia path is **High school → Organic chemistry → Molecular structure and isomerism → Build ammonia, compare atoms and electron pairs**.
+
+[Deployment 47768658383](https://github.com/mishazujev/misha-labs/actions/runs/47768658383) succeeded at `b07b7a9cc85911a9c30354640f14ec2bba606b71`. All required suites, 73 numerical/language/deployment/host checks, analytics integration, packaging and packaged ammonia/ethane browser scenarios passed before merging. Independent live checks matched HTML plus all eleven imported modules to Git source using LF-normalised SHA256. Desktop and true 390 px mobile contexts completed/reset both ammonia and ethane, rejected a wrong ammonia answer, switched EN/ET/RU/UK and downloaded completed ethane and partial water reports without page errors. Screenshots inspected; analytics intercepted; all evidence remains inside ignored project-local artifacts. Physics assets and server-managed analytics data remain preserved.
+
+This publishes the completed **6 December daily batch**; it does not count as a new 7 December development batch. The next three developer actions remain scoped nitrogen charge editing, the distinct K3-06 ammonium lab, and ammonia report exports. The deployment request took precedence in this run; that new daily lab has not yet been implemented. K3-19 still needs the owner's curriculum decision. Future feature releases require separate authorization.
+
+---
+
+## Completed development — 6 December 2026
 
 **New daily lab: Build ammonia, compare atoms and electron pairs**, native catalogue/task `k306-ammonia`, confirmed **K3-06**, at **High school → Organic chemistry → Molecular structure and isomerism → Build ammonia, compare atoms and electron pairs**. Learners build actual NH3 and distinguish three neighbouring H atoms from four electron-pair regions around nitrogen.
 
-Implemented on `chemistry/ammonia-builder-ethane-reports`, based on published main `89c2af976a58d82709f2cf73dc3f340113c0a00b`. See [draft PR #21](https://github.com/mishazujev/misha-labs/pull/21). This new daily batch is unmerged/unpublished; the earlier 6 December release below remains live. Published viewport behaviour, physics assets and existing labs are preserved. No new merge or deployment is included.
+Implemented on `chemistry/ammonia-builder-ethane-reports`, based on published main `89c2af976a58d82709f2cf73dc3f340113c0a00b`. See [draft PR #21](https://github.com/mishazujev/misha-labs/pull/21). This batch was merged and published on 7 December; see the verified release above. Published viewport behaviour, physics assets and existing labs are preserved.
 
 - [x] **Neutral ammonia graph foundation.** Shared explicit C/H/O/N single-bond editing now supports neutral N ≤ 3. NH3 recognition requires one N, three H, three bonds and one connected saturated graph. One reference lone pair is supplied only for validated NH3. Graph-ID-based positions preserve the nitrogen centre even when H is added first, using the existing 107° pyramidal reference. Missing bonds/extra H/unsupported structures receive neither ammonia geometry nor lone pairs. All edits invalidate current view/rotation evidence. This does not model charged ammonium or arbitrary Lewis structures.
 - [x] **Distinct K3-06 ammonia investigation.** Native tree launch, empty N/H palette, atom/bond correction, structural/electron-dot/rotatable pyramidal 3D views, translated feedback and reset/retry are included. Three bonding pairs/six bonding electrons and one nitrogen lone pair/two nonbonding electrons are distinguished from the three H neighbours. Completion requires connected NH3, all three current views, actual rotation and correct shape/lone-pair/electron-pair-region explanations. Self/duplicate/excess-valence bonds, extra H, premature/wrong answers and repaired-graph evidence invalidation are checked. Pointer and keyboard rotation work. The native K3-06 source explicitly confirms ammonia shape/approximately 107°.
@@ -16,7 +26,7 @@ Implemented on `chemistry/ammonia-builder-ethane-reports`, based on published ma
 
 **Scope and remaining work:** explicit neutral C/H/O/N single bonds with methane, water, ethane and ammonia references only. The supplied ammonia angle and schematic lone pair do not provide a general geometry, Lewis, force or electron-density model. Charged ammonium, ethanol, multiple bond orders, condensed formulas, functional groups, K3-07 editing and ammonia report export remain open. Broader cabinet/granular migration, general partitioning and save/resume remain unfinished.
 
-**Next three developer actions:** add scoped formal-charge editing/validation for neutral nitrogen and NH4+; deliver a distinct K3-06 **Build ammonium, compare neutral and charged nitrogen** lab under the same high-school organic chemistry structure topic, using the confirmed ammonium tetrahedral reference; export ammonia graphs with one lone pair and current representation/rotation evidence. Preserve current reference labs and keep broader charged/multiple-bond variants unchecked. **User attention:** review the new draft before authorizing a future feature release; K3-19 remains an unresolved curriculum decision.
+**Next three developer actions:** add scoped formal-charge editing/validation for neutral nitrogen and NH4+; deliver a distinct K3-06 **Build ammonium, compare neutral and charged nitrogen** lab under the same high-school organic chemistry structure topic, using the confirmed ammonium tetrahedral reference; export ammonia graphs with one lone pair and current representation/rotation evidence. Preserve current reference labs and keep broader charged/multiple-bond variants unchecked. **User attention:** K3-19 remains an unresolved curriculum decision. PR #21 is now published; future feature releases need separate authorization.
 
 ---
 

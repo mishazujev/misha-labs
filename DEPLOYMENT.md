@@ -4,6 +4,16 @@ The Labs site follows the same deployment pattern as `classroom.mishazujev.com`:
 
 The workflow deliberately does not use `rsync --delete`. The private `.data/lab-analytics.sqlite` database on Zone is therefore never uploaded, deleted, or replaced.
 
+## Published release — 7 December 2026
+
+The owner requested deployment of pending updates. [PR #21](https://github.com/mishazujev/misha-labs/pull/21) is merged and published at the [live Chemistry lab](https://labs.mishazujev.com/chemistry/lab3d/lab3d.html): **Build ammonia, compare atoms and electron pairs** (`k306-ammonia`, K3-06), neutral nitrogen graph support and native ethane report exports. The ammonia path is **High school → Organic chemistry → Molecular structure and isomerism → Build ammonia, compare atoms and electron pairs**.
+
+[Deployment 47768658383](https://github.com/mishazujev/misha-labs/actions/runs/47768658383) succeeded at `b07b7a9cc85911a9c30354640f14ec2bba606b71`. All required suites, 73 numerical/language/deployment/host checks, analytics integration, packaging and packaged ammonia/ethane browser scenarios passed before merging. Independent live checks matched HTML plus all eleven imported modules to Git source using LF-normalised SHA256. Desktop and true 390 px mobile contexts completed/reset both ammonia and ethane, rejected a wrong ammonia answer, switched EN/ET/RU/UK and downloaded completed ethane and partial water reports without page errors. Screenshots inspected; analytics intercepted; all evidence remains inside ignored project-local artifacts. Physics assets and server-managed analytics data remain preserved.
+
+This publishes the completed **6 December daily batch**; it does not count as a new 7 December development batch. The next three developer actions remain scoped nitrogen charge editing, the distinct K3-06 ammonium lab, and ammonia report exports. The deployment request took precedence in this run; that new daily lab has not yet been implemented. K3-19 still needs the owner's curriculum decision. Future feature releases require separate authorization.
+
+---
+
 ## Verified release - 6 December 2026
 
 The owner requested deployment of pending Chemistry updates. PRs #5-#18 were consolidated through their review branches and merged into current main, preserving the owner physics assets. The [feature deployment](https://github.com/mishazujev/misha-labs/actions/runs/47614804046) succeeded at `9daf4277fcb517be66f4281e3fe2bcd1d12b218f`. Live verification found a missing mobile viewport declaration; [PR #19](https://github.com/mishazujev/misha-labs/pull/19) corrects initial phone layout and adds a true mobile-startup regression. The [corrected deployment](https://github.com/mishazujev/misha-labs/actions/runs/47615389357) succeeded at `b198ff87fd44f4b796bc92825de1b0ac32236785`.

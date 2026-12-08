@@ -1,6 +1,8 @@
 import {MOLECULE_MODELS} from './course_lab_models.mjs';
-// Explicit neutral C/H/O/N single-bond graphs. No implicit H or general Lewis/VSEPR solver.
+// Explicit C/H/O/N single bonds, neutral atoms plus scoped N(+1). No general Lewis/VSEPR solver.
 export const valences = Object.freeze({C:4,H:1,O:2,N:3});
+const chargeOf=a=>a.charge??0;
+export function atomValence(a){const charge=chargeOf(a);return charge===0?valences[a.element]:a.element==='N'&&charge===1?4:undefined;}
 export function newMolecule(){return {atoms:[],bonds:[],nextId:1,revision:0,views:{},centres:{},rotated:false};}
 function changed(g){g.revision++;g.views={};g.centres={};g.rotated=false;return {ok:true};}
 export function editMolecule(g,action,...args){
@@ -12,11 +14,18 @@ export function editMolecule(g,action,...args){
  }else if(action==='deleteAtom'){
   if(!atom(a))return {ok:false,error:'selection'};
   g.atoms=g.atoms.filter(n=>n.id!==a);g.bonds=g.bonds.filter(e=>!e.includes(a));
+ }else if(action==='setCharge'){
+  if(!atom(a))return {ok:false,error:'selection'};
+  const proposed={...atom(a),charge:b};
+  if(!Number.isInteger(b)||atomValence(proposed)===undefined)return {ok:false,error:'charge'};
+  if(g.bonds.filter(e=>e.includes(a)).length>atomValence(proposed))return {ok:false,error:'valence'};
+  if(chargeOf(atom(a))===b)return {ok:true};
+  atom(a).charge=b;
  }else if(action==='addBond'){
   if(!atom(a)||!atom(b))return {ok:false,error:'selection'};
   if(a===b)return {ok:false,error:'self'};
   if(g.bonds.some(e=>e.includes(a)&&e.includes(b)))return {ok:false,error:'duplicate'};
-  if([a,b].some(id=>g.bonds.filter(e=>e.includes(id)).length>=valences[atom(id).element]))return {ok:false,error:'valence'};
+  if([a,b].some(id=>atomValence(atom(id))===undefined||g.bonds.filter(e=>e.includes(id)).length>=atomValence(atom(id))))return {ok:false,error:'valence'};
   g.bonds.push([a,b]);
  }else if(action==='deleteBond'){
   const i=g.bonds.findIndex(e=>e.includes(a)&&e.includes(b));if(i<0)return {ok:false,error:'selection'};g.bonds.splice(i,1);
@@ -28,15 +37,21 @@ export function moleculeSummary(g){
  const unseen=new Set(g.atoms.map(a=>a.id));let components=0;
  while(unseen.size){components++;const stack=[unseen.values().next().value];while(stack.length){const id=stack.pop();if(!unseen.delete(id))continue;for(const e of g.bonds)if(e.includes(id))stack.push(...e.filter(n=>n!==id));}}
  const formula=Object.entries(counts).filter(([,n])=>n).map(([e,n])=>e+(n===1?'':n)).join('')||'∅';
- const saturated=g.atoms.every(a=>g.bonds.filter(e=>e.includes(a.id)).length===valences[a.element]);
- const methane=counts.C===1&&counts.H===4&&counts.O===0&&counts.N===0&&components===1&&g.bonds.length===4&&saturated;
- const water=counts.C===0&&counts.H===2&&counts.O===1&&counts.N===0&&components===1&&g.bonds.length===2&&saturated;
- const ethane=counts.C===2&&counts.H===6&&counts.O===0&&counts.N===0&&components===1&&g.bonds.length===7&&saturated;
- const ammonia=counts.C===0&&counts.O===0&&counts.N===1&&counts.H===3&&components===1&&g.bonds.length===3&&saturated;
- return {formula:ammonia?'NH3':formula,components,pairs:g.bonds.length,electrons:2*g.bonds.length,methane,water,ethane,ammonia,lonePairs:water?2:ammonia?1:methane||ethane?0:null};
+ const totalCharge=g.atoms.reduce((sum,a)=>sum+chargeOf(a),0),neutral=g.atoms.every(a=>chargeOf(a)===0);
+ const saturated=g.atoms.every(a=>atomValence(a)!==undefined&&g.bonds.filter(e=>e.includes(a.id)).length===atomValence(a));
+ const methane=neutral&&counts.C===1&&counts.H===4&&counts.O===0&&counts.N===0&&components===1&&g.bonds.length===4&&saturated;
+ const water=neutral&&counts.C===0&&counts.H===2&&counts.O===1&&counts.N===0&&components===1&&g.bonds.length===2&&saturated;
+ const ethane=neutral&&counts.C===2&&counts.H===6&&counts.O===0&&counts.N===0&&components===1&&g.bonds.length===7&&saturated;
+ const ammonia=neutral&&counts.C===0&&counts.O===0&&counts.N===1&&counts.H===3&&components===1&&g.bonds.length===3&&saturated;
+ const ammonium=counts.C===0&&counts.O===0&&counts.N===1&&counts.H===4&&components===1&&g.bonds.length===4&&saturated&&g.atoms.every(a=>chargeOf(a)===(a.element==='N'?1:0));
+ const chargeSuffix=totalCharge===0?'':(Math.abs(totalCharge)===1?'':Math.abs(totalCharge))+(totalCharge>0?'+':'−');
+ return {formula:(ammonia?'NH3':ammonium?'NH4':formula)+chargeSuffix,totalCharge,components,pairs:g.bonds.length,electrons:2*g.bonds.length,methane,water,ethane,ammonia,ammonium,lonePairs:water?2:ammonia?1:methane||ethane||ammonium?0:null};
 }
-export function visitMoleculeView(g,view,target='methane'){if(['structural','dots','space'].includes(view)&&['methane','water','ethane','ammonia'].includes(target)&&moleculeSummary(g)[target])g.views[view]=g.revision;}
-export function moleculeReady(g,target='methane'){return ['methane','water','ethane','ammonia'].includes(target)&&moleculeSummary(g)[target]&&g.rotated&&['structural','dots','space'].every(v=>g.views[v]===g.revision)&&(target!=='ethane'||ethaneCentres(g).every(c=>g.centres?.[c.id]===g.revision));}
+const targets=['methane','water','ethane','ammonia','ammonium'];
+export function visitMoleculeView(g,view,target='methane'){if(['structural','dots','space'].includes(view)&&targets.includes(target)&&moleculeSummary(g)[target])g.views[view]=g.revision;}
+export function moleculeReady(g,target='methane'){return targets.includes(target)&&moleculeSummary(g)[target]&&g.rotated&&['structural','dots','space'].every(v=>g.views[v]===g.revision)&&(target!=='ethane'||ethaneCentres(g).every(c=>g.centres?.[c.id]===g.revision));}
+export function recordNeutralNitrogen(g){return moleculeReady(g,'ammonia')?JSON.parse(JSON.stringify(g)):null;}
+export function ammoniumComparisonReady(g,neutral){return moleculeReady(g,'ammonium')&&!!neutral&&moleculeReady(neutral,'ammonia');}
 export function ethaneCentres(g){
  if(!moleculeSummary(g).ethane)return [];
  return g.atoms.filter(a=>a.element==='C').map(a=>{const neighbours=g.bonds.filter(e=>e.includes(a.id)).map(e=>e.find(id=>id!==a.id));return {id:a.id,neighbours,hydrogens:neighbours.filter(id=>g.atoms.find(n=>n.id===id).element==='H'),carbons:neighbours.filter(id=>g.atoms.find(n=>n.id===id).element==='C')};});
@@ -63,7 +78,12 @@ export function ammoniaPositions(g){
  const centre=g.atoms.find(a=>a.element==='N'),height=Math.sqrt((1+2*Math.cos(MOLECULE_MODELS.nh3.angle*Math.PI/180))/3),radius=Math.sqrt(1-height*height);
  return new Map([[centre.id,[0,0,0]],...g.atoms.filter(a=>a.element==='H').map((a,i)=>{const angle=i*2*Math.PI/3;return [a.id,[1.6*radius*Math.cos(angle),-1.6*height,1.6*radius*Math.sin(angle)]];})]);
 }
+export function ammoniumPositions(g){
+ if(!moleculeSummary(g).ammonium)return null;
+ const centre=g.atoms.find(a=>a.element==='N'),dirs=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]];
+ return new Map([[centre.id,[0,0,0]],...g.atoms.filter(a=>a.element==='H').map((a,i)=>[a.id,dirs[i]])]);
+}
 export function molecularEvidence(g,target='methane'){
- const summary=moleculeSummary(g),valid=['methane','water','ethane','ammonia'].includes(target)&&summary[target],key=target==='water'?'h2o':target==='ammonia'?'nh3':'ch4';
+ const summary=moleculeSummary(g),valid=targets.includes(target)&&summary[target],key=target==='water'?'h2o':target==='ammonia'?'nh3':'ch4';
  return {revision:g.revision,summary,viewRevisions:{...g.views},centreRevisions:{...g.centres},carbonCentres:target==='ethane'?ethaneCentres(g):[],rotated:g.rotated,ready:moleculeReady(g,target),reference:valid?{target,geometry:MOLECULE_MODELS[key].geometry,angle:MOLECULE_MODELS[key].angle,angleUnit:'degree',centralLonePairs:summary.lonePairs,idealised:true}:null};
 }

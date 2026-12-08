@@ -4,6 +4,18 @@ The Labs site follows the same deployment pattern as `classroom.mishazujev.com`:
 
 The workflow deliberately does not use `rsync --delete`. The private `.data/lab-analytics.sqlite` database on Zone is therefore never uploaded, deleted, or replaced.
 
+## Published release — 8 December 2026
+
+The owner approved publication of [PR #23](https://github.com/mishazujev/misha-labs/pull/23). The **K3-06 ammonium comparison lab, scoped nitrogen charge editing, native ammonia reports and molecular-lab analytics acceptance are merged and live** at the [Chemistry lab](https://labs.mishazujev.com/chemistry/lab3d/lab3d.html). [Deployment 48017903451](https://github.com/mishazujev/misha-labs/actions/runs/48017903451) succeeded at `72b2f198df7c952807f01030b1f3d366cf2406c6`.
+
+Independent live verification matched the HTML and all eleven imported modules to merged Git source using LF-normalised SHA256. Desktop and true 390 px mobile contexts completed/reset ammonium with a saved learner-built NH3 comparison, rejected invalid N neutralisation and a wrong charge answer, switched EN/ET/RU/UK and downloaded completed ammonia JSON/four-language Markdown and ethane JSON reports. Existing ammonia/ethane completion and water export also pass without page errors. Screenshots inspected; analytics requests were intercepted and all evidence remains inside ignored project-local artifacts. Required deployment checks passed; physics assets and server-managed analytics data are preserved.
+
+**K3-19 owner decision — 8 December:** keep it as a practical organic chemistry experiment, optionally with a gentle biochemistry connection. Assess the question, controlled comparison, safe procedure, observations/repeats and justified conclusion. Familiar food acids or fat/water behaviour can provide context. Deep biochemical structures, mechanisms and pathways are outside required K3-19 scope. This resolves the scope decision; the practical lab remains unfinished. Separate condensation-polymer coverage retains its own course context, and deeper biochemistry ideas remain optional/deferred extensions. Notion and daily development guidance record this decision. Older dated unresolved-decision/review labels below describe historical state and are superseded here.
+
+The 8 December three-action development batch is complete and now published; this release adds no second daily batch. Next development remains scoped C/O double bonds, the distinct K3-06 CO2 lab and ammonium report export. Future new feature releases require separate authorization.
+
+---
+
 ## Published release — 7 December 2026
 
 The owner requested deployment of pending updates. [PR #21](https://github.com/mishazujev/misha-labs/pull/21) is merged and published at the [live Chemistry lab](https://labs.mishazujev.com/chemistry/lab3d/lab3d.html): **Build ammonia, compare atoms and electron pairs** (`k306-ammonia`, K3-06), neutral nitrogen graph support and native ethane report exports. The ammonia path is **High school → Organic chemistry → Molecular structure and isomerism → Build ammonia, compare atoms and electron pairs**.

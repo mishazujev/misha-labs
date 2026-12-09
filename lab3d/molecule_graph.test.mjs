@@ -1,6 +1,24 @@
 import {test} from 'node:test';
+import {bondOrder,usedValence,carbonDioxidePositions,carbonDioxideSites} from './molecule_graph.mjs';
 import assert from 'node:assert/strict';
 import {newMolecule,editMolecule,moleculeSummary,moleculeReady,visitMoleculeView,methanePositions,waterPositions,molecularEvidence,ethanePositions,ethaneCentres,visitCarbonCentre,ammoniaPositions,ammoniumPositions,recordNeutralNitrogen,ammoniumComparisonReady} from './molecule_graph.mjs';
+test('neutral CO2 uses weighted C=O bonds, actual endpoints, linear geometry and bounded oxygen lone pairs',()=>{
+ const g=newMolecule();for(const element of ['H','H','O','C','O'])editMolecule(g,'addAtom',element);
+ const reject=(...args)=>{const before=JSON.stringify(g);assert.equal(editMolecule(g,...args).ok,false);assert.equal(JSON.stringify(g),before);};
+ for(const order of [0,3,-1,1.5,'2',null])reject('addBond',4,3,order);
+ reject('addBond',1,2,2);reject('addBond',3,5,2);reject('setBondOrder',4,3,2);reject('addBond',4,4,2);
+ assert.ok(editMolecule(g,'addBond',4,3,2).ok);assert.ok(editMolecule(g,'addBond',4,5,2).ok);assert.equal(usedValence(g,4),4);assert.equal(usedValence(g,3),2);
+ // Bond order 2 is not an endpoint: deleting unrelated atom 2 must preserve both double bonds.
+ editMolecule(g,'deleteAtom',2);assert.equal(g.bonds.length,2);editMolecule(g,'deleteAtom',1);
+ const s=moleculeSummary(g);assert.equal(s.co2,true);assert.equal(s.formula,'CO2');assert.equal(s.components,1);assert.equal(s.pairs,4);assert.equal(s.electrons,8);assert.equal(s.lonePairs,0);assert.equal(s.totalCharge,0);
+ const sites=carbonDioxideSites(g);assert.deepEqual(sites,{carbonId:4,neighbours:[3,5],bondingRegions:2,carbonLonePairs:0,oxygenLonePairs:[{atomId:3,pairs:2},{atomId:5,pairs:2}]});sites.neighbours.pop();assert.equal(carbonDioxideSites(g).neighbours.length,2);
+ const p=carbonDioxidePositions(g);assert.deepEqual(p.get(4),[0,0,0]);const a=p.get(3),b=p.get(5);assert.equal(a.reduce((sum,v,i)=>sum+v*b[i],0)/Math.hypot(...a)/Math.hypot(...b),-1);
+ reject('addBond',3,4);reject('addBond',3,5);reject('setBondOrder',3,4,3);reject('setCharge',4,1);reject('deleteBond',4,4);
+ for(const view of ['structural','dots','space'])visitMoleculeView(g,view,'co2');g.rotated=true;assert.ok(moleculeReady(g,'co2'));assert.equal(moleculeReady(g,'water'),false);assert.equal(molecularEvidence(g,'co2').reference.angle,180);assert.equal(molecularEvidence(g,'co2').reference.centralLonePairs,0);
+ editMolecule(g,'setBondOrder',4,3,1);assert.equal(bondOrder(g.bonds[0]),1);assert.equal(moleculeSummary(g).pairs,3);assert.equal(moleculeSummary(g).co2,false);assert.equal(carbonDioxideSites(g),null);assert.equal(carbonDioxidePositions(g),null);assert.equal(molecularEvidence(g,'co2').reference,null);assert.deepEqual(g.views,{});assert.equal(g.rotated,false);
+ editMolecule(g,'setBondOrder',4,3,2);assert.equal(moleculeReady(g,'co2'),false);editMolecule(g,'addAtom','O');reject('addBond',4,6,2);assert.equal(moleculeSummary(g).co2,false);editMolecule(g,'deleteAtom',6);editMolecule(g,'deleteBond',4,3);assert.equal(g.bonds.length,1);assert.equal(moleculeSummary(g).components,2);editMolecule(g,'addBond',4,3,2);editMolecule(g,'deleteAtom',3);assert.equal(g.bonds.length,1);assert.deepEqual(g.bonds[0],[4,5,2]);
+ const mixed=newMolecule();for(const element of ['C','O','H'])editMolecule(mixed,'addAtom',element);editMolecule(mixed,'addBond',1,2);editMolecule(mixed,'addBond',2,3);const before=JSON.stringify(mixed);assert.equal(editMolecule(mixed,'setBondOrder',1,2,2).error,'valence');assert.equal(JSON.stringify(mixed),before);
+});
 test('scoped N charge edits are atomic, NH4+ is explicit and tetrahedral, and comparison requires real neutral evidence',()=>{
  const g=newMolecule();for(const element of ['H','N','H','H'])editMolecule(g,'addAtom',element);for(const h of [1,3,4])editMolecule(g,'addBond',2,h);
  const reject=(...args)=>{const before=JSON.stringify(g);assert.equal(editMolecule(g,...args).ok,false);assert.equal(JSON.stringify(g),before);};
@@ -27,7 +45,7 @@ test('explicit graph validates edits atomically and invalidates view evidence',(
  editMolecule(g,'addBond',1,2);reject('addBond',2,1);reject('addBond',2,3);
  for(let id=3;id<=5;id++)assert.ok(editMolecule(g,'addBond',1,id).ok);
  reject('addBond',1,6);assert.equal(moleculeSummary(g).methane,false);
- editMolecule(g,'deleteAtom',6);assert.deepEqual(moleculeSummary(g),{formula:'CH4',totalCharge:0,components:1,pairs:4,electrons:8,methane:true,water:false,ethane:false,ammonia:false,ammonium:false,lonePairs:0});
+ editMolecule(g,'deleteAtom',6);assert.deepEqual(moleculeSummary(g),{formula:'CH4',totalCharge:0,components:1,pairs:4,electrons:8,methane:true,water:false,ethane:false,ammonia:false,ammonium:false,co2:false,lonePairs:0});
  for(const v of ['structural','dots','space'])visitMoleculeView(g,v);assert.equal(moleculeReady(g),false);g.rotated=true;assert.ok(moleculeReady(g));
  const positions=[...methanePositions(g).values()].filter(p=>p.some(Boolean));const dot=positions[0].reduce((n,x,i)=>n+x*positions[1][i],0);assert.ok(Math.abs(Math.acos(dot/3)*180/Math.PI-109.47122)<.00001);
  editMolecule(g,'deleteBond',1,2);assert.equal(moleculeReady(g),false);assert.equal(moleculeSummary(g).components,2);assert.equal(methanePositions(g),null);
@@ -58,7 +76,7 @@ test('water has explicit O/H valence, two lone pairs, identity-based bent geomet
  editMolecule(g,'addBond',2,1);editMolecule(g,'addBond',2,3);
  const before=JSON.stringify(g);assert.equal(editMolecule(g,'addBond',2,4).error,'valence');assert.equal(JSON.stringify(g),before);
  assert.equal(moleculeSummary(g).water,false);editMolecule(g,'deleteAtom',4);
- assert.deepEqual(moleculeSummary(g),{formula:'H2O',totalCharge:0,components:1,pairs:2,electrons:4,methane:false,water:true,ethane:false,ammonia:false,ammonium:false,lonePairs:2});
+ assert.deepEqual(moleculeSummary(g),{formula:'H2O',totalCharge:0,components:1,pairs:2,electrons:4,methane:false,water:true,ethane:false,ammonia:false,ammonium:false,co2:false,lonePairs:2});
  assert.equal(methanePositions(g),null);const p=waterPositions(g),a=p.get(1),b=p.get(3);assert.deepEqual(p.get(2),[0,0,0]);const dot=a.reduce((n,x,i)=>n+x*b[i],0),length=v=>Math.hypot(...v);assert.ok(Math.abs(Math.acos(dot/(length(a)*length(b)))*180/Math.PI-104.5)<1e-10);
  visitMoleculeView(g,'structural');assert.deepEqual(g.views,{});for(const view of ['structural','dots','space'])visitMoleculeView(g,view,'water');g.rotated=true;assert.ok(moleculeReady(g,'water'));assert.equal(moleculeReady(g),false);assert.equal(moleculeReady(g,'unknown'),false);
  const evidence=molecularEvidence(g,'water');assert.equal(evidence.reference.centralLonePairs,2);assert.equal(evidence.reference.angle,104.5);assert.equal(evidence.ready,true);evidence.viewRevisions.space=0;assert.equal(g.views.space,g.revision);

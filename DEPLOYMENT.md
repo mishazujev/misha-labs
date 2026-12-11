@@ -4,6 +4,20 @@ The Labs site follows the same deployment pattern as `classroom.mishazujev.com`:
 
 The workflow deliberately does not use `rsync --delete`. The private `.data/lab-analytics.sqlite` database on Zone is therefore never uploaded, deleted, or replaced.
 
+## Published release — 11 December 2026
+
+The owner approved deployment of pending updates and reaffirmed K3-19's practical experiment with an optional gentle biochemistry connection. [PR #27](https://github.com/mishazujev/misha-labs/pull/27) was consolidated into [PR #26](https://github.com/mishazujev/misha-labs/pull/26), then into [PR #25](https://github.com/mishazujev/misha-labs/pull/25); all three are merged and published. The **CO2, ethene and ethyne K3-06 investigations, scoped C=O/C=C/C≡C editing and native ammonium/CO2/ethene report exports are live** at the [Chemistry lab](https://labs.mishazujev.com/chemistry/lab3d/lab3d.html). [Deployment 48734851941](https://github.com/mishazujev/misha-labs/actions/runs/48734851941) succeeded at `076b23d1844abf7fbff6a2eb5e69ef9110de16cb`.
+
+All required suites plus 81 numerical/language/deployment/host checks and analytics integration pass; rebuilt HTML and 29 production files packaged. All fourteen selected packaged Chrome scenarios pass. The final review head `a1a296fda623a4270d33c57adf02380212ec576d` passed both Validate runs [48734523917](https://github.com/mishazujev/misha-labs/actions/runs/48734523917) and [48734532974](https://github.com/mishazujev/misha-labs/actions/runs/48734532974). Consolidation preserved the tested source tree; both later parent-head checks passed before the main merge. Production configuration, tests, SSH identity verification, upload, PM2 restart and public route checks succeeded.
+
+Independent live verification matched the HTML and all eleven imported modules to merged Git source using LF-normalised SHA256. Desktop and true 390 px touch-device contexts completed/reset/retried ethyne, ethene, CO2 and ammonium, including actual graph editing, incorrect actions/answers, current inspection/view/rotation gates and four languages. Actual ethene partial/one-centre/completed, CO2 partial/completed and ammonium partial/ion-only/completed JSON plus four-language Markdown downloads pass. Live screenshots inspected; analytics were intercepted so no test student records are submitted. All evidence remains inside ignored project-local artifacts; physics assets and server-managed analytics data are preserved.
+
+This publishes the completed 9–11 December batches and meets today's daily new-lab requirement with **Build ethyne, compare triple bonds and regions** (`k306-ethyne`, K3-06). The full path is **High school → Organic chemistry → Molecular structure and isomerism → Build ethyne, compare triple bonds and regions**. Earlier dated review-only/unpublished labels for PRs #25–#27 are historical and superseded here. Future new feature releases require separate authorization.
+
+**K3-19 scope remains resolved:** a practical organic experiment assessing a question, safe procedure, controls, observations/repeats and justified reasoning. A short familiar food-acid or fat/water context may provide the gentle biochemistry connection; deeper biochemical structures/pathways/mechanisms are outside required scope. The next daily batch is the practical food-acid dilution investigation described below; it is planned, not implemented. No owner decision is needed for this scope.
+
+---
+
 ## Published release — 8 December 2026
 
 The owner approved publication of [PR #23](https://github.com/mishazujev/misha-labs/pull/23). The **K3-06 ammonium comparison lab, scoped nitrogen charge editing, native ammonia reports and molecular-lab analytics acceptance are merged and live** at the [Chemistry lab](https://labs.mishazujev.com/chemistry/lab3d/lab3d.html). [Deployment 48017903451](https://github.com/mishazujev/misha-labs/actions/runs/48017903451) succeeded at `72b2f198df7c952807f01030b1f3d366cf2406c6`.

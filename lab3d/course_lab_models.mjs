@@ -46,6 +46,7 @@ export const MOLECULE_MODELS = Object.freeze({
   nh3: Object.freeze({ formula: 'NH₃', geometry: 'trigonal pyramidal', angle: 107, polar: true }),
   h2o: Object.freeze({ formula: 'H₂O', geometry: 'bent', angle: 104.5, polar: true }),
   c2h4: Object.freeze({ formula: 'C₂H₄', geometry: 'trigonal planar around each carbon', angle: 120, polar: false }),
+  c2h2: Object.freeze({ formula: 'C₂H₂', geometry: 'linear around each carbon', angle: 180, polar: false, source: 'https://openstax.org/books/organic-chemistry/pages/1-9-sp-hybrid-orbitals-and-the-structure-of-acetylene' }),
 });
 
 export const C4H10O_ISOMERS = Object.freeze({

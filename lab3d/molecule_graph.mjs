@@ -1,12 +1,12 @@
 import {MOLECULE_MODELS} from './course_lab_models.mjs';
-// Explicit C/H/O/N single bonds plus neutral C=O/C=C and scoped N(+1). No general Lewis/VSEPR solver.
+// Explicit C/H/O/N single bonds plus neutral C=O/C=C/C≡C and scoped N(+1). No general Lewis/VSEPR solver.
 export const valences = Object.freeze({C:4,H:1,O:2,N:3});
 const chargeOf=a=>a.charge??0;
 export function atomValence(a){const charge=chargeOf(a);return charge===0?valences[a.element]:a.element==='N'&&charge===1?4:undefined;}
 export const bondOrder=e=>e[2]??1;
 const bondHas=(e,id)=>e[0]===id||e[1]===id;
 export const usedValence=(g,id)=>g.bonds.filter(e=>bondHas(e,id)).reduce((sum,e)=>sum+bondOrder(e),0);
-function supportedOrder(a,b,order){return order===1||order===2&&chargeOf(a)===0&&chargeOf(b)===0&&['CO','CC'].includes([a.element,b.element].sort().join(''));}
+function supportedOrder(a,b,order){const elements=[a.element,b.element].sort().join('');return order===1||chargeOf(a)===0&&chargeOf(b)===0&&(order===2&&['CO','CC'].includes(elements)||order===3&&elements==='CC');}
 export function newMolecule(){return {atoms:[],bonds:[],nextId:1,revision:0,views:{},centres:{},rotated:false};}
 function changed(g){g.revision++;g.views={};g.centres={};g.rotated=false;return {ok:true};}
 export function editMolecule(g,action,...args){
@@ -57,13 +57,14 @@ export function moleculeSummary(g){
  const ammonium=single&&counts.C===0&&counts.O===0&&counts.N===1&&counts.H===4&&components===1&&g.bonds.length===4&&saturated&&g.atoms.every(a=>chargeOf(a)===(a.element==='N'?1:0));
  const co2=neutral&&counts.C===1&&counts.O===2&&counts.H===0&&counts.N===0&&components===1&&g.bonds.length===2&&saturated&&g.bonds.every(e=>bondOrder(e)===2&&supportedOrder(...e.slice(0,2).map(id=>g.atoms.find(a=>a.id===id)),2));
  const ethene=neutral&&counts.C===2&&counts.H===4&&counts.O===0&&counts.N===0&&components===1&&g.bonds.length===5&&saturated&&g.bonds.every(e=>{const elements=e.slice(0,2).map(id=>g.atoms.find(a=>a.id===id).element).sort().join('');return elements==='CC'?bondOrder(e)===2:elements==='CH'&&bondOrder(e)===1;})&&g.bonds.filter(e=>bondOrder(e)===2).length===1;
+ const ethyne=neutral&&counts.C===2&&counts.H===2&&counts.O===0&&counts.N===0&&components===1&&g.bonds.length===3&&saturated&&g.bonds.every(e=>{const elements=e.slice(0,2).map(id=>g.atoms.find(a=>a.id===id).element).sort().join('');return elements==='CC'?bondOrder(e)===3:elements==='CH'&&bondOrder(e)===1;})&&g.bonds.filter(e=>bondOrder(e)===3).length===1;
  const pairs=g.bonds.reduce((sum,e)=>sum+bondOrder(e),0);
  const chargeSuffix=totalCharge===0?'':(Math.abs(totalCharge)===1?'':Math.abs(totalCharge))+(totalCharge>0?'+':'−');
- return {formula:(ammonia?'NH3':ammonium?'NH4':formula)+chargeSuffix,totalCharge,components,pairs,electrons:2*pairs,methane,water,ethane,ammonia,ammonium,co2,ethene,lonePairs:water?2:ammonia?1:methane||ethane||ammonium||co2||ethene?0:null};
+ return {formula:(ammonia?'NH3':ammonium?'NH4':formula)+chargeSuffix,totalCharge,components,pairs,electrons:2*pairs,methane,water,ethane,ammonia,ammonium,co2,ethene,ethyne,lonePairs:water?2:ammonia?1:methane||ethane||ammonium||co2||ethene||ethyne?0:null};
 }
-const targets=['methane','water','ethane','ammonia','ammonium','co2','ethene'];
+const targets=['methane','water','ethane','ammonia','ammonium','co2','ethene','ethyne'];
 export function visitMoleculeView(g,view,target='methane'){if(['structural','dots','space'].includes(view)&&targets.includes(target)&&moleculeSummary(g)[target])g.views[view]=g.revision;}
-export function moleculeReady(g,target='methane'){return targets.includes(target)&&moleculeSummary(g)[target]&&g.rotated&&['structural','dots','space'].every(v=>g.views[v]===g.revision)&&(!['ethane','ethene'].includes(target)||(target==='ethene'?etheneCentres(g):ethaneCentres(g)).every(c=>g.centres?.[c.id]===g.revision));}
+export function moleculeReady(g,target='methane'){return targets.includes(target)&&moleculeSummary(g)[target]&&g.rotated&&['structural','dots','space'].every(v=>g.views[v]===g.revision)&&(!['ethane','ethene','ethyne'].includes(target)||carbonCentresFor(g,target).every(c=>g.centres?.[c.id]===g.revision));}
 export function recordNeutralNitrogen(g){return moleculeReady(g,'ammonia')?JSON.parse(JSON.stringify(g)):null;}
 export function ammoniumComparisonReady(g,neutral){return moleculeReady(g,'ammonium')&&!!neutral&&moleculeReady(neutral,'ammonia');}
 export function ethaneCentres(g){
@@ -74,7 +75,12 @@ export function etheneCentres(g){
  if(!moleculeSummary(g).ethene)return [];
  return g.atoms.filter(a=>a.element==='C').map(a=>{const neighbours=g.bonds.filter(e=>bondHas(e,a.id)).map(e=>e.slice(0,2).find(id=>id!==a.id));return {id:a.id,neighbours,hydrogens:neighbours.filter(id=>g.atoms.find(n=>n.id===id).element==='H'),carbons:neighbours.filter(id=>g.atoms.find(n=>n.id===id).element==='C'),bondingRegions:neighbours.length};});
 }
-export function visitCarbonCentre(g,id,target='ethane'){const centres=target==='ethene'?etheneCentres(g):target==='ethane'?ethaneCentres(g):[];if(!centres.some(c=>c.id===id))return false;g.centres[id]=g.revision;return true;}
+export function ethyneCentres(g){
+ if(!moleculeSummary(g).ethyne)return [];
+ return g.atoms.filter(a=>a.element==='C').map(a=>{const neighbours=g.bonds.filter(e=>bondHas(e,a.id)).map(e=>e.slice(0,2).find(id=>id!==a.id));return {id:a.id,neighbours,hydrogens:neighbours.filter(id=>g.atoms.find(n=>n.id===id).element==='H'),carbons:neighbours.filter(id=>g.atoms.find(n=>n.id===id).element==='C'),bondingRegions:neighbours.length};});
+}
+function carbonCentresFor(g,target){return target==='ethyne'?ethyneCentres(g):target==='ethene'?etheneCentres(g):target==='ethane'?ethaneCentres(g):[];}
+export function visitCarbonCentre(g,id,target='ethane'){const centres=carbonCentresFor(g,target);if(!centres.some(c=>c.id===id))return false;g.centres[id]=g.revision;return true;}
 export function methanePositions(g){
  if(!moleculeSummary(g).methane)return null;
  const center=g.atoms.find(a=>a.element==='C');const dirs=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]];
@@ -95,6 +101,10 @@ export function ethenePositions(g){
  const centres=etheneCentres(g);if(centres.length!==2)return null;
  const positions=new Map();centres.forEach((c,i)=>{const sign=i?1:-1;positions.set(c.id,[sign*.8,0,0]);c.hydrogens.forEach((id,j)=>positions.set(id,[sign*(.8+1.3/2),(j?1:-1)*1.3*Math.sqrt(3)/2,0]));});return positions;
 }
+export function ethynePositions(g){
+ const centres=ethyneCentres(g);if(centres.length!==2)return null;
+ const positions=new Map();centres.forEach((c,i)=>{const sign=i?1:-1;positions.set(c.id,[sign*.65,0,0]);positions.set(c.hydrogens[0],[sign*1.8,0,0]);});return positions;
+}
 export function ammoniaPositions(g){
  if(!moleculeSummary(g).ammonia)return null;
  const centre=g.atoms.find(a=>a.element==='N'),height=Math.sqrt((1+2*Math.cos(MOLECULE_MODELS.nh3.angle*Math.PI/180))/3),radius=Math.sqrt(1-height*height);
@@ -114,6 +124,6 @@ export function carbonDioxideSites(g){
  const carbon=g.atoms.find(a=>a.element==='C'),oxygen=g.atoms.filter(a=>a.element==='O');return {carbonId:carbon.id,neighbours:oxygen.map(a=>a.id),bondingRegions:oxygen.length,carbonLonePairs:0,oxygenLonePairs:oxygen.map(a=>({atomId:a.id,pairs:2}))};
 }
 export function molecularEvidence(g,target='methane'){
- const summary=moleculeSummary(g),valid=targets.includes(target)&&summary[target],key=target==='ethene'?'c2h4':target==='co2'?'co2':target==='water'?'h2o':target==='ammonia'?'nh3':'ch4';
- return {revision:g.revision,summary,viewRevisions:{...g.views},centreRevisions:{...g.centres},carbonCentres:target==='ethene'?etheneCentres(g):target==='ethane'?ethaneCentres(g):[],rotated:g.rotated,ready:moleculeReady(g,target),...(target==='co2'?{co2Sites:carbonDioxideSites(g)}:{}),reference:valid?{target,geometry:MOLECULE_MODELS[key].geometry,angle:MOLECULE_MODELS[key].angle,angleUnit:'degree',centralLonePairs:summary.lonePairs,idealised:true}:null};
+ const summary=moleculeSummary(g),valid=targets.includes(target)&&summary[target],key=target==='ethyne'?'c2h2':target==='ethene'?'c2h4':target==='co2'?'co2':target==='water'?'h2o':target==='ammonia'?'nh3':'ch4';
+ return {revision:g.revision,summary,viewRevisions:{...g.views},centreRevisions:{...g.centres},carbonCentres:carbonCentresFor(g,target),rotated:g.rotated,ready:moleculeReady(g,target),...(target==='co2'?{co2Sites:carbonDioxideSites(g)}:{}),reference:valid?{target,geometry:MOLECULE_MODELS[key].geometry,angle:MOLECULE_MODELS[key].angle,angleUnit:'degree',centralLonePairs:summary.lonePairs,idealised:true,...(MOLECULE_MODELS[key].source?{source:MOLECULE_MODELS[key].source}:{})}:null};
 }

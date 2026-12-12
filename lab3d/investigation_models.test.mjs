@@ -1,3 +1,4 @@
+import {foodAcidObservation,makeFoodAcidPlan,foodAcidTrialSnapshot,foodAcidReady} from './investigation_models.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -99,4 +100,23 @@ test('native AgCl dose series uses actual equilibrium, retained donors and disso
 test('AgCl series rejects skipped stages, contaminated controls, wrong doses and missing donor inventories',()=>{
  const s=agclSeries();eq(s);const baseline=agclSeriesObservation(s,'baseline');seriesDose(s);assert.equal(agclSeriesObservation(s,'first'),null);assert.equal(agclSeriesObservation(s,'excess',{baseline}),null);const valid=structuredClone(s);
  for(const mutate of [()=>s[1].chem.tot.Ag=.5,()=>s[2].chem.V=20,()=>s[0].chem.V=24,()=>s[0].chem.ind.univ=1,()=>s[2].stowed=true,()=>s[0].temp=40]){mutate();eq(s);assert.equal(agclSeriesObservation(s,'first',{baseline}),null);s.splice(0,3,...structuredClone(valid));}
+});
+
+const food=()=>['A','B'].map((letter,i)=>({letter,temp:22,solid:0,chem:{V:20,tot:i?{}:{Ac:2},ind:{},solv:{}}}));
+const planDraft={question:'How does adding water change the acid pH?',procedure:'Wear PPE, record baseline, add measured water to both samples, record and repeat.',independent:'waterAdded',controls:'volumeTemperature',equipment:'pipettePh'};
+const foodTask=()=>({foodPlan:null,foodStarted:false,foodTrials:[],foodEvidence:{},foodRevision:0,foodDilutedRevision:null,foodTrialSaved:false});
+test('K3-19 saves a bounded editable plan only before actual dosing and with valid controls',()=>{
+ const samples=food();eq(samples);const t=foodTask(),p=makeFoodAcidPlan(samples,t,planDraft,1);assert.ok(p);assert.equal(p.question,planDraft.question);assert.deepEqual(p.equipment,['beakers','10mLPipette','modelPH']);
+ for(const draft of [{...planDraft,question:''},{...planDraft,procedure:'short'},{...planDraft,independent:'acidAdded'},{...planDraft,controls:'colour'},{...planDraft,equipment:'spoon'}])assert.equal(makeFoodAcidPlan(samples,t,draft,1),null);
+ t.foodStarted=true;assert.equal(makeFoodAcidPlan(samples,t,planDraft,1),null);t.foodStarted=false;t.foodPlan=p;assert.equal(makeFoodAcidPlan(samples,t,planDraft,1),null);
+});
+test('K3-19 records actual conserved acid and water blank with half concentration, not neutralisation',()=>{
+ const samples=food();eq(samples);const baseline=foodAcidObservation(samples,'baseline');assert.ok(baseline);assert.ok(baseline[0].pH>2.8&&baseline[0].pH<2.9);assert.equal(foodAcidObservation(samples,'diluted'),null);
+ for(const v of samples)v.chem.V=40;eq(samples);const rows=foodAcidObservation(samples,'diluted',{baseline});assert.ok(rows);assert.equal(rows[0].acidMmol,2);assert.equal(rows[0].concentration,.05);assert.ok(rows[0].pH>3&&rows[0].pH<3.1);assert.ok(rows[0].pH-baseline[0].pH>.14);assert.ok(Math.abs(rows[1].pH-7)<1e-8);
+ for(const change of [s=>s[0].chem.tot.Na=.01,s=>s[0].chem.tot.Ac=1.99,s=>s[0].chem.V=39,s=>s[1].temp=24,s=>s[0].chem.ind.univ=1,s=>s[0].chem.solv.ethanol=.01,s=>s[0].held=true,s=>s[0].tilt=5]){const wrong=JSON.parse(JSON.stringify(samples));change(wrong);eq(wrong);assert.equal(foodAcidObservation(wrong,'diluted',{baseline}),null);}
+});
+test('K3-19 retains independent fresh repeats and rejects stale or repaired current evidence',()=>{
+ const samples=food(),t=foodTask();eq(samples);t.foodPlan=makeFoodAcidPlan(samples,t,planDraft,1);t.foodEvidence.baseline=foodAcidObservation(samples,'baseline');for(const v of samples)v.chem.V=40;eq(samples);t.foodRevision=4;t.foodDilutedRevision=4;t.foodEvidence.diluted=foodAcidObservation(samples,'diluted',t.foodEvidence);
+ const first=foodAcidTrialSnapshot(samples,t,'first trial');assert.ok(first);t.foodTrials.push(first);t.foodTrialSaved=true;assert.equal(foodAcidReady(samples,t),false);assert.equal(foodAcidTrialSnapshot(samples,t,''),null);
+ const archived=JSON.stringify(first),fresh=food();eq(fresh);const next={...foodTask(),foodPlan:t.foodPlan,foodTrials:t.foodTrials};next.foodEvidence.baseline=foodAcidObservation(fresh,'baseline');for(const v of fresh)v.chem.V=40;eq(fresh);next.foodRevision=4;next.foodDilutedRevision=4;next.foodEvidence.diluted=foodAcidObservation(fresh,'diluted',next.foodEvidence);const second=foodAcidTrialSnapshot(fresh,next,'second trial');assert.equal(second.number,2);t.foodTrials.push(second);assert.equal(foodAcidReady(samples,t),true);t.foodEvidence.diluted[0].pH=0;assert.equal(JSON.stringify(first),archived);assert.equal(second.diluted[0].pH,first.diluted[0].pH);assert.equal(foodAcidReady(samples,t),false);t.foodEvidence.diluted[0].pH=first.diluted[0].pH;t.foodRevision++;assert.equal(foodAcidReady(samples,t),false);
 });

@@ -119,3 +119,36 @@ export function agclSeriesObservation(samples,stage,evidence={}){
  }
  return rows;
 }
+
+// K3-19 bounded weak-acid dilution reference. Volumes are additive; pH comes
+// from the existing acetate equilibrium, not food composition or a real probe.
+export function foodAcidObservation(samples,stage,evidence={}) {
+ if(samples.length!==2||!['baseline','diluted'].includes(stage))return null;
+ const diluted=stage==='diluted';
+ if(diluted&&(!evidence.baseline||evidence.baseline.length!==2||evidence.baseline.some((r,i)=>r.vessel!=='AB'[i]||!near(r.volume,20,.02)||!near(r.acidMmol,i?0:2,.002))))return null;
+ const rows=[];
+ for(const [i,v]of samples.entries()){
+  const c=v?.chem;
+  if(!c||v.letter!=='AB'[i]||v.held||v.stowed||v.fly||Math.abs(v.tilt||0)>=1||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8))return null;
+  if(!near(c.V,diluted?40:20,.05)||!near(c.tot?.Ac||0,i?0:2,.002)||Object.entries(c.tot||{}).some(([k,n])=>k!=='Ac'&&Math.abs(n)>1e-8)||[c.ind,c.solv].some(map=>Object.values(map||{}).some(n=>Math.abs(n)>1e-8)))return null;
+  if(!(v.temp>=20&&v.temp<=25)||!near(v.temp,samples[0].temp,.2)||!Number.isFinite(c.eq?.pH)||!(i?Math.abs(c.eq.pH-7)<.02:c.eq.pH>2.7&&c.eq.pH<3.2))return null;
+  if(diluted&&(i?Math.abs(c.eq.pH-evidence.baseline[i].pH)>.02:c.eq.pH-evidence.baseline[i].pH<.13||c.eq.pH-evidence.baseline[i].pH>.17))return null;
+  rows.push({vessel:v.letter,volume:c.V,acidMmol:c.tot.Ac||0,concentration:(c.tot.Ac||0)/c.V,pH:c.eq.pH,temperature:v.temp});
+ }
+ return rows;
+}
+export function makeFoodAcidPlan(samples,task,draft,recordedAt){
+ const question=String(draft.question||'').trim(),procedure=String(draft.procedure||'').trim();
+ if(task.foodPlan||task.foodStarted||!foodAcidObservation(samples,'baseline')||question.length<12||question.length>300||procedure.length<24||procedure.length>800||draft.independent!=='waterAdded'||draft.controls!=='volumeTemperature'||draft.equipment!=='pipettePh')return null;
+ return {question,procedure,independent:draft.independent,controls:['initialVolume','acidAmount','addedWater','temperature','waterBlank'],equipment:['beakers','10mLPipette','modelPH'],recordedAt};
+}
+export function foodAcidTrialSnapshot(samples,task,notebook){
+ if(!task.foodPlan||task.foodTrialSaved||task.foodDilutedRevision!==task.foodRevision||!task.foodEvidence?.diluted)return null;
+ const rows=foodAcidObservation(samples,'diluted',task.foodEvidence);
+ if(!rows||rows.some((r,i)=>Object.keys(r).some(k=>typeof r[k]==='number'?!near(r[k],task.foodEvidence.diluted[i][k],k==='temperature'?.05:1e-7):r[k]!==task.foodEvidence.diluted[i][k])))return null;
+ return JSON.parse(JSON.stringify({number:task.foodTrials.length+1,course:'K3',skill:'K3-19',plan:task.foodPlan,baseline:task.foodEvidence.baseline,diluted:rows,notebook}));
+}
+export function foodAcidReady(samples,task){
+ const probe={...task,foodTrialSaved:false},current=foodAcidTrialSnapshot(samples,probe,'');
+ return !!current&&task.foodTrialSaved&&task.foodTrials.length>=2&&task.foodTrials.every((trial,i)=>trial.number===i+1&&trial.skill==='K3-19')&&JSON.stringify(current.diluted)===JSON.stringify(task.foodTrials.at(-1).diluted);
+}

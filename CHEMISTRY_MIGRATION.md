@@ -2,6 +2,12 @@
 
 The live site's source repository is `mishazujev/misha-labs`. The server maps `/chemistry/lab3d/lab3d.html` to `lab3d/lab3d.html`, generated from `head3d.html`, shared `lab/` code, translations, decor, elements and `main3d.js`. Imported modules must be included in both `scripts/prepare-deploy.mjs` and the public file list in `server.mjs`.
 
+## Native practical extension — 12 December 2026
+
+The new review branch starts from published main `b84b6b4`. Native `k319-foodacid` (K3-19) reuses the actual acetate-equilibrium engine, sample transfers, 10 mL pipette and notebook in the existing `high/organic/carboxylic` tree. It adds a pre-dose editable plan, matched acid/water blank observations, conserved 2 mmol acid across a twofold dilution, two fresh independent retained trials and revision-based current-proof gates. Question/procedure text is retained for teacher review; automatic assessment checks selected design, actual setup and evidence-based conclusions. Deterministic model repeats are not physical uncertainty measurements. This follows the owner's practical/light-biochemistry scope; broader independent experiments remain unfinished.
+
+Native ethyne exports now preserve actual triple-bond order, both current two-region carbon inspections, five pairs/ten electrons and the bounded OpenStax 180° reference, with independent partial/one-centre/completed snapshots. Existing published references/reports and legacy IDs remain intact. No historical-project files or generated page were copied. The 12 December batch is unmerged/unpublished; see README for validation and the review link. The 11 December release below remains live.
+
 ## Publication update — 11 December 2026
 
 PRs #27 → #26 → #25 are consolidated/merged and published in [deployment 48734851941](https://github.com/mishazujev/misha-labs/actions/runs/48734851941) at `076b23d1844abf7fbff6a2eb5e69ef9110de16cb`. Scoped C=O/C=C/C≡C, native CO2/ethene/ethyne labs and ammonium/CO2/ethene exports are live. Independent HTML/all-eleven-module hashes and desktop/true-mobile completion/reset/retry, invalid actions/answers, four languages and actual report downloads pass, with analytics intercepted. The owner reaffirmed practical K3-19 with only a gentle biochemistry touch. Earlier dated review-only labels for these batches are historical and superseded here. See README/DEPLOYMENT for complete release evidence.

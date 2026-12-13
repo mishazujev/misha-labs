@@ -152,3 +152,23 @@ export function foodAcidReady(samples,task){
  const probe={...task,foodTrialSaved:false},current=foodAcidTrialSnapshot(samples,probe,'');
  return !!current&&task.foodTrialSaved&&task.foodTrials.length>=2&&task.foodTrials.every((trial,i)=>trial.number===i+1&&trial.skill==='K3-19')&&JSON.stringify(current.diluted)===JSON.stringify(task.foodTrials.at(-1).diluted);
 }
+
+// K1-16: a finite, pre-prepared stock and an exact-volume teaching reference.
+export function dilutionObservation(samples,stage,evidence={}){
+ const n=['baseline','aliquot','diluted'].indexOf(stage);
+ if(samples.length!==2||n<0||n>0&&!evidence[['baseline','aliquot'][n-1]])return null;
+ const rows=[];
+ for(const [i,v]of samples.entries()){
+  const c=v?.chem,volume=i?(n?10:20):(n===2?20:n===1?10:0),amount=i?(n?1:2):(n?1:0);
+  if(!c||v.letter!==['A','C'][i]||v.held||v.stowed||v.fly||Math.abs(v.tilt||0)>=1||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8))return null;
+  if(!near(c.V,volume,.03)||!near(c.tot?.Na||0,amount,.002)||!near(c.tot?.Cl||0,amount,.002)||Object.entries(c.tot||{}).some(([k,x])=>!['Na','Cl'].includes(k)&&Math.abs(x)>1e-8)||[c.ind,c.solv].some(m=>Object.values(m||{}).some(x=>Math.abs(x)>1e-8)))return null;
+  if(!(v.temp>=20&&v.temp<=25)||!near(v.temp,samples[0].temp,.2))return null;
+  rows.push({vessel:v.letter,volume:c.V,sodium:c.tot.Na||0,chloride:c.tot.Cl||0,amountMol:(c.tot.Na||0)/1000,volumeL:c.V/1000,concentration:c.V>.01?(c.tot.Na||0)/c.V:null,temperature:v.temp});
+ }
+ if(!near(rows[0].sodium+rows[1].sodium,2,.002)||!near(rows[0].chloride+rows[1].chloride,2,.002))return null;
+ return rows;
+}
+export function dilutionReady(samples,task){
+ const rows=dilutionObservation(samples,'diluted',task.dilutionEvidence),saved=task.dilutionEvidence?.diluted;
+ return !!rows&&!!saved&&task.dilutionRecordedRevision===task.dilutionRevision&&rows.every((r,i)=>Object.entries(r).every(([k,x])=>typeof x==='number'?near(x,saved[i][k],k==='temperature'?.05:1e-7):x===saved[i][k]));
+}

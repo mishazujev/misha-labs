@@ -2,6 +2,12 @@
 
 The live site's source repository is `mishazujev/misha-labs`. The server maps `/chemistry/lab3d/lab3d.html` to `lab3d/lab3d.html`, generated from `head3d.html`, shared `lab/` code, translations, decor, elements and `main3d.js`. Imported modules must be included in both `scripts/prepare-deploy.mjs` and the public file list in `server.mjs`.
 
+## Native concentration extension — 13 December 2026
+
+The new review branch builds on verified PR #29 (`1802a96`) while published main remains `b84b6b4`. Native `k116-dilution` (K1-16) uses a finite prepared NaCl donor, actual native pipette transfers and an empty receiver. Baseline/aliquot/diluted observations derive actual donor loss, conserved Na/Cl, moles/litres and final-volume concentration. Edits invalidate current proof; exact model volumes do not claim physical flask/meniscus or gravimetric standard-solution validation. The translated `high/general/concentration` topic and browsable leaf are native catalogue entries.
+
+Food-acid exports preserve the draft/locked practical plan, actual current state and independent retained trials/notebooks with explicit current freshness/readiness. Stale repaired setups preserve history but cannot export as complete. Existing published labs/reports and legacy IDs remain intact. No historical-project files or generated page were copied. Both new batches remain unmerged/unpublished; see README for validation and review links.
+
 ## Native practical extension — 12 December 2026
 
 The new review branch starts from published main `b84b6b4`. Native `k319-foodacid` (K3-19) reuses the actual acetate-equilibrium engine, sample transfers, 10 mL pipette and notebook in the existing `high/organic/carboxylic` tree. It adds a pre-dose editable plan, matched acid/water blank observations, conserved 2 mmol acid across a twofold dilution, two fresh independent retained trials and revision-based current-proof gates. Question/procedure text is retained for teacher review; automatic assessment checks selected design, actual setup and evidence-based conclusions. Deterministic model repeats are not physical uncertainty measurements. This follows the owner's practical/light-biochemistry scope; broader independent experiments remain unfinished.

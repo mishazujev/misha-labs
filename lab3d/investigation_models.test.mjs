@@ -1,3 +1,4 @@
+import {dilutionObservation,dilutionReady} from './investigation_models.mjs';
 import {foodAcidObservation,makeFoodAcidPlan,foodAcidTrialSnapshot,foodAcidReady} from './investigation_models.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -119,4 +120,17 @@ test('K3-19 retains independent fresh repeats and rejects stale or repaired curr
  const samples=food(),t=foodTask();eq(samples);t.foodPlan=makeFoodAcidPlan(samples,t,planDraft,1);t.foodEvidence.baseline=foodAcidObservation(samples,'baseline');for(const v of samples)v.chem.V=40;eq(samples);t.foodRevision=4;t.foodDilutedRevision=4;t.foodEvidence.diluted=foodAcidObservation(samples,'diluted',t.foodEvidence);
  const first=foodAcidTrialSnapshot(samples,t,'first trial');assert.ok(first);t.foodTrials.push(first);t.foodTrialSaved=true;assert.equal(foodAcidReady(samples,t),false);assert.equal(foodAcidTrialSnapshot(samples,t,''),null);
  const archived=JSON.stringify(first),fresh=food();eq(fresh);const next={...foodTask(),foodPlan:t.foodPlan,foodTrials:t.foodTrials};next.foodEvidence.baseline=foodAcidObservation(fresh,'baseline');for(const v of fresh)v.chem.V=40;eq(fresh);next.foodRevision=4;next.foodDilutedRevision=4;next.foodEvidence.diluted=foodAcidObservation(fresh,'diluted',next.foodEvidence);const second=foodAcidTrialSnapshot(fresh,next,'second trial');assert.equal(second.number,2);t.foodTrials.push(second);assert.equal(foodAcidReady(samples,t),true);t.foodEvidence.diluted[0].pH=0;assert.equal(JSON.stringify(first),archived);assert.equal(second.diluted[0].pH,first.diluted[0].pH);assert.equal(foodAcidReady(samples,t),false);t.foodEvidence.diluted[0].pH=first.diluted[0].pH;t.foodRevision++;assert.equal(foodAcidReady(samples,t),false);
+});
+
+const dilution=()=>['A','C'].map((letter,i)=>({letter,temp:22,solid:0,chem:{V:i?20:0,tot:i?{Na:2,Cl:2}:{},solv:{},ind:{}}}));
+function aliquot(s){s[0].chem.V=10;s[0].chem.tot={Na:1,Cl:1};s[1].chem.V=10;s[1].chem.tot={Na:1,Cl:1};}
+test('K1-16 measures actual stock loss, conserved solute and amount over final volume',()=>{
+ const s=dilution(),e={baseline:dilutionObservation(s,'baseline')};assert.ok(e.baseline);assert.equal(e.baseline[0].concentration,null);aliquot(s);e.aliquot=dilutionObservation(s,'aliquot',e);assert.ok(e.aliquot);assert.equal(e.baseline[1].volume-e.aliquot[1].volume,10);assert.equal(e.aliquot[0].amountMol,.001);assert.equal(e.aliquot[0].concentration,.1);s[0].chem.V=20;e.diluted=dilutionObservation(s,'diluted',e);assert.ok(e.diluted);assert.equal(e.diluted[0].volumeL,.020);assert.equal(e.diluted[0].concentration,.050);for(const ion of ['sodium','chloride'])assert.equal(e.diluted.reduce((sum,r)=>sum+r[ion],0),2);
+});
+test('K1-16 rejects skipped stages, absent stock loss, incorrect volume, contamination and mismatched conditions',()=>{
+ const s=dilution(),e={baseline:dilutionObservation(s,'baseline')};aliquot(s);assert.equal(dilutionObservation(s,'aliquot'),null);e.aliquot=dilutionObservation(s,'aliquot',e);s[0].chem.V=20;assert.equal(dilutionObservation(s,'diluted',{baseline:e.baseline}),null);
+ for(const mutate of [s=>s[1].chem.V=20,s=>s[1].chem.tot.Na=2,s=>s[0].chem.V=10,s=>s[0].chem.tot.Cl=.5,s=>s[0].chem.tot.Ac=.1,s=>s[0].chem.ind.univ=1,s=>s[1].chem.solv.ethanol=.1,s=>s[0].temp=24,s=>s[1].held=true]){const wrong=structuredClone(s);mutate(wrong);assert.equal(dilutionObservation(wrong,'diluted',e),null);}
+});
+test('K1-16 current proof is independent and cannot survive an edit/repair',()=>{
+ const s=dilution(),t={dilutionEvidence:{baseline:dilutionObservation(s,'baseline')},dilutionRevision:3,dilutionRecordedRevision:3};aliquot(s);t.dilutionEvidence.aliquot=dilutionObservation(s,'aliquot',t.dilutionEvidence);s[0].chem.V=20;t.dilutionEvidence.diluted=dilutionObservation(s,'diluted',t.dilutionEvidence);assert.equal(dilutionReady(s,t),true);s[0].chem.V=21;assert.equal(t.dilutionEvidence.diluted[0].volume,20);assert.equal(dilutionReady(s,t),false);s[0].chem.V=20;t.dilutionRevision++;assert.equal(dilutionReady(s,t),false);
 });

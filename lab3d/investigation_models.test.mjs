@@ -1,3 +1,5 @@
+import {SERIAL_DILUTION_STAGES,serialDilutionObservation,serialDilutionReady} from './investigation_models.mjs';
+import {sampleComposition,mixSample,drainSample} from './sample_transfer.mjs';
 import {dilutionObservation,dilutionReady} from './investigation_models.mjs';
 import {foodAcidObservation,makeFoodAcidPlan,foodAcidTrialSnapshot,foodAcidReady} from './investigation_models.mjs';
 import test from 'node:test';
@@ -133,4 +135,20 @@ test('K1-16 rejects skipped stages, absent stock loss, incorrect volume, contami
 });
 test('K1-16 current proof is independent and cannot survive an edit/repair',()=>{
  const s=dilution(),t={dilutionEvidence:{baseline:dilutionObservation(s,'baseline')},dilutionRevision:3,dilutionRecordedRevision:3};aliquot(s);t.dilutionEvidence.aliquot=dilutionObservation(s,'aliquot',t.dilutionEvidence);s[0].chem.V=20;t.dilutionEvidence.diluted=dilutionObservation(s,'diluted',t.dilutionEvidence);assert.equal(dilutionReady(s,t),true);s[0].chem.V=21;assert.equal(t.dilutionEvidence.diluted[0].volume,20);assert.equal(dilutionReady(s,t),false);s[0].chem.V=20;t.dilutionRevision++;assert.equal(dilutionReady(s,t),false);
+});
+
+const serial=()=>['A','B','C'].map((letter,i)=>({letter,temp:22,solid:0,chem:{V:i===2?20:0,tot:i===2?{Na:2,Cl:2}:{},solv:{},ind:{},temp:22}}));
+function serialTransfer(s,from,to,volume){const comp=sampleComposition(s[from].chem);drainSample(s[from].chem,volume);mixSample(s[to].chem,comp,volume);}
+function serialWater(v){mixSample(v.chem,{tot:{},ind:{},solv:{},temp:22},10);}
+function serialStages(s){const e={baseline:serialDilutionObservation(s,'baseline')};serialTransfer(s,2,0,10);e.firstAliquot=serialDilutionObservation(s,'firstAliquot',e);serialWater(s[0]);e.firstDilution=serialDilutionObservation(s,'firstDilution',e);serialTransfer(s,0,1,10);e.secondAliquot=serialDilutionObservation(s,'secondAliquot',e);serialWater(s[1]);e.secondDilution=serialDilutionObservation(s,'secondDilution',e);return e;}
+test('serial dilution uses actual intermediate transfers and conserves both ions in all five states',()=>{
+ const s=serial(),e=serialStages(s);assert.deepEqual(Object.keys(e),SERIAL_DILUTION_STAGES);assert.ok(Object.values(e).every(Boolean));assert.equal(e.firstDilution[0].concentration,.05);assert.equal(e.firstDilution[0].volume,20);assert.equal(e.secondAliquot[0].volume,10);assert.equal(e.secondAliquot[1].sodium,.5);assert.equal(e.secondDilution[1].amountMol,.0005);assert.equal(e.secondDilution[1].volumeL,.02);assert.equal(e.secondDilution[1].concentration,.025);for(const rows of Object.values(e))for(const ion of ['sodium','chloride'])assert.ok(Math.abs(rows.reduce((sum,r)=>sum+r[ion],0)-2)<1e-12);
+});
+test('serial dilution rejects missing stages, original-stock assumptions, contamination and invalid donor setups',()=>{
+ const s=serial(),e=serialStages(s);assert.equal(serialDilutionObservation(s,'secondDilution',{baseline:e.baseline}),null);const valid=structuredClone(s);
+ for(const mutate of [s=>s[1].chem.tot.Na=1,s=>s[1].chem.tot.Cl=1,s=>s[0].chem.V=20,s=>s[2].chem.V=20,s=>s[1].chem.tot.Ac=.1,s=>s[0].chem.ind.univ=1,s=>s[1].chem.solv.ethanol=1,s=>s[1].temp=24,s=>s[0].held=true,s=>s[2].tilt=5]){const wrong=structuredClone(valid);mutate(wrong);assert.equal(serialDilutionObservation(wrong,'secondDilution',e),null);}
+ const before=serial();const evidence={baseline:serialDilutionObservation(before,'baseline')};serialTransfer(before,2,0,10);evidence.firstAliquot=serialDilutionObservation(before,'firstAliquot',evidence);serialWater(before[0]);evidence.firstDilution=serialDilutionObservation(before,'firstDilution',evidence);serialTransfer(before,2,1,5);assert.equal(serialDilutionObservation(before,'secondAliquot',evidence),null);
+});
+test('serial final proof is current while historical intermediate snapshots remain independent',()=>{
+ const s=serial(),e=serialStages(s),t={serialEvidence:e,serialRevision:6,serialRecordedRevision:6};assert.equal(serialDilutionReady(s,t),true);const history=JSON.stringify(e);serialTransfer(s,0,1,1);assert.equal(serialDilutionReady(s,t),false);assert.equal(JSON.stringify(e),history);const fresh=serial(),saved=serialStages(fresh);const task={serialEvidence:saved,serialRevision:8,serialRecordedRevision:6};assert.equal(serialDilutionReady(fresh,task),false);assert.equal(saved.firstDilution[0].volume,20);assert.equal(saved.secondDilution[0].volume,10);
 });

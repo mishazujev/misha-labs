@@ -2,6 +2,12 @@
 
 The live site's source repository is `mishazujev/misha-labs`. The server maps `/chemistry/lab3d/lab3d.html` to `lab3d/lab3d.html`, generated from `head3d.html`, shared `lab/` code, translations, decor, elements and `main3d.js`. Imported modules must be included in both `scripts/prepare-deploy.mjs` and the public file list in `server.mjs`.
 
+## Native serial-dilution extension — 14 December 2026
+
+The new review branch builds on verified PR #30 (`8154265`), preserving #29, while published main remains `b84b6b4`. Native `k116-serial` (K1-16) adds a distinct C→A→B serial-dilution investigation in `high/general/concentration`. All five actual states derive donor losses, intermediate composition, moles/litres and concentrations from native transfers, conserving both ions across all three samples. Historical intermediate snapshots remain independent; edits invalidate current final proof. The final B is 0.025 mol/L, with 0.5/0.5/1 mmol retained in A/B/C. Exact model volumes do not claim physical calibration or gravimetric preparation.
+
+Native single-dilution JSON/four-language Markdown exports preserve actual stage/current inventories, conserved totals, recorded calculation/donor loss, numeric answer, current freshness/readiness and independent history. Stale repaired setups cannot export complete. Existing reports, published labs and legacy IDs remain intact. No historical-project source or generated page was copied. All three new batches remain unmerged/unpublished; see README for validation and review links.
+
 ## Native concentration extension — 13 December 2026
 
 The new review branch builds on verified PR #29 (`1802a96`) while published main remains `b84b6b4`. Native `k116-dilution` (K1-16) uses a finite prepared NaCl donor, actual native pipette transfers and an empty receiver. Baseline/aliquot/diluted observations derive actual donor loss, conserved Na/Cl, moles/litres and final-volume concentration. Edits invalidate current proof; exact model volumes do not claim physical flask/meniscus or gravimetric standard-solution validation. The translated `high/general/concentration` topic and browsable leaf are native catalogue entries.

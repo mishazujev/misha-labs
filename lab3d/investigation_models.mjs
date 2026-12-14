@@ -172,3 +172,27 @@ export function dilutionReady(samples,task){
  const rows=dilutionObservation(samples,'diluted',task.dilutionEvidence),saved=task.dilutionEvidence?.diluted;
  return !!rows&&!!saved&&task.dilutionRecordedRevision===task.dilutionRevision&&rows.every((r,i)=>Object.entries(r).every(([k,x])=>typeof x==='number'?near(x,saved[i][k],k==='temperature'?.05:1e-7):x===saved[i][k]));
 }
+
+export const SERIAL_DILUTION_STAGES=Object.freeze(['baseline','firstAliquot','firstDilution','secondAliquot','secondDilution']);
+// Five recorded states distinguish a real intermediate aliquot from using
+// the original stock concentration a second time. Order is A, B, C.
+export function serialDilutionObservation(samples,stage,evidence={}){
+ const n=SERIAL_DILUTION_STAGES.indexOf(stage);
+ if(samples.length!==3||n<0||n>0&&!evidence[SERIAL_DILUTION_STAGES[n-1]])return null;
+ const volumes=[[0,0,20],[10,0,10],[20,0,10],[10,10,10],[10,20,10]][n],amounts=[[0,0,2],[1,0,1],[1,0,1],[.5,.5,1],[.5,.5,1]][n],rows=[];
+ for(const [i,v]of samples.entries()){
+  const c=v?.chem;
+  if(!c||v.letter!=='ABC'[i]||v.held||v.stowed||v.fly||Math.abs(v.tilt||0)>=1||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8))return null;
+  if(!near(c.V,volumes[i],.03)||!near(c.tot?.Na||0,amounts[i],.002)||!near(c.tot?.Cl||0,amounts[i],.002)||Object.entries(c.tot||{}).some(([k,x])=>!['Na','Cl'].includes(k)&&Math.abs(x)>1e-8)||[c.ind,c.solv].some(m=>Object.values(m||{}).some(x=>Math.abs(x)>1e-8)))return null;
+  if(!(v.temp>=20&&v.temp<=25)||!near(v.temp,samples[0].temp,.2))return null;
+  rows.push({vessel:v.letter,volume:c.V,sodium:c.tot.Na||0,chloride:c.tot.Cl||0,amountMol:(c.tot.Na||0)/1000,volumeL:c.V/1000,concentration:c.V>.01?(c.tot.Na||0)/c.V:null,temperature:v.temp});
+ }
+ for(const ion of ['sodium','chloride'])if(!near(rows.reduce((sum,r)=>sum+r[ion],0),2,.002))return null;
+ if(n===3){const previous=evidence.firstDilution,donor=previous[0],receiver=rows[1],transferred=donor.sodium/donor.volume*receiver.volume;if(!near(receiver.sodium,transferred,.002)||!near(donor.sodium-rows[0].sodium,receiver.sodium,.002))return null;}
+ if(n===4){const previous=evidence.secondAliquot;if(!near(rows[1].sodium,previous[1].sodium,.002)||!near(rows[1].chloride,previous[1].chloride,.002))return null;}
+ return rows;
+}
+export function serialDilutionReady(samples,task){
+ const rows=serialDilutionObservation(samples,'secondDilution',task.serialEvidence),saved=task.serialEvidence?.secondDilution;
+ return !!rows&&!!saved&&task.serialRecordedRevision===task.serialRevision&&rows.every((r,i)=>Object.entries(r).every(([k,x])=>typeof x==='number'?near(x,saved[i][k],k==='temperature'?.05:1e-7):x===saved[i][k]));
+}

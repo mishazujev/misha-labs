@@ -2,6 +2,12 @@
 
 The live site's source repository is `mishazujev/misha-labs`. The server maps `/chemistry/lab3d/lab3d.html` to `lab3d/lab3d.html`, generated from `head3d.html`, shared `lab/` code, translations, decor, elements and `main3d.js`. Imported modules must be included in both `scripts/prepare-deploy.mjs` and the public file list in `server.mjs`.
 
+## Native sulfate comparison and serial reports — 15 December 2026
+
+Built on verified PR #31 (`769f13d`), preserving #29/#30. Native `k117-sulfate` (confirmed K1-17 only) adds the actual finite-donor sulfate-positive/nitrate-blank investigation in `high/general/ionreactions`. Shared BaSO4 particles/bed/settling/shake and four-language inspector use the existing equilibrium inventory without changing AgCl/CuOH2 or inventing measured sediment/filtrate claims. Native aliquots preserve all-vessel Ba/SO4/Cl and drive baseline/current assessment; stale repaired proof cannot pass.
+
+Serial-dilution JSON/four-language Markdown exports retain all five actual stages/all three inventories, intermediate source/donor losses, conservation/calculation/units/answer and independent current-proof/PPE status. Existing reports, published labs and legacy K3.04/K3.05 remain intact. No historical-project source/generated page was copied. All artifacts stay inside ignored project folders; no repeat of the completed workspace migration. Unmerged/unpublished; automatic approval review blocked pending release consolidation. See README for review/validation and next work.
+
 ## Native serial-dilution extension — 14 December 2026
 
 The new review branch builds on verified PR #30 (`8154265`), preserving #29, while published main remains `b84b6b4`. Native `k116-serial` (K1-16) adds a distinct C→A→B serial-dilution investigation in `high/general/concentration`. All five actual states derive donor losses, intermediate composition, moles/litres and concentrations from native transfers, conserving both ions across all three samples. Historical intermediate snapshots remain independent; edits invalidate current final proof. The final B is 0.025 mol/L, with 0.5/0.5/1 mmol retained in A/B/C. Exact model volumes do not claim physical calibration or gravimetric preparation.

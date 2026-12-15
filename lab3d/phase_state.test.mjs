@@ -185,3 +185,10 @@ test('hypothesis, hydration distinctions and copper observations are translated'
   const c=vm.createContext({I18N:{en:{},et:{},ru:{},uk:{}}});vm.runInContext(fs.readFileSync(new URL('./i18n3d.js',import.meta.url),'utf8'),c);
   for(const key of ['k311.hypothesisFirst','k311.predictionRevised','k311.diagram.water','k311.explain.hbond','cuoh2Settled','cuoh2Suspended']) for(const lang of ['et','ru','uk']){assert.ok(c.I18N[lang]['x.'+key]);assert.notEqual(c.I18N[lang]['x.'+key],c.I18N.en['x.'+key]);}
 });
+test('actual BaSO4 inventory drives settling and resuspension independently of AgCl/CuOH2',()=>{
+ const v=vessel(25);v.chem.tot={Na:4,SO4:2,Ba:.5,Cl:1};v.chem.eq=chemistry.speciate(v.chem.tot,25);const before=JSON.stringify(v.chem);advancePhases(v,40);assert.ok(v.precipitates.BaSO4.amount>.499);assert.ok(v.precipitates.BaSO4.settled>.99);near(v.precipitates.AgCl.amount,0);near(v.precipitates.CuOH2.amount,0);shakeSample(v);advancePhases(v,.1);near(v.precipitates.BaSO4.settled,0);assert.equal(JSON.stringify(v.chem),before);
+ const blank=vessel(25);blank.chem.tot={Na:4,NO3:4,Ba:.5,Cl:1};blank.chem.eq=chemistry.speciate(blank.chem.tot,25);advancePhases(blank,40);near(blank.precipitates.BaSO4.amount,0);v.chem.eq={ppt:{AgCl:1,CuOH2:2,BaSO4:.5}};v.stir=0;advancePhases(v,40);v.chem.eq.ppt.BaSO4=1;advancePhases(v,0);assert.ok(v.precipitates.AgCl.settled>.99);assert.ok(v.precipitates.CuOH2.settled>.99);assert.ok(v.precipitates.BaSO4.settled<.51);
+});
+test('sulfate instructions, observations, inspector and serial report labels exist in all four languages',()=>{
+ const c=vm.createContext({I18N:{en:{},et:{},ru:{},uk:{}}});vm.runInContext(fs.readFileSync(new URL('./i18n3d.js',import.meta.url),'utf8'),c);for(const lang of ['en','et','ru','uk'])for(const key of ['sulfate.title','sulfate.steps','sulfate.scope','sulfate.measurement','sulfate.notReady','baso4Settled','baso4Suspended','serialReport.intermediateSource','serialReport.firstDonorLoss','serialReport.secondDonorLoss'])assert.ok(c.I18N[lang]['x.'+key]);
+});

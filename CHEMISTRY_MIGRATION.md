@@ -2,6 +2,12 @@
 
 The live site's source repository is `mishazujev/misha-labs`. The server maps `/chemistry/lab3d/lab3d.html` to `lab3d/lab3d.html`, generated from `head3d.html`, shared `lab/` code, translations, decor, elements and `main3d.js`. Imported modules must be included in both `scripts/prepare-deploy.mjs` and the public file list in `server.mjs`.
 
+## Native limiting-ion comparison and sulfate exports — 16 December 2026
+
+Built on verified PR #32 (`9e459f5`), preserving #29–#31. Native `k117-sulfate-limit` (confirmed K1-17 only) adds a distinct low/high-sulfate comparison in `high/general/ionreactions`, retaining a pre-dose prediction and actual equal-dose/all-vessel solid+dissolved inventories. Different initial sulfate amounts yield sulfate-limited A and barium-limited B; small equilibrium residues remain. Current revision/conditions, actual baseline/final evidence and justified reasoning drive completion. The original sulfate-positive/blank activity remains intact.
+
+Native sulfate test/control reports preserve actual all-vessel baseline/current inventories, conserved ions, recipient additions, finite donor loss and independent current/stale proof/PPE/answers/notebook. Numerical verification and new-lab desktop/true-mobile checks pass; final download/regression verification remains running. Model mmol/illustrative settling/virtual prepared-reagent limits remain explicit. No historical source/generated page copied; artifacts stay inside ignored project-local folders. Unmerged/unpublished; no release attempt today. See README for review/validation and next work.
+
 ## Native sulfate comparison and serial reports — 15 December 2026
 
 Built on verified PR #31 (`769f13d`), preserving #29/#30. Native `k117-sulfate` (confirmed K1-17 only) adds the actual finite-donor sulfate-positive/nitrate-blank investigation in `high/general/ionreactions`. Shared BaSO4 particles/bed/settling/shake and four-language inspector use the existing equilibrium inventory without changing AgCl/CuOH2 or inventing measured sediment/filtrate claims. Native aliquots preserve all-vessel Ba/SO4/Cl and drive baseline/current assessment; stale repaired proof cannot pass.

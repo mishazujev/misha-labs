@@ -192,3 +192,6 @@ test('actual BaSO4 inventory drives settling and resuspension independently of A
 test('sulfate instructions, observations, inspector and serial report labels exist in all four languages',()=>{
  const c=vm.createContext({I18N:{en:{},et:{},ru:{},uk:{}}});vm.runInContext(fs.readFileSync(new URL('./i18n3d.js',import.meta.url),'utf8'),c);for(const lang of ['en','et','ru','uk'])for(const key of ['sulfate.title','sulfate.steps','sulfate.scope','sulfate.measurement','sulfate.notReady','baso4Settled','baso4Suspended','serialReport.intermediateSource','serialReport.firstDonorLoss','serialReport.secondDonorLoss'])assert.ok(c.I18N[lang]['x.'+key]);
 });
+test('limiting-ion activity and sulfate report fields are translated in all four languages',()=>{
+ const c=vm.createContext({I18N:{en:{},et:{},ru:{},uk:{}}});vm.runInContext(fs.readFileSync(new URL('./i18n3d.js',import.meta.url),'utf8'),c);for(const lang of ['en','et','ru','uk'])for(const key of ['sulfateLimit.title','sulfateLimit.steps','sulfateLimit.predictionSaved','sulfateLimit.notReady','sulfateLimit.measurement','sulfateLimit.option.inventory','sulfateReport.sulfateLimits','sulfateReport.dissolvedBarium','sulfateReport.dissolvedSulfate','sulfateReport.donorLoss'])assert.ok(c.I18N[lang]['x.'+key]);
+});

@@ -2,6 +2,12 @@
 
 The live site's source repository is `mishazujev/misha-labs`. The server maps `/chemistry/lab3d/lab3d.html` to `lab3d/lab3d.html`, generated from `head3d.html`, shared `lab/` code, translations, decor, elements and `main3d.js`. Imported modules must be included in both `scripts/prepare-deploy.mjs` and the public file list in `server.mjs`.
 
+## Native ethanol reference and limiting-ion exports — 17 December 2026
+
+Built on verified PR #33 (`55ba33d`), preserving #29–#32. Native `k306-ethanol` (confirmed K3-06) adds a distinct learner-built ethanol activity in `high/organic/structure`. Actual C–C–O–H connectivity, explicit H, eight bonding pairs/two oxygen lone pairs and current carbon/oxygen/view/rotation evidence drive completion. Same-formula ether connectivity cannot pass as ethanol. Supplied diagrams/conformer map actual learner IDs; no measured-angle or general solver claim. Legacy K3.04/K3.05 enumeration and existing references remain intact.
+
+Limiting-ion exports preserve original pre-dose predictions (including incorrect hypotheses), recorded actual solid+dissolved/all-vessel inventories, donor loss/conservation, current freshness/PPE/readiness and independent source/history snapshots. Numerical checks and native ethanol desktop/true-mobile verification pass; final download/regression checks remain running. No historical source/generated page copied; all artifacts remain project-local. Unmerged/unpublished; no release attempted today. See README for review/validation and next work.
+
 ## Native limiting-ion comparison and sulfate exports — 16 December 2026
 
 Built on verified PR #32 (`9e459f5`), preserving #29–#31. Native `k117-sulfate-limit` (confirmed K1-17 only) adds a distinct low/high-sulfate comparison in `high/general/ionreactions`, retaining a pre-dose prediction and actual equal-dose/all-vessel solid+dissolved inventories. Different initial sulfate amounts yield sulfate-limited A and barium-limited B; small equilibrium residues remain. Current revision/conditions, actual baseline/final evidence and justified reasoning drive completion. The original sulfate-positive/blank activity remains intact.

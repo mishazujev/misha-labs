@@ -2,6 +2,12 @@
 
 The live site's source repository is `mishazujev/misha-labs`. The server maps `/chemistry/lab3d/lab3d.html` to `lab3d/lab3d.html`, generated from `head3d.html`, shared `lab/` code, translations, decor, elements and `main3d.js`. Imported modules must be included in both `scripts/prepare-deploy.mjs` and the public file list in `server.mjs`.
 
+## Native dimethyl ether comparison and ethanol exports — 18 December 2026
+
+Built on verified PR #34 (`8d303bf`), preserving #29–#33. Native `k306-dimethylether` (confirmed K3-06) adds a distinct learner-built comparison in `high/organic/structure`: independently retain fully inspected ethanol, then build/inspect current ether and compare actual O–C/H versus O–C/C neighbours. Same formula/electron counts do not establish connectivity. Current views/rotation/carbon/oxygen proof and a valid independent reference drive completion; edits invalidate current proof, reset clears both models. Legacy K3.04/K3.05 enumeration and existing references remain intact.
+
+Ethanol exports preserve actual graphs/IDs, carbon/oxygen sites, bonding/lone pairs and current view/rotation/site proof as independent partial/completed/stale snapshots. Supplied geometry has no angle claim; missing angles are omitted. Numerical checks and native comparison desktop/true-mobile verification pass; final download/regression checks remain running. No historical source/generated page copied; artifacts remain project-local. Unmerged/unpublished; no release attempted today. See README for review/validation and next work.
+
 ## Native ethanol reference and limiting-ion exports — 17 December 2026
 
 Built on verified PR #33 (`55ba33d`), preserving #29–#32. Native `k306-ethanol` (confirmed K3-06) adds a distinct learner-built ethanol activity in `high/organic/structure`. Actual C–C–O–H connectivity, explicit H, eight bonding pairs/two oxygen lone pairs and current carbon/oxygen/view/rotation evidence drive completion. Same-formula ether connectivity cannot pass as ethanol. Supplied diagrams/conformer map actual learner IDs; no measured-angle or general solver claim. Legacy K3.04/K3.05 enumeration and existing references remain intact.

@@ -198,3 +198,6 @@ test('limiting-ion activity and sulfate report fields are translated in all four
 test('ethanol builder, assessment, site and limiting-report labels are translated',()=>{
  const c=vm.createContext({I18N:{en:{},et:{},ru:{},uk:{}}});vm.runInContext(fs.readFileSync(new URL('./i18n3d.js',import.meta.url),'utf8'),c);for(const lang of ['en','et','ru','uk'])for(const key of ['ethanol.title','ethanol.steps','ethanol.scope','ethanol.addO','ethanol.help','ethanol.finish','ethanol.inspectOxygen','ethanol.lonePairs','ethanol.dotLegend','ethanol.notReady','ethanol.option.connectivity','limitReport.preDosePrediction','limitReport.predictionSupported'])assert.ok(c.I18N[lang]['x.'+key]);
 });
+test('ether comparison and ethanol report labels cover all four languages',()=>{
+ const c=vm.createContext({I18N:{en:{},et:{},ru:{},uk:{}}});vm.runInContext(fs.readFileSync(new URL('./i18n3d.js',import.meta.url),'utf8'),c);for(const lang of ['en','et','ru','uk'])for(const key of ['ether.title','ether.steps','ether.scope','ether.recordEthanol','ether.referenceNotReady','ether.referenceSaved','ether.notReady','ether.option.connectivity','ethanolReport.oxygenSite','ethanolReport.ethanolLimits','ethanolReport.conformer'])assert.ok(c.I18N[lang]['x.'+key]);
+});

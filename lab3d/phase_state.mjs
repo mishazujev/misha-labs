@@ -67,7 +67,7 @@ export function advancePhases(v, dt) {
   if (liquidLayers(v.chem).layers.length < 2) v.layerSettle = 1;
   else v.layerSettle = stirring ? 0 : 1 - (1 - (v.layerSettle ?? 1)) * Math.exp(-time / 3);
   v.precipitates ||= {};
-  for (const id of ['AgCl', 'CuOH2']) {
+  for (const id of ['AgCl', 'CuOH2', 'BaSO4']) {
     const amount = Math.max(0, v.chem.eq?.ppt?.[id] || 0), prev = v.precipitates[id] || (id === 'AgCl' ? v.agclState : null) || { amount: 0, settled: 0 };
     let settled = amount > 0 ? prev.settled : 0;
     if (amount > prev.amount) settled *= prev.amount / amount;

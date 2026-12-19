@@ -196,3 +196,34 @@ export function serialDilutionReady(samples,task){
  const rows=serialDilutionObservation(samples,'secondDilution',task.serialEvidence),saved=task.serialEvidence?.secondDilution;
  return !!rows&&!!saved&&task.serialRecordedRevision===task.serialRevision&&rows.every((r,i)=>Object.entries(r).every(([k,x])=>typeof x==='number'?near(x,saved[i][k],k==='temperature'?.05:1e-7):x===saved[i][k]));
 }
+
+// K1-17 virtual prepared-reagent reference. Sodium-matched, not equal ionic strength.
+function sulfateRows(samples,stage,evidence={},limited=false){
+ if(samples.length!==3||!['baseline','tested'].includes(stage)||stage==='tested'&&!evidence.baseline)return null;
+ const tested=stage==='tested',rows=[];
+ for(const [i,v]of samples.entries()){
+  const c=v?.chem,expected=i===2?{Ba:tested?1:2,Cl:tested?2:4}:limited?{Na:2,SO4:i===0?.25:1,NO3:i===0?1.5:0,Ba:tested?.5:0,Cl:tested?1:0}:i===0?{Na:4,SO4:2,Ba:tested?.5:0,Cl:tested?1:0}:{Na:4,NO3:4,Ba:tested?.5:0,Cl:tested?1:0};
+  if(!c||v.letter!=='ABC'[i]||v.held||v.stowed||v.fly||Math.abs(v.tilt||0)>=1||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8)||!c.eq)return null;
+  if(!near(c.V,i===2?(tested?10:20):(tested?25:20),.05)||Object.entries(expected).some(([k,x])=>!near(c.tot[k]||0,x,.003))||Object.entries(c.tot).some(([k,x])=>!(k in expected)&&Math.abs(x)>1e-8)||[c.ind,c.solv].some(m=>Object.values(m||{}).some(x=>Math.abs(x)>1e-8)))return null;
+  if(!(v.temp>=20&&v.temp<=25)||!near(v.temp,samples[0].temp,.2)||Object.entries(c.eq.ppt||{}).some(([id,x])=>id!=='BaSO4'&&x>1e-8))return null;
+  const ppt=c.eq.ppt?.BaSO4||0,target=tested&&i<2?(limited?(i===0?.25:.5):(i===0?.5:0)):0;if(target?!near(ppt,target,.001):ppt>1e-8)return null;
+  rows.push({vessel:v.letter,volume:c.V,temperature:v.temp,sodium:c.tot.Na||0,nitrate:c.tot.NO3||0,bariumTotal:c.tot.Ba||0,sulfateTotal:c.tot.SO4||0,chloride:c.tot.Cl||0,precipitate:ppt,dissolvedBarium:Math.max(0,(c.tot.Ba||0)-ppt),dissolvedSulfate:Math.max(0,(c.tot.SO4||0)-ppt)});
+ }
+ for(const [key,total]of [['bariumTotal',2],['sulfateTotal',limited?1.25:2],['chloride',4]])if(!near(rows.reduce((sum,r)=>sum+r[key],0),total,.003))return null;
+ return rows;
+}
+export function sulfateReady(samples,task){
+ const rows=sulfateObservation(samples,'tested',task.sulfateEvidence),saved=task.sulfateEvidence?.tested;
+ return !!rows&&!!saved&&task.sulfateRecordedRevision===task.sulfateRevision&&rows.every((r,i)=>Object.entries(r).every(([k,x])=>typeof x==='number'?near(x,saved[i][k],k==='temperature'?.05:1e-7):x===saved[i][k]));
+}
+
+export function sulfateObservation(samples,stage,evidence={}){return sulfateRows(samples,stage,evidence);}
+export function sulfateLimitObservation(samples,stage,evidence={}){return sulfateRows(samples,stage,evidence,true);}
+export function makeSulfateLimitPrediction(samples,task,choice){
+ if(task.sulfateLimitPrediction||task.sulfateLimitRevision!==0||!['A','B','same'].includes(choice)||!sulfateLimitObservation(samples,'baseline'))return null;
+ return {largerPrecipitate:choice,revision:task.sulfateLimitRevision};
+}
+export function sulfateLimitReady(samples,task){
+ const rows=sulfateLimitObservation(samples,'tested',task.sulfateLimitEvidence),saved=task.sulfateLimitEvidence?.tested;
+ return !!task.sulfateLimitPrediction&&!!rows&&!!saved&&task.sulfateLimitRecordedRevision===task.sulfateLimitRevision&&rows.every((r,i)=>Object.entries(r).every(([k,x])=>typeof x==='number'?near(x,saved[i][k],k==='temperature'?.05:1e-7):x===saved[i][k]));
+}

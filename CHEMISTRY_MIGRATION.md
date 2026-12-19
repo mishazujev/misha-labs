@@ -2,6 +2,16 @@
 
 The live site's source repository is `mishazujev/misha-labs`. The server maps `/chemistry/lab3d/lab3d.html` to `lab3d/lab3d.html`, generated from `head3d.html`, shared `lab/` code, translations, decor, elements and `main3d.js`. Imported modules must be included in both `scripts/prepare-deploy.mjs` and the public file list in `server.mjs`.
 
+## Published release — 19 December 2026
+
+The owner approved deployment of the pending reviews and reaffirmed that **K3-19 is practical organic experimental work with an optional gentle food/biochemistry connection**, without deep biochemical mechanisms. [PRs #29–#35](https://github.com/mishazujev/misha-labs/pull/29) were consolidated into their parents and merged, preserving the tested PR #35 source tree. The **food-acid, half-strength dilution, serial dilution, sulfate test/control, limiting-ion sulfate, ethanol and dimethyl ether labs and their completed report work are published** at the [Chemistry lab](https://labs.mishazujev.com/chemistry/lab3d/lab3d.html).
+
+[Production deployment 50458350717](https://github.com/mishazujev/misha-labs/actions/runs/50458350717) succeeded at `2b4c95c295124fbbfa92eebe4184b0a3460fb913`. Configuration, all required tests, SSH identity verification, upload, PM2 restart and public route checks passed. The release candidate passed all required suites plus 111 numerical/language/deployment/host checks and analytics integration; all newly consolidated parent heads passed both Validate runs before merging. Independent live checks matched HTML plus eleven imported modules to merged Git source using LF-normalised SHA256 and confirmed Chemistry/hub/physics media routes. Analytics test requests are intercepted; server-managed analytics data and physics assets remain preserved.
+
+This publishes the completed 12–18 December batches. Earlier dated draft/unpublished labels for #29–#35 are historical and superseded here. Today's separate methanal development is excluded from this release. The prior approval blocker is resolved for these concrete reviews; later feature releases still require authorization. Full pointer-driven bench validation remains open; existing bench scenarios use native pipette calls and controlled time/sample poses. All verification artifacts stay inside ignored project-local folders.
+
+---
+
 ## Native dimethyl ether comparison and ethanol exports — 18 December 2026
 
 Built on verified PR #34 (`8d303bf`), preserving #29–#33. Native `k306-dimethylether` (confirmed K3-06) adds a distinct learner-built comparison in `high/organic/structure`: independently retain fully inspected ethanol, then build/inspect current ether and compare actual O–C/H versus O–C/C neighbours. Same formula/electron counts do not establish connectivity. Current views/rotation/carbon/oxygen proof and a valid independent reference drive completion; edits invalidate current proof, reset clears both models. Legacy K3.04/K3.05 enumeration and existing references remain intact.

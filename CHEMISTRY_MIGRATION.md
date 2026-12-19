@@ -2,6 +2,12 @@
 
 The live site's source repository is `mishazujev/misha-labs`. The server maps `/chemistry/lab3d/lab3d.html` to `lab3d/lab3d.html`, generated from `head3d.html`, shared `lab/` code, translations, decor, elements and `main3d.js`. Imported modules must be included in both `scripts/prepare-deploy.mjs` and the public file list in `server.mjs`.
 
+## Native methanal and ether comparison exports — 19 December 2026
+
+Built on current published main `838cfea`, carrying forward verified PR #35 and #29–#34. Native `k306-methanal` (confirmed K3-06) is a distinct `high/organic/structure` activity: learner-built explicit CH2O with C=O/two C–H bonds, actual-ID C/O sites, four bonding pairs/two O lone pairs, supplied planar views and fresh site/view/rotation proof. Incorrect graph/answer or stale repairs fail; four languages/tree/desktop/true-mobile/reset pass. Broader aldehyde reactivity is outside this bounded representation. Legacy K3.04/K3.05 and existing models remain intact.
+
+Ether reports retain independent saved ethanol plus current ether graphs/IDs/proof, actual O–C/H versus O–C/C neighbours, answers/notebook and catalogue path. Partial/reference-only/completed/stale JSON/four-language Markdown checks pass; missing/invalid reference or stale current proof cannot export complete. No measured angles are invented. All required suites plus 115 checks, analytics integration, packaging and all 22 selected packaged desktop/mobile scenarios pass. See [draft PR #37](https://github.com/mishazujev/misha-labs/pull/37), implementation `26ac151`; both implementation-head Validate runs passed. README records review/validation, the approved live release and separate new draft. No historical generated page copied or completed workspace migration repeated. All artifacts stay inside the project. New work is unmerged/unpublished and excluded from today's approved #29–#35 release.
+
 ## Published release — 19 December 2026
 
 The owner approved deployment of the pending reviews and reaffirmed that **K3-19 is practical organic experimental work with an optional gentle food/biochemistry connection**, without deep biochemical mechanisms. [PRs #29–#35](https://github.com/mishazujev/misha-labs/pull/29) were consolidated into their parents and merged, preserving the tested PR #35 source tree. The **food-acid, half-strength dilution, serial dilution, sulfate test/control, limiting-ion sulfate, ethanol and dimethyl ether labs and their completed report work are published** at the [Chemistry lab](https://labs.mishazujev.com/chemistry/lab3d/lab3d.html).

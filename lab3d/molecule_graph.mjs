@@ -8,7 +8,7 @@ const bondHas=(e,id)=>e[0]===id||e[1]===id;
 export const usedValence=(g,id)=>g.bonds.filter(e=>bondHas(e,id)).reduce((sum,e)=>sum+bondOrder(e),0);
 function supportedOrder(a,b,order){const elements=[a.element,b.element].sort().join('');return order===1||chargeOf(a)===0&&chargeOf(b)===0&&(order===2&&['CO','CC'].includes(elements)||order===3&&elements==='CC');}
 export function newMolecule(){return {atoms:[],bonds:[],nextId:1,revision:0,views:{},centres:{},rotated:false};}
-function changed(g){g.revision++;g.views={};g.centres={};g.rotated=false;return {ok:true};}
+function changed(g){g.revision++;g.views={};g.centres={};if(g.oxygenSites)g.oxygenSites={};g.rotated=false;return {ok:true};}
 export function editMolecule(g,action,...args){
  const [a,b]=args,atom=id=>g.atoms.find(n=>n.id===id);
  if(action==='addAtom'){
@@ -58,13 +58,15 @@ export function moleculeSummary(g){
  const co2=neutral&&counts.C===1&&counts.O===2&&counts.H===0&&counts.N===0&&components===1&&g.bonds.length===2&&saturated&&g.bonds.every(e=>bondOrder(e)===2&&supportedOrder(...e.slice(0,2).map(id=>g.atoms.find(a=>a.id===id)),2));
  const ethene=neutral&&counts.C===2&&counts.H===4&&counts.O===0&&counts.N===0&&components===1&&g.bonds.length===5&&saturated&&g.bonds.every(e=>{const elements=e.slice(0,2).map(id=>g.atoms.find(a=>a.id===id).element).sort().join('');return elements==='CC'?bondOrder(e)===2:elements==='CH'&&bondOrder(e)===1;})&&g.bonds.filter(e=>bondOrder(e)===2).length===1;
  const ethyne=neutral&&counts.C===2&&counts.H===2&&counts.O===0&&counts.N===0&&components===1&&g.bonds.length===3&&saturated&&g.bonds.every(e=>{const elements=e.slice(0,2).map(id=>g.atoms.find(a=>a.id===id).element).sort().join('');return elements==='CC'?bondOrder(e)===3:elements==='CH'&&bondOrder(e)===1;})&&g.bonds.filter(e=>bondOrder(e)===3).length===1;
+ const ethanol=neutral&&single&&counts.C===2&&counts.H===6&&counts.O===1&&counts.N===0&&components===1&&g.bonds.length===8&&saturated&&g.bonds.filter(e=>e.slice(0,2).map(id=>g.atoms.find(a=>a.id===id).element).sort().join('')==='HO').length===1;
+ const dimethylether=neutral&&single&&counts.C===2&&counts.H===6&&counts.O===1&&counts.N===0&&components===1&&g.bonds.length===8&&saturated&&!ethanol;
  const pairs=g.bonds.reduce((sum,e)=>sum+bondOrder(e),0);
  const chargeSuffix=totalCharge===0?'':(Math.abs(totalCharge)===1?'':Math.abs(totalCharge))+(totalCharge>0?'+':'−');
- return {formula:(ammonia?'NH3':ammonium?'NH4':formula)+chargeSuffix,totalCharge,components,pairs,electrons:2*pairs,methane,water,ethane,ammonia,ammonium,co2,ethene,ethyne,lonePairs:water?2:ammonia?1:methane||ethane||ammonium||co2||ethene||ethyne?0:null};
+ return {formula:(ammonia?'NH3':ammonium?'NH4':formula)+chargeSuffix,totalCharge,components,pairs,electrons:2*pairs,methane,water,ethane,ammonia,ammonium,co2,ethene,ethyne,ethanol,dimethylether,lonePairs:water||ethanol||dimethylether?2:ammonia?1:methane||ethane||ammonium||co2||ethene||ethyne?0:null};
 }
-const targets=['methane','water','ethane','ammonia','ammonium','co2','ethene','ethyne'];
+const targets=['methane','water','ethane','ammonia','ammonium','co2','ethene','ethyne','ethanol','dimethylether'];
 export function visitMoleculeView(g,view,target='methane'){if(['structural','dots','space'].includes(view)&&targets.includes(target)&&moleculeSummary(g)[target])g.views[view]=g.revision;}
-export function moleculeReady(g,target='methane'){return targets.includes(target)&&moleculeSummary(g)[target]&&g.rotated&&['structural','dots','space'].every(v=>g.views[v]===g.revision)&&(!['ethane','ethene','ethyne'].includes(target)||carbonCentresFor(g,target).every(c=>g.centres?.[c.id]===g.revision));}
+export function moleculeReady(g,target='methane'){return targets.includes(target)&&moleculeSummary(g)[target]&&g.rotated&&['structural','dots','space'].every(v=>g.views[v]===g.revision)&&(!['ethane','ethene','ethyne','ethanol','dimethylether'].includes(target)||carbonCentresFor(g,target).every(c=>g.centres?.[c.id]===g.revision))&&(!['ethanol','dimethylether'].includes(target)||g.oxygenSites?.[(target==='ethanol'?ethanolOxygenSite(g):dimethylEtherOxygenSite(g)).id]===g.revision);}
 export function recordNeutralNitrogen(g){return moleculeReady(g,'ammonia')?JSON.parse(JSON.stringify(g)):null;}
 export function ammoniumComparisonReady(g,neutral){return moleculeReady(g,'ammonium')&&!!neutral&&moleculeReady(neutral,'ammonia');}
 export function ethaneCentres(g){
@@ -79,8 +81,45 @@ export function ethyneCentres(g){
  if(!moleculeSummary(g).ethyne)return [];
  return g.atoms.filter(a=>a.element==='C').map(a=>{const neighbours=g.bonds.filter(e=>bondHas(e,a.id)).map(e=>e.slice(0,2).find(id=>id!==a.id));return {id:a.id,neighbours,hydrogens:neighbours.filter(id=>g.atoms.find(n=>n.id===id).element==='H'),carbons:neighbours.filter(id=>g.atoms.find(n=>n.id===id).element==='C'),bondingRegions:neighbours.length};});
 }
-function carbonCentresFor(g,target){return target==='ethyne'?ethyneCentres(g):target==='ethene'?etheneCentres(g):target==='ethane'?ethaneCentres(g):[];}
+function carbonCentresFor(g,target){return target==='dimethylether'?dimethylEtherCentres(g):target==='ethanol'?ethanolCentres(g):target==='ethyne'?ethyneCentres(g):target==='ethene'?etheneCentres(g):target==='ethane'?ethaneCentres(g):[];}
 export function visitCarbonCentre(g,id,target='ethane'){const centres=carbonCentresFor(g,target);if(!centres.some(c=>c.id===id))return false;g.centres[id]=g.revision;return true;}
+export function ethanolCentres(g){
+ if(!moleculeSummary(g).ethanol)return [];
+ return g.atoms.filter(a=>a.element==='C').map(a=>{const neighbours=g.bonds.filter(e=>bondHas(e,a.id)).map(e=>e.slice(0,2).find(id=>id!==a.id)),of=element=>neighbours.filter(id=>g.atoms.find(a=>a.id===id).element===element);return{id:a.id,neighbours,hydrogens:of('H'),carbons:of('C'),oxygens:of('O'),bondingRegions:neighbours.length};});
+}
+export function ethanolOxygenSite(g){
+ if(!moleculeSummary(g).ethanol)return null;
+ const oxygen=g.atoms.find(a=>a.element==='O'),neighbours=g.bonds.filter(e=>bondHas(e,oxygen.id)).map(e=>e.slice(0,2).find(id=>id!==oxygen.id));return{id:oxygen.id,neighbours,carbonId:neighbours.find(id=>g.atoms.find(a=>a.id===id).element==='C'),hydrogenId:neighbours.find(id=>g.atoms.find(a=>a.id===id).element==='H'),bondingRegions:2,lonePairs:2};
+}
+export function visitOxygenSite(g,id,target='ethanol'){const site=target==='dimethylether'?dimethylEtherOxygenSite(g):ethanolOxygenSite(g);if(!site||site.id!==id)return false;(g.oxygenSites??={})[id]=g.revision;return true;}
+export function recordEthanolReference(g){return moleculeReady(g,'ethanol')?JSON.parse(JSON.stringify(g)):null;}
+export function dimethylEtherComparisonReady(g,reference){return moleculeReady(g,'dimethylether')&&!!reference&&moleculeReady(reference,'ethanol');}
+export function dimethylEtherCentres(g){
+ if(!moleculeSummary(g).dimethylether)return [];
+ return g.atoms.filter(a=>a.element==='C').map(a=>{const neighbours=g.bonds.filter(e=>bondHas(e,a.id)).map(e=>e.slice(0,2).find(id=>id!==a.id)),of=element=>neighbours.filter(id=>g.atoms.find(a=>a.id===id).element===element);return{id:a.id,neighbours,hydrogens:of('H'),carbons:of('C'),oxygens:of('O'),bondingRegions:4};});
+}
+export function dimethylEtherOxygenSite(g){
+ if(!moleculeSummary(g).dimethylether)return null;
+ const oxygen=g.atoms.find(a=>a.element==='O'),neighbours=g.bonds.filter(e=>bondHas(e,oxygen.id)).map(e=>e.slice(0,2).find(id=>id!==oxygen.id));return{id:oxygen.id,neighbours,carbonIds:[...neighbours],hydrogenIds:[],bondingRegions:2,lonePairs:2};
+}
+export function dimethylEtherPositions(g){
+ const centres=dimethylEtherCentres(g),site=dimethylEtherOxygenSite(g);if(!site)return null;
+ const p=new Map([[site.id,[0,0,0]]]);centres.forEach((c,i)=>{const sign=i?1:-1,center=[sign*1.2,-.6,0];p.set(c.id,center);c.hydrogens.forEach((id,j)=>p.set(id,[[center[0]+sign*.8,-1,1],[center[0]+sign*.8,-1,-1],[center[0],-1.8,0]][j]));});return p;
+}
+export function dimethylEtherDiagramPositions(g){
+ const centres=dimethylEtherCentres(g),site=dimethylEtherOxygenSite(g);if(!site)return null;const p=new Map([[site.id,[160,75]]]);centres.forEach((c,i)=>{p.set(c.id,[i?245:75,140]);c.hydrogens.forEach((id,j)=>p.set(id,(i?[[295,80],[295,210],[220,210]]:[[25,80],[25,210],[100,210]])[j]));});return p;
+}
+// Supplied conformer only; coordinates are not measured geometry or a force solution.
+export function ethanolPositions(g){
+ const centres=ethanolCentres(g),site=ethanolOxygenSite(g);if(centres.length!==2||!site)return null;
+ const methyl=centres.find(c=>c.hydrogens.length===3),other=centres.find(c=>c.hydrogens.length===2),p=new Map([[methyl.id,[-.8,0,0]],[other.id,[.8,0,0]]]);
+ methyl.hydrogens.forEach((id,j)=>{const a=j*2*Math.PI/3;p.set(id,[-.8-1.3/3,1.3*Math.sqrt(8/9)*Math.cos(a),1.3*Math.sqrt(8/9)*Math.sin(a)]);});
+ other.hydrogens.forEach((id,j)=>{const a=(j+1)*2*Math.PI/3;p.set(id,[.8+1.3/3,1.3*Math.sqrt(8/9)*Math.cos(a),1.3*Math.sqrt(8/9)*Math.sin(a)]);});
+ const o=[.8+1.4/3,1.4*Math.sqrt(8/9),0];p.set(site.id,o);p.set(site.hydrogenId,[o[0]+1.1,o[1]+.2,.4]);return p;
+}
+export function ethanolDiagramPositions(g){
+ const centres=ethanolCentres(g),site=ethanolOxygenSite(g);if(!site)return null;const methyl=centres.find(c=>c.hydrogens.length===3),other=centres.find(c=>c.hydrogens.length===2),p=new Map([[methyl.id,[80,140]],[other.id,[170,140]],[site.id,[250,140]],[site.hydrogenId,[295,65]]]);methyl.hydrogens.forEach((id,i)=>p.set(id,[[25,90],[25,210],[80,40]][i]));other.hydrogens.forEach((id,i)=>p.set(id,[[170,40],[170,215]][i]));return p;
+}
 export function methanePositions(g){
  if(!moleculeSummary(g).methane)return null;
  const center=g.atoms.find(a=>a.element==='C');const dirs=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]];
@@ -125,5 +164,5 @@ export function carbonDioxideSites(g){
 }
 export function molecularEvidence(g,target='methane'){
  const summary=moleculeSummary(g),valid=targets.includes(target)&&summary[target],key=target==='ethyne'?'c2h2':target==='ethene'?'c2h4':target==='co2'?'co2':target==='water'?'h2o':target==='ammonia'?'nh3':'ch4';
- return {revision:g.revision,summary,viewRevisions:{...g.views},centreRevisions:{...g.centres},carbonCentres:carbonCentresFor(g,target),rotated:g.rotated,ready:moleculeReady(g,target),...(target==='co2'?{co2Sites:carbonDioxideSites(g)}:{}),reference:valid?{target,geometry:MOLECULE_MODELS[key].geometry,angle:MOLECULE_MODELS[key].angle,angleUnit:'degree',centralLonePairs:summary.lonePairs,idealised:true,...(MOLECULE_MODELS[key].source?{source:MOLECULE_MODELS[key].source}:{})}:null};
+ return {revision:g.revision,summary,viewRevisions:{...g.views},centreRevisions:{...g.centres},carbonCentres:carbonCentresFor(g,target),rotated:g.rotated,ready:moleculeReady(g,target),...(target==='co2'?{co2Sites:carbonDioxideSites(g)}:{}),...(['ethanol','dimethylether'].includes(target)?{oxygenSite:target==='ethanol'?ethanolOxygenSite(g):dimethylEtherOxygenSite(g),oxygenSiteRevisions:{...g.oxygenSites}}:{}),reference:valid&&['ethanol','dimethylether'].includes(target)?{target,geometry:target==='ethanol'?'supplied ethanol conformer':'supplied dimethyl ether conformer',idealised:true,measuredGeometry:false,generalGeometrySolver:false}:valid?{target,geometry:MOLECULE_MODELS[key].geometry,angle:MOLECULE_MODELS[key].angle,angleUnit:'degree',centralLonePairs:summary.lonePairs,idealised:true,...(MOLECULE_MODELS[key].source?{source:MOLECULE_MODELS[key].source}:{})}:null};
 }

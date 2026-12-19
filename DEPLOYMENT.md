@@ -4,6 +4,16 @@ The Labs site follows the same deployment pattern as `classroom.mishazujev.com`:
 
 The workflow deliberately does not use `rsync --delete`. The private `.data/lab-analytics.sqlite` database on Zone is therefore never uploaded, deleted, or replaced.
 
+## Published release — 19 December 2026
+
+The owner approved deployment of the pending reviews and reaffirmed that **K3-19 is practical organic experimental work with an optional gentle food/biochemistry connection**, without deep biochemical mechanisms. [PRs #29–#35](https://github.com/mishazujev/misha-labs/pull/29) were consolidated into their parents and merged, preserving the tested PR #35 source tree. The **food-acid, half-strength dilution, serial dilution, sulfate test/control, limiting-ion sulfate, ethanol and dimethyl ether labs and their completed report work are published** at the [Chemistry lab](https://labs.mishazujev.com/chemistry/lab3d/lab3d.html).
+
+[Production deployment 50458350717](https://github.com/mishazujev/misha-labs/actions/runs/50458350717) succeeded at `2b4c95c295124fbbfa92eebe4184b0a3460fb913`. Configuration, all required tests, SSH identity verification, upload, PM2 restart and public route checks passed. The release candidate passed all required suites plus 111 numerical/language/deployment/host checks and analytics integration; all newly consolidated parent heads passed both Validate runs before merging. Independent live checks matched HTML plus eleven imported modules to merged Git source using LF-normalised SHA256 and confirmed Chemistry/hub/physics media routes. Analytics test requests are intercepted; server-managed analytics data and physics assets remain preserved.
+
+This publishes the completed 12–18 December batches. Earlier dated draft/unpublished labels for #29–#35 are historical and superseded here. Today's separate methanal development is excluded from this release. The prior approval blocker is resolved for these concrete reviews; later feature releases still require authorization. Full pointer-driven bench validation remains open; existing bench scenarios use native pipette calls and controlled time/sample poses. All verification artifacts stay inside ignored project-local folders.
+
+---
+
 ## Published release — 11 December 2026
 
 The owner approved deployment of pending updates and reaffirmed K3-19's practical experiment with an optional gentle biochemistry connection. [PR #27](https://github.com/mishazujev/misha-labs/pull/27) was consolidated into [PR #26](https://github.com/mishazujev/misha-labs/pull/26), then into [PR #25](https://github.com/mishazujev/misha-labs/pull/25); all three are merged and published. The **CO2, ethene and ethyne K3-06 investigations, scoped C=O/C=C/C≡C editing and native ammonium/CO2/ethene report exports are live** at the [Chemistry lab](https://labs.mishazujev.com/chemistry/lab3d/lab3d.html). [Deployment 48734851941](https://github.com/mishazujev/misha-labs/actions/runs/48734851941) succeeded at `076b23d1844abf7fbff6a2eb5e69ef9110de16cb`.

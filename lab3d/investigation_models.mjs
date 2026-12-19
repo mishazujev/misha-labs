@@ -119,3 +119,111 @@ export function agclSeriesObservation(samples,stage,evidence={}){
  }
  return rows;
 }
+
+// K3-19 bounded weak-acid dilution reference. Volumes are additive; pH comes
+// from the existing acetate equilibrium, not food composition or a real probe.
+export function foodAcidObservation(samples,stage,evidence={}) {
+ if(samples.length!==2||!['baseline','diluted'].includes(stage))return null;
+ const diluted=stage==='diluted';
+ if(diluted&&(!evidence.baseline||evidence.baseline.length!==2||evidence.baseline.some((r,i)=>r.vessel!=='AB'[i]||!near(r.volume,20,.02)||!near(r.acidMmol,i?0:2,.002))))return null;
+ const rows=[];
+ for(const [i,v]of samples.entries()){
+  const c=v?.chem;
+  if(!c||v.letter!=='AB'[i]||v.held||v.stowed||v.fly||Math.abs(v.tilt||0)>=1||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8))return null;
+  if(!near(c.V,diluted?40:20,.05)||!near(c.tot?.Ac||0,i?0:2,.002)||Object.entries(c.tot||{}).some(([k,n])=>k!=='Ac'&&Math.abs(n)>1e-8)||[c.ind,c.solv].some(map=>Object.values(map||{}).some(n=>Math.abs(n)>1e-8)))return null;
+  if(!(v.temp>=20&&v.temp<=25)||!near(v.temp,samples[0].temp,.2)||!Number.isFinite(c.eq?.pH)||!(i?Math.abs(c.eq.pH-7)<.02:c.eq.pH>2.7&&c.eq.pH<3.2))return null;
+  if(diluted&&(i?Math.abs(c.eq.pH-evidence.baseline[i].pH)>.02:c.eq.pH-evidence.baseline[i].pH<.13||c.eq.pH-evidence.baseline[i].pH>.17))return null;
+  rows.push({vessel:v.letter,volume:c.V,acidMmol:c.tot.Ac||0,concentration:(c.tot.Ac||0)/c.V,pH:c.eq.pH,temperature:v.temp});
+ }
+ return rows;
+}
+export function makeFoodAcidPlan(samples,task,draft,recordedAt){
+ const question=String(draft.question||'').trim(),procedure=String(draft.procedure||'').trim();
+ if(task.foodPlan||task.foodStarted||!foodAcidObservation(samples,'baseline')||question.length<12||question.length>300||procedure.length<24||procedure.length>800||draft.independent!=='waterAdded'||draft.controls!=='volumeTemperature'||draft.equipment!=='pipettePh')return null;
+ return {question,procedure,independent:draft.independent,controls:['initialVolume','acidAmount','addedWater','temperature','waterBlank'],equipment:['beakers','10mLPipette','modelPH'],recordedAt};
+}
+export function foodAcidTrialSnapshot(samples,task,notebook){
+ if(!task.foodPlan||task.foodTrialSaved||task.foodDilutedRevision!==task.foodRevision||!task.foodEvidence?.diluted)return null;
+ const rows=foodAcidObservation(samples,'diluted',task.foodEvidence);
+ if(!rows||rows.some((r,i)=>Object.keys(r).some(k=>typeof r[k]==='number'?!near(r[k],task.foodEvidence.diluted[i][k],k==='temperature'?.05:1e-7):r[k]!==task.foodEvidence.diluted[i][k])))return null;
+ return JSON.parse(JSON.stringify({number:task.foodTrials.length+1,course:'K3',skill:'K3-19',plan:task.foodPlan,baseline:task.foodEvidence.baseline,diluted:rows,notebook}));
+}
+export function foodAcidReady(samples,task){
+ const probe={...task,foodTrialSaved:false},current=foodAcidTrialSnapshot(samples,probe,'');
+ return !!current&&task.foodTrialSaved&&task.foodTrials.length>=2&&task.foodTrials.every((trial,i)=>trial.number===i+1&&trial.skill==='K3-19')&&JSON.stringify(current.diluted)===JSON.stringify(task.foodTrials.at(-1).diluted);
+}
+
+// K1-16: a finite, pre-prepared stock and an exact-volume teaching reference.
+export function dilutionObservation(samples,stage,evidence={}){
+ const n=['baseline','aliquot','diluted'].indexOf(stage);
+ if(samples.length!==2||n<0||n>0&&!evidence[['baseline','aliquot'][n-1]])return null;
+ const rows=[];
+ for(const [i,v]of samples.entries()){
+  const c=v?.chem,volume=i?(n?10:20):(n===2?20:n===1?10:0),amount=i?(n?1:2):(n?1:0);
+  if(!c||v.letter!==['A','C'][i]||v.held||v.stowed||v.fly||Math.abs(v.tilt||0)>=1||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8))return null;
+  if(!near(c.V,volume,.03)||!near(c.tot?.Na||0,amount,.002)||!near(c.tot?.Cl||0,amount,.002)||Object.entries(c.tot||{}).some(([k,x])=>!['Na','Cl'].includes(k)&&Math.abs(x)>1e-8)||[c.ind,c.solv].some(m=>Object.values(m||{}).some(x=>Math.abs(x)>1e-8)))return null;
+  if(!(v.temp>=20&&v.temp<=25)||!near(v.temp,samples[0].temp,.2))return null;
+  rows.push({vessel:v.letter,volume:c.V,sodium:c.tot.Na||0,chloride:c.tot.Cl||0,amountMol:(c.tot.Na||0)/1000,volumeL:c.V/1000,concentration:c.V>.01?(c.tot.Na||0)/c.V:null,temperature:v.temp});
+ }
+ if(!near(rows[0].sodium+rows[1].sodium,2,.002)||!near(rows[0].chloride+rows[1].chloride,2,.002))return null;
+ return rows;
+}
+export function dilutionReady(samples,task){
+ const rows=dilutionObservation(samples,'diluted',task.dilutionEvidence),saved=task.dilutionEvidence?.diluted;
+ return !!rows&&!!saved&&task.dilutionRecordedRevision===task.dilutionRevision&&rows.every((r,i)=>Object.entries(r).every(([k,x])=>typeof x==='number'?near(x,saved[i][k],k==='temperature'?.05:1e-7):x===saved[i][k]));
+}
+
+export const SERIAL_DILUTION_STAGES=Object.freeze(['baseline','firstAliquot','firstDilution','secondAliquot','secondDilution']);
+// Five recorded states distinguish a real intermediate aliquot from using
+// the original stock concentration a second time. Order is A, B, C.
+export function serialDilutionObservation(samples,stage,evidence={}){
+ const n=SERIAL_DILUTION_STAGES.indexOf(stage);
+ if(samples.length!==3||n<0||n>0&&!evidence[SERIAL_DILUTION_STAGES[n-1]])return null;
+ const volumes=[[0,0,20],[10,0,10],[20,0,10],[10,10,10],[10,20,10]][n],amounts=[[0,0,2],[1,0,1],[1,0,1],[.5,.5,1],[.5,.5,1]][n],rows=[];
+ for(const [i,v]of samples.entries()){
+  const c=v?.chem;
+  if(!c||v.letter!=='ABC'[i]||v.held||v.stowed||v.fly||Math.abs(v.tilt||0)>=1||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8))return null;
+  if(!near(c.V,volumes[i],.03)||!near(c.tot?.Na||0,amounts[i],.002)||!near(c.tot?.Cl||0,amounts[i],.002)||Object.entries(c.tot||{}).some(([k,x])=>!['Na','Cl'].includes(k)&&Math.abs(x)>1e-8)||[c.ind,c.solv].some(m=>Object.values(m||{}).some(x=>Math.abs(x)>1e-8)))return null;
+  if(!(v.temp>=20&&v.temp<=25)||!near(v.temp,samples[0].temp,.2))return null;
+  rows.push({vessel:v.letter,volume:c.V,sodium:c.tot.Na||0,chloride:c.tot.Cl||0,amountMol:(c.tot.Na||0)/1000,volumeL:c.V/1000,concentration:c.V>.01?(c.tot.Na||0)/c.V:null,temperature:v.temp});
+ }
+ for(const ion of ['sodium','chloride'])if(!near(rows.reduce((sum,r)=>sum+r[ion],0),2,.002))return null;
+ if(n===3){const previous=evidence.firstDilution,donor=previous[0],receiver=rows[1],transferred=donor.sodium/donor.volume*receiver.volume;if(!near(receiver.sodium,transferred,.002)||!near(donor.sodium-rows[0].sodium,receiver.sodium,.002))return null;}
+ if(n===4){const previous=evidence.secondAliquot;if(!near(rows[1].sodium,previous[1].sodium,.002)||!near(rows[1].chloride,previous[1].chloride,.002))return null;}
+ return rows;
+}
+export function serialDilutionReady(samples,task){
+ const rows=serialDilutionObservation(samples,'secondDilution',task.serialEvidence),saved=task.serialEvidence?.secondDilution;
+ return !!rows&&!!saved&&task.serialRecordedRevision===task.serialRevision&&rows.every((r,i)=>Object.entries(r).every(([k,x])=>typeof x==='number'?near(x,saved[i][k],k==='temperature'?.05:1e-7):x===saved[i][k]));
+}
+
+// K1-17 virtual prepared-reagent reference. Sodium-matched, not equal ionic strength.
+function sulfateRows(samples,stage,evidence={},limited=false){
+ if(samples.length!==3||!['baseline','tested'].includes(stage)||stage==='tested'&&!evidence.baseline)return null;
+ const tested=stage==='tested',rows=[];
+ for(const [i,v]of samples.entries()){
+  const c=v?.chem,expected=i===2?{Ba:tested?1:2,Cl:tested?2:4}:limited?{Na:2,SO4:i===0?.25:1,NO3:i===0?1.5:0,Ba:tested?.5:0,Cl:tested?1:0}:i===0?{Na:4,SO4:2,Ba:tested?.5:0,Cl:tested?1:0}:{Na:4,NO3:4,Ba:tested?.5:0,Cl:tested?1:0};
+  if(!c||v.letter!=='ABC'[i]||v.held||v.stowed||v.fly||Math.abs(v.tilt||0)>=1||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8)||!c.eq)return null;
+  if(!near(c.V,i===2?(tested?10:20):(tested?25:20),.05)||Object.entries(expected).some(([k,x])=>!near(c.tot[k]||0,x,.003))||Object.entries(c.tot).some(([k,x])=>!(k in expected)&&Math.abs(x)>1e-8)||[c.ind,c.solv].some(m=>Object.values(m||{}).some(x=>Math.abs(x)>1e-8)))return null;
+  if(!(v.temp>=20&&v.temp<=25)||!near(v.temp,samples[0].temp,.2)||Object.entries(c.eq.ppt||{}).some(([id,x])=>id!=='BaSO4'&&x>1e-8))return null;
+  const ppt=c.eq.ppt?.BaSO4||0,target=tested&&i<2?(limited?(i===0?.25:.5):(i===0?.5:0)):0;if(target?!near(ppt,target,.001):ppt>1e-8)return null;
+  rows.push({vessel:v.letter,volume:c.V,temperature:v.temp,sodium:c.tot.Na||0,nitrate:c.tot.NO3||0,bariumTotal:c.tot.Ba||0,sulfateTotal:c.tot.SO4||0,chloride:c.tot.Cl||0,precipitate:ppt,dissolvedBarium:Math.max(0,(c.tot.Ba||0)-ppt),dissolvedSulfate:Math.max(0,(c.tot.SO4||0)-ppt)});
+ }
+ for(const [key,total]of [['bariumTotal',2],['sulfateTotal',limited?1.25:2],['chloride',4]])if(!near(rows.reduce((sum,r)=>sum+r[key],0),total,.003))return null;
+ return rows;
+}
+export function sulfateReady(samples,task){
+ const rows=sulfateObservation(samples,'tested',task.sulfateEvidence),saved=task.sulfateEvidence?.tested;
+ return !!rows&&!!saved&&task.sulfateRecordedRevision===task.sulfateRevision&&rows.every((r,i)=>Object.entries(r).every(([k,x])=>typeof x==='number'?near(x,saved[i][k],k==='temperature'?.05:1e-7):x===saved[i][k]));
+}
+
+export function sulfateObservation(samples,stage,evidence={}){return sulfateRows(samples,stage,evidence);}
+export function sulfateLimitObservation(samples,stage,evidence={}){return sulfateRows(samples,stage,evidence,true);}
+export function makeSulfateLimitPrediction(samples,task,choice){
+ if(task.sulfateLimitPrediction||task.sulfateLimitRevision!==0||!['A','B','same'].includes(choice)||!sulfateLimitObservation(samples,'baseline'))return null;
+ return {largerPrecipitate:choice,revision:task.sulfateLimitRevision};
+}
+export function sulfateLimitReady(samples,task){
+ const rows=sulfateLimitObservation(samples,'tested',task.sulfateLimitEvidence),saved=task.sulfateLimitEvidence?.tested;
+ return !!task.sulfateLimitPrediction&&!!rows&&!!saved&&task.sulfateLimitRecordedRevision===task.sulfateLimitRevision&&rows.every((r,i)=>Object.entries(r).every(([k,x])=>typeof x==='number'?near(x,saved[i][k],k==='temperature'?.05:1e-7):x===saved[i][k]));
+}

@@ -1,3 +1,7 @@
+import {SERIAL_DILUTION_STAGES,serialDilutionObservation,serialDilutionReady} from './investigation_models.mjs';
+import {sampleComposition,mixSample,drainSample} from './sample_transfer.mjs';
+import {dilutionObservation,dilutionReady} from './investigation_models.mjs';
+import {foodAcidObservation,makeFoodAcidPlan,foodAcidTrialSnapshot,foodAcidReady} from './investigation_models.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -99,4 +103,74 @@ test('native AgCl dose series uses actual equilibrium, retained donors and disso
 test('AgCl series rejects skipped stages, contaminated controls, wrong doses and missing donor inventories',()=>{
  const s=agclSeries();eq(s);const baseline=agclSeriesObservation(s,'baseline');seriesDose(s);assert.equal(agclSeriesObservation(s,'first'),null);assert.equal(agclSeriesObservation(s,'excess',{baseline}),null);const valid=structuredClone(s);
  for(const mutate of [()=>s[1].chem.tot.Ag=.5,()=>s[2].chem.V=20,()=>s[0].chem.V=24,()=>s[0].chem.ind.univ=1,()=>s[2].stowed=true,()=>s[0].temp=40]){mutate();eq(s);assert.equal(agclSeriesObservation(s,'first',{baseline}),null);s.splice(0,3,...structuredClone(valid));}
+});
+
+const food=()=>['A','B'].map((letter,i)=>({letter,temp:22,solid:0,chem:{V:20,tot:i?{}:{Ac:2},ind:{},solv:{}}}));
+const planDraft={question:'How does adding water change the acid pH?',procedure:'Wear PPE, record baseline, add measured water to both samples, record and repeat.',independent:'waterAdded',controls:'volumeTemperature',equipment:'pipettePh'};
+const foodTask=()=>({foodPlan:null,foodStarted:false,foodTrials:[],foodEvidence:{},foodRevision:0,foodDilutedRevision:null,foodTrialSaved:false});
+test('K3-19 saves a bounded editable plan only before actual dosing and with valid controls',()=>{
+ const samples=food();eq(samples);const t=foodTask(),p=makeFoodAcidPlan(samples,t,planDraft,1);assert.ok(p);assert.equal(p.question,planDraft.question);assert.deepEqual(p.equipment,['beakers','10mLPipette','modelPH']);
+ for(const draft of [{...planDraft,question:''},{...planDraft,procedure:'short'},{...planDraft,independent:'acidAdded'},{...planDraft,controls:'colour'},{...planDraft,equipment:'spoon'}])assert.equal(makeFoodAcidPlan(samples,t,draft,1),null);
+ t.foodStarted=true;assert.equal(makeFoodAcidPlan(samples,t,planDraft,1),null);t.foodStarted=false;t.foodPlan=p;assert.equal(makeFoodAcidPlan(samples,t,planDraft,1),null);
+});
+test('K3-19 records actual conserved acid and water blank with half concentration, not neutralisation',()=>{
+ const samples=food();eq(samples);const baseline=foodAcidObservation(samples,'baseline');assert.ok(baseline);assert.ok(baseline[0].pH>2.8&&baseline[0].pH<2.9);assert.equal(foodAcidObservation(samples,'diluted'),null);
+ for(const v of samples)v.chem.V=40;eq(samples);const rows=foodAcidObservation(samples,'diluted',{baseline});assert.ok(rows);assert.equal(rows[0].acidMmol,2);assert.equal(rows[0].concentration,.05);assert.ok(rows[0].pH>3&&rows[0].pH<3.1);assert.ok(rows[0].pH-baseline[0].pH>.14);assert.ok(Math.abs(rows[1].pH-7)<1e-8);
+ for(const change of [s=>s[0].chem.tot.Na=.01,s=>s[0].chem.tot.Ac=1.99,s=>s[0].chem.V=39,s=>s[1].temp=24,s=>s[0].chem.ind.univ=1,s=>s[0].chem.solv.ethanol=.01,s=>s[0].held=true,s=>s[0].tilt=5]){const wrong=JSON.parse(JSON.stringify(samples));change(wrong);eq(wrong);assert.equal(foodAcidObservation(wrong,'diluted',{baseline}),null);}
+});
+test('K3-19 retains independent fresh repeats and rejects stale or repaired current evidence',()=>{
+ const samples=food(),t=foodTask();eq(samples);t.foodPlan=makeFoodAcidPlan(samples,t,planDraft,1);t.foodEvidence.baseline=foodAcidObservation(samples,'baseline');for(const v of samples)v.chem.V=40;eq(samples);t.foodRevision=4;t.foodDilutedRevision=4;t.foodEvidence.diluted=foodAcidObservation(samples,'diluted',t.foodEvidence);
+ const first=foodAcidTrialSnapshot(samples,t,'first trial');assert.ok(first);t.foodTrials.push(first);t.foodTrialSaved=true;assert.equal(foodAcidReady(samples,t),false);assert.equal(foodAcidTrialSnapshot(samples,t,''),null);
+ const archived=JSON.stringify(first),fresh=food();eq(fresh);const next={...foodTask(),foodPlan:t.foodPlan,foodTrials:t.foodTrials};next.foodEvidence.baseline=foodAcidObservation(fresh,'baseline');for(const v of fresh)v.chem.V=40;eq(fresh);next.foodRevision=4;next.foodDilutedRevision=4;next.foodEvidence.diluted=foodAcidObservation(fresh,'diluted',next.foodEvidence);const second=foodAcidTrialSnapshot(fresh,next,'second trial');assert.equal(second.number,2);t.foodTrials.push(second);assert.equal(foodAcidReady(samples,t),true);t.foodEvidence.diluted[0].pH=0;assert.equal(JSON.stringify(first),archived);assert.equal(second.diluted[0].pH,first.diluted[0].pH);assert.equal(foodAcidReady(samples,t),false);t.foodEvidence.diluted[0].pH=first.diluted[0].pH;t.foodRevision++;assert.equal(foodAcidReady(samples,t),false);
+});
+
+const dilution=()=>['A','C'].map((letter,i)=>({letter,temp:22,solid:0,chem:{V:i?20:0,tot:i?{Na:2,Cl:2}:{},solv:{},ind:{}}}));
+function aliquot(s){s[0].chem.V=10;s[0].chem.tot={Na:1,Cl:1};s[1].chem.V=10;s[1].chem.tot={Na:1,Cl:1};}
+test('K1-16 measures actual stock loss, conserved solute and amount over final volume',()=>{
+ const s=dilution(),e={baseline:dilutionObservation(s,'baseline')};assert.ok(e.baseline);assert.equal(e.baseline[0].concentration,null);aliquot(s);e.aliquot=dilutionObservation(s,'aliquot',e);assert.ok(e.aliquot);assert.equal(e.baseline[1].volume-e.aliquot[1].volume,10);assert.equal(e.aliquot[0].amountMol,.001);assert.equal(e.aliquot[0].concentration,.1);s[0].chem.V=20;e.diluted=dilutionObservation(s,'diluted',e);assert.ok(e.diluted);assert.equal(e.diluted[0].volumeL,.020);assert.equal(e.diluted[0].concentration,.050);for(const ion of ['sodium','chloride'])assert.equal(e.diluted.reduce((sum,r)=>sum+r[ion],0),2);
+});
+test('K1-16 rejects skipped stages, absent stock loss, incorrect volume, contamination and mismatched conditions',()=>{
+ const s=dilution(),e={baseline:dilutionObservation(s,'baseline')};aliquot(s);assert.equal(dilutionObservation(s,'aliquot'),null);e.aliquot=dilutionObservation(s,'aliquot',e);s[0].chem.V=20;assert.equal(dilutionObservation(s,'diluted',{baseline:e.baseline}),null);
+ for(const mutate of [s=>s[1].chem.V=20,s=>s[1].chem.tot.Na=2,s=>s[0].chem.V=10,s=>s[0].chem.tot.Cl=.5,s=>s[0].chem.tot.Ac=.1,s=>s[0].chem.ind.univ=1,s=>s[1].chem.solv.ethanol=.1,s=>s[0].temp=24,s=>s[1].held=true]){const wrong=structuredClone(s);mutate(wrong);assert.equal(dilutionObservation(wrong,'diluted',e),null);}
+});
+test('K1-16 current proof is independent and cannot survive an edit/repair',()=>{
+ const s=dilution(),t={dilutionEvidence:{baseline:dilutionObservation(s,'baseline')},dilutionRevision:3,dilutionRecordedRevision:3};aliquot(s);t.dilutionEvidence.aliquot=dilutionObservation(s,'aliquot',t.dilutionEvidence);s[0].chem.V=20;t.dilutionEvidence.diluted=dilutionObservation(s,'diluted',t.dilutionEvidence);assert.equal(dilutionReady(s,t),true);s[0].chem.V=21;assert.equal(t.dilutionEvidence.diluted[0].volume,20);assert.equal(dilutionReady(s,t),false);s[0].chem.V=20;t.dilutionRevision++;assert.equal(dilutionReady(s,t),false);
+});
+
+const serial=()=>['A','B','C'].map((letter,i)=>({letter,temp:22,solid:0,chem:{V:i===2?20:0,tot:i===2?{Na:2,Cl:2}:{},solv:{},ind:{},temp:22}}));
+function serialTransfer(s,from,to,volume){const comp=sampleComposition(s[from].chem);drainSample(s[from].chem,volume);mixSample(s[to].chem,comp,volume);}
+function serialWater(v){mixSample(v.chem,{tot:{},ind:{},solv:{},temp:22},10);}
+function serialStages(s){const e={baseline:serialDilutionObservation(s,'baseline')};serialTransfer(s,2,0,10);e.firstAliquot=serialDilutionObservation(s,'firstAliquot',e);serialWater(s[0]);e.firstDilution=serialDilutionObservation(s,'firstDilution',e);serialTransfer(s,0,1,10);e.secondAliquot=serialDilutionObservation(s,'secondAliquot',e);serialWater(s[1]);e.secondDilution=serialDilutionObservation(s,'secondDilution',e);return e;}
+test('serial dilution uses actual intermediate transfers and conserves both ions in all five states',()=>{
+ const s=serial(),e=serialStages(s);assert.deepEqual(Object.keys(e),SERIAL_DILUTION_STAGES);assert.ok(Object.values(e).every(Boolean));assert.equal(e.firstDilution[0].concentration,.05);assert.equal(e.firstDilution[0].volume,20);assert.equal(e.secondAliquot[0].volume,10);assert.equal(e.secondAliquot[1].sodium,.5);assert.equal(e.secondDilution[1].amountMol,.0005);assert.equal(e.secondDilution[1].volumeL,.02);assert.equal(e.secondDilution[1].concentration,.025);for(const rows of Object.values(e))for(const ion of ['sodium','chloride'])assert.ok(Math.abs(rows.reduce((sum,r)=>sum+r[ion],0)-2)<1e-12);
+});
+test('serial dilution rejects missing stages, original-stock assumptions, contamination and invalid donor setups',()=>{
+ const s=serial(),e=serialStages(s);assert.equal(serialDilutionObservation(s,'secondDilution',{baseline:e.baseline}),null);const valid=structuredClone(s);
+ for(const mutate of [s=>s[1].chem.tot.Na=1,s=>s[1].chem.tot.Cl=1,s=>s[0].chem.V=20,s=>s[2].chem.V=20,s=>s[1].chem.tot.Ac=.1,s=>s[0].chem.ind.univ=1,s=>s[1].chem.solv.ethanol=1,s=>s[1].temp=24,s=>s[0].held=true,s=>s[2].tilt=5]){const wrong=structuredClone(valid);mutate(wrong);assert.equal(serialDilutionObservation(wrong,'secondDilution',e),null);}
+ const before=serial();const evidence={baseline:serialDilutionObservation(before,'baseline')};serialTransfer(before,2,0,10);evidence.firstAliquot=serialDilutionObservation(before,'firstAliquot',evidence);serialWater(before[0]);evidence.firstDilution=serialDilutionObservation(before,'firstDilution',evidence);serialTransfer(before,2,1,5);assert.equal(serialDilutionObservation(before,'secondAliquot',evidence),null);
+});
+test('serial final proof is current while historical intermediate snapshots remain independent',()=>{
+ const s=serial(),e=serialStages(s),t={serialEvidence:e,serialRevision:6,serialRecordedRevision:6};assert.equal(serialDilutionReady(s,t),true);const history=JSON.stringify(e);serialTransfer(s,0,1,1);assert.equal(serialDilutionReady(s,t),false);assert.equal(JSON.stringify(e),history);const fresh=serial(),saved=serialStages(fresh);const task={serialEvidence:saved,serialRevision:8,serialRecordedRevision:6};assert.equal(serialDilutionReady(fresh,task),false);assert.equal(saved.firstDilution[0].volume,20);assert.equal(saved.secondDilution[0].volume,10);
+});
+import {sulfateObservation,sulfateReady} from './investigation_models.mjs';
+const sulfate=()=>['A','B','C'].map((letter,i)=>({letter,temp:22,solid:0,chem:{V:20,tot:[{Na:4,SO4:2},{Na:4,NO3:4},{Ba:2,Cl:4}][i],solv:{},ind:{}}}));
+test('sulfate comparison uses two actual finite-donor aliquots and conserved Ba/sulfate/chloride',()=>{
+ const s=sulfate();eq(s);const e={baseline:sulfateObservation(s,'baseline')};assert.ok(e.baseline);serialTransfer(s,2,0,5);eq(s);assert.equal(sulfateObservation(s,'tested',e),null);serialTransfer(s,2,1,5);eq(s);e.tested=sulfateObservation(s,'tested',e);assert.ok(e.tested);assert.ok(e.tested[0].precipitate>.499);assert.equal(e.tested[1].precipitate,0);assert.equal(e.tested[2].volume,10);for(const [ion,total]of [['bariumTotal',2],['sulfateTotal',2],['chloride',4]])assert.equal(e.tested.reduce((n,r)=>n+r[ion],0),total);
+ const t={sulfateEvidence:e,sulfateRevision:4,sulfateRecordedRevision:4};assert.equal(sulfateReady(s,t),true);const before=JSON.stringify(e);serialTransfer(s,2,2,1);eq(s);t.sulfateRevision+=2;assert.equal(sulfateReady(s,t),false);assert.equal(JSON.stringify(e),before);
+});
+test('sulfate evidence rejects skipped baseline, wrong doses/reagents/control, contamination and mismatched conditions',()=>{
+ const s=sulfate();eq(s);const e={baseline:sulfateObservation(s,'baseline')};serialTransfer(s,2,0,5);serialTransfer(s,2,1,5);eq(s);assert.equal(sulfateObservation(s,'tested'),null);
+ for(const mutate of [s=>s[0].chem.V=24,s=>s[1].chem.tot.SO4=.2,s=>s[2].chem.tot.Ba=2,s=>s[0].chem.tot.Ag=.1,s=>s[1].chem.ind.univ=1,s=>s[1].chem.solv.ethanol=1,s=>s[0].held=true,s=>s[1].temp=24,s=>s[2].tilt=5]){const bad=structuredClone(s);mutate(bad);eq(bad);assert.equal(sulfateObservation(bad,'tested',e),null);}
+});
+import {sulfateLimitObservation,sulfateLimitReady,makeSulfateLimitPrediction} from './investigation_models.mjs';
+const sulfateLimited=()=>['A','B','C'].map((letter,i)=>({letter,temp:22,solid:0,chem:{V:20,tot:[{Na:2,SO4:.25,NO3:1.5},{Na:2,SO4:1},{Ba:2,Cl:4}][i],solv:{},ind:{}}}));
+test('equal actual Ba aliquots expose different limiting ions with conserved total and dissolved/solid inventories',()=>{
+ const s=sulfateLimited();eq(s);const t={sulfateLimitRevision:0,sulfateLimitEvidence:{}};t.sulfateLimitPrediction=makeSulfateLimitPrediction(s,t,'A');assert.equal(t.sulfateLimitPrediction.largerPrecipitate,'A');t.sulfateLimitEvidence.baseline=sulfateLimitObservation(s,'baseline');serialTransfer(s,2,0,5);eq(s);assert.equal(sulfateLimitObservation(s,'tested',t.sulfateLimitEvidence),null);serialTransfer(s,2,1,5);eq(s);t.sulfateLimitEvidence.tested=sulfateLimitObservation(s,'tested',t.sulfateLimitEvidence);t.sulfateLimitRevision=t.sulfateLimitRecordedRevision=4;const rows=t.sulfateLimitEvidence.tested;assert.ok(rows);assert.ok(Math.abs(rows[0].precipitate-.25)<1e-6);assert.ok(Math.abs(rows[1].precipitate-.5)<1e-6);assert.ok(rows[0].dissolvedBarium>.249);assert.ok(rows[1].dissolvedSulfate>.499);assert.ok(rows[0].dissolvedSulfate>0&&rows[1].dissolvedBarium>0);for(const r of rows){assert.ok(Math.abs(r.precipitate+r.dissolvedBarium-r.bariumTotal)<1e-10);assert.ok(Math.abs(r.precipitate+r.dissolvedSulfate-r.sulfateTotal)<1e-10);}for(const [ion,n]of [['bariumTotal',2],['sulfateTotal',1.25],['chloride',4]])assert.equal(rows.reduce((n,r)=>n+r[ion],0),n);assert.equal(sulfateLimitReady(s,t),true);
+ const history=JSON.stringify(t.sulfateLimitEvidence);serialTransfer(s,2,2,1);eq(s);t.sulfateLimitRevision+=2;assert.equal(sulfateLimitReady(s,t),false);assert.equal(JSON.stringify(t.sulfateLimitEvidence),history);
+});
+test('limiting comparison requires a valid pre-dose prediction but retains incorrect hypotheses',()=>{
+ const s=sulfateLimited();eq(s);const t={sulfateLimitRevision:0};for(const choice of ['A','B','same'])assert.equal(makeSulfateLimitPrediction(s,t,choice).largerPrecipitate,choice);assert.equal(makeSulfateLimitPrediction(s,t,''),null);assert.equal(makeSulfateLimitPrediction(s,{...t,sulfateLimitPrediction:{largerPrecipitate:'A'}},'B'),null);serialTransfer(s,2,0,5);eq(s);assert.equal(makeSulfateLimitPrediction(s,t,'B'),null);serialTransfer(s,0,2,5);eq(s);assert.equal(makeSulfateLimitPrediction(s,{sulfateLimitRevision:4},'B'),null);
+});
+test('limiting-ion proof rejects skipped stages, control/dose errors, contamination and invalid conditions',()=>{
+ const s=sulfateLimited();eq(s);const e={baseline:sulfateLimitObservation(s,'baseline')};serialTransfer(s,2,0,5);serialTransfer(s,2,1,5);eq(s);assert.equal(sulfateLimitObservation(s,'tested'),null);for(const mutate of [s=>s[0].chem.V=24,s=>s[0].chem.tot.SO4=1,s=>s[1].chem.tot.Ba=.4,s=>s[2].chem.V=20,s=>s[1].chem.tot.Ag=.1,s=>s[0].chem.ind.univ=1,s=>s[1].chem.solv.ethanol=1,s=>s[1].temp=24,s=>s[0].held=true,s=>s[2].tilt=5]){const bad=structuredClone(s);mutate(bad);eq(bad);assert.equal(sulfateLimitObservation(bad,'tested',e),null);}const t={sulfateLimitEvidence:{...e,tested:sulfateLimitObservation(s,'tested',e)},sulfateLimitRevision:4,sulfateLimitRecordedRevision:4};assert.equal(sulfateLimitReady(s,t),false);
 });

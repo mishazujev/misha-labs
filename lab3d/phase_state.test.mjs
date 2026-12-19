@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+test('methanal learner instructions/assessment and dual ether report labels exist in four languages',()=>{
+ const c=vm.createContext({I18N:{en:{},et:{},ru:{},uk:{}}});vm.runInContext(fs.readFileSync(new URL('./i18n3d.js',import.meta.url),'utf8'),c);for(const lang of ['en','et','ru','uk'])for(const key of ['methanal.title','methanal.steps','methanal.scope','methanal.geometry','methanal.notReady','methanal.row.bond','methanal.row.pairs','methanal.row.regions','methanal.row.lone','methanal.row.views','methanal.option.double','methanal.option.single','methanal.option.three','methanal.option.four','methanal.option.two','methanal.option.zero','methanal.option.connectivity','methanal.option.formula','methanal.double','methanal.orderOne','methanal.orderTwo','methanal.bondOrder','etherReport.carbonId','etherReport.ethanolComparison','etherReport.graphReady','etherReport.comparisonReady','etherReport.etherLimits'])assert.ok(c.I18N[lang]['x.'+key],lang+' '+key);for(const lang of ['en','et','ru','uk'])for(const option of ['connectivity','formula']){const text=c.I18N[lang]['x.methanal.option.'+option];assert.ok(text.includes('CH₂O'));assert.ok(!text.includes('C₂H₆O'));}
+});
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { NACL, waterVolume, dissolutionDomain, solubilityAt, dissolutionRoom, dissolveSalt, liquidLayers, advancePhases, shakeSample, separatorSupported, drainLowerPhase, solubilityTrial, makeSolubilityHypothesis, hydrationEvidence } from './phase_state.mjs';

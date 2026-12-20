@@ -86,7 +86,7 @@ test('explicit graph validates edits atomically and invalidates view evidence',(
  editMolecule(g,'addBond',1,2);reject('addBond',2,1);reject('addBond',2,3);
  for(let id=3;id<=5;id++)assert.ok(editMolecule(g,'addBond',1,id).ok);
  reject('addBond',1,6);assert.equal(moleculeSummary(g).methane,false);
- editMolecule(g,'deleteAtom',6);assert.deepEqual(moleculeSummary(g),{formula:'CH4',totalCharge:0,components:1,pairs:4,electrons:8,methane:true,water:false,ethane:false,ammonia:false,ammonium:false,co2:false,ethene:false,ethyne:false,ethanol:false,dimethylether:false,methanal:false,lonePairs:0});
+ editMolecule(g,'deleteAtom',6);assert.deepEqual(moleculeSummary(g),{formula:'CH4',totalCharge:0,components:1,pairs:4,electrons:8,methane:true,water:false,ethane:false,ammonia:false,ammonium:false,co2:false,ethene:false,ethyne:false,ethanol:false,dimethylether:false,methanal:false,ethanal:false,lonePairs:0});
  for(const v of ['structural','dots','space'])visitMoleculeView(g,v);assert.equal(moleculeReady(g),false);g.rotated=true;assert.ok(moleculeReady(g));
  const positions=[...methanePositions(g).values()].filter(p=>p.some(Boolean));const dot=positions[0].reduce((n,x,i)=>n+x*positions[1][i],0);assert.ok(Math.abs(Math.acos(dot/3)*180/Math.PI-109.47122)<.00001);
  editMolecule(g,'deleteBond',1,2);assert.equal(moleculeReady(g),false);assert.equal(moleculeSummary(g).components,2);assert.equal(methanePositions(g),null);
@@ -117,7 +117,7 @@ test('water has explicit O/H valence, two lone pairs, identity-based bent geomet
  editMolecule(g,'addBond',2,1);editMolecule(g,'addBond',2,3);
  const before=JSON.stringify(g);assert.equal(editMolecule(g,'addBond',2,4).error,'valence');assert.equal(JSON.stringify(g),before);
  assert.equal(moleculeSummary(g).water,false);editMolecule(g,'deleteAtom',4);
- assert.deepEqual(moleculeSummary(g),{formula:'H2O',totalCharge:0,components:1,pairs:2,electrons:4,methane:false,water:true,ethane:false,ammonia:false,ammonium:false,co2:false,ethene:false,ethyne:false,ethanol:false,dimethylether:false,methanal:false,lonePairs:2});
+ assert.deepEqual(moleculeSummary(g),{formula:'H2O',totalCharge:0,components:1,pairs:2,electrons:4,methane:false,water:true,ethane:false,ammonia:false,ammonium:false,co2:false,ethene:false,ethyne:false,ethanol:false,dimethylether:false,methanal:false,ethanal:false,lonePairs:2});
  assert.equal(methanePositions(g),null);const p=waterPositions(g),a=p.get(1),b=p.get(3);assert.deepEqual(p.get(2),[0,0,0]);const dot=a.reduce((n,x,i)=>n+x*b[i],0),length=v=>Math.hypot(...v);assert.ok(Math.abs(Math.acos(dot/(length(a)*length(b)))*180/Math.PI-104.5)<1e-10);
  visitMoleculeView(g,'structural');assert.deepEqual(g.views,{});for(const view of ['structural','dots','space'])visitMoleculeView(g,view,'water');g.rotated=true;assert.ok(moleculeReady(g,'water'));assert.equal(moleculeReady(g),false);assert.equal(moleculeReady(g,'unknown'),false);
  const evidence=molecularEvidence(g,'water');assert.equal(evidence.reference.centralLonePairs,2);assert.equal(evidence.reference.angle,104.5);assert.equal(evidence.ready,true);evidence.viewRevisions.space=0;assert.equal(g.views.space,g.revision);
@@ -139,4 +139,13 @@ test('dimethyl ether validates actual C–O–C and maps learner IDs into suppli
 });
 test('ether comparison requires independently retained inspected ethanol and fresh current ether proof',()=>{
  const g=ethanolGraph(),inspect=target=>{for(const v of ['structural','dots','space'])visitMoleculeView(g,v,target);visitCarbonCentre(g,2,target);visitCarbonCentre(g,5,target);visitOxygenSite(g,4,target);g.rotated=true;};assert.equal(recordEthanolReference(g),null);inspect('ethanol');const ref=recordEthanolReference(g),saved=JSON.stringify(ref);assert.ok(ref);editMolecule(g,'deleteBond',2,5);editMolecule(g,'deleteBond',4,9);editMolecule(g,'addBond',2,4);editMolecule(g,'addBond',5,9);assert.equal(JSON.stringify(ref),saved);assert.equal(moleculeSummary(g).dimethylether,true);assert.equal(dimethylEtherComparisonReady(g,ref),false);inspect('dimethylether');assert.equal(dimethylEtherComparisonReady(g,null),false);assert.equal(dimethylEtherComparisonReady(g,ref),true);const before=JSON.stringify(g);assert.equal(editMolecule(g,'addBond',4,9).ok,false);assert.equal(JSON.stringify(g),before);editMolecule(g,'deleteBond',4,2);editMolecule(g,'addBond',4,2);assert.equal(dimethylEtherComparisonReady(g,ref),false);assert.equal(JSON.stringify(ref),saved);inspect('dimethylether');assert.equal(dimethylEtherComparisonReady(g,ref),true);ref.oxygenSites={};assert.equal(dimethylEtherComparisonReady(g,ref),false);
+});
+
+import {ethanalCentres,ethanalOxygenSite,ethanalPositions,ethanalDiagramPositions} from './molecule_graph.mjs';
+test('ethanal reference distinguishes actual methyl/carbonyl sites and invalidates repaired proof',()=>{
+ const g=newMolecule();for(const a of ['H','O','C','H','C','H','H'])editMolecule(g,'addAtom',a);for(const [a,b]of [[3,1],[3,5],[5,4],[5,6],[5,7]])editMolecule(g,'addBond',a,b);editMolecule(g,'addBond',3,2,2);
+ const s=moleculeSummary(g);assert.equal(s.ethanal,true);assert.equal(s.formula,'C2H4O');assert.equal(s.pairs,7);assert.equal(s.electrons,14);assert.equal(s.lonePairs,2);assert.equal(s.methanal,false);assert.deepEqual(ethanalCentres(g).map(c=>[c.id,c.bondingRegions,c.hydrogens.length,c.oxygens]),[[3,3,1,[2]],[5,4,3,[]]]);assert.equal(ethanalOxygenSite(g).carbonId,3);
+ for(const p of [ethanalPositions(g),ethanalDiagramPositions(g)]){assert.equal(p.size,7);assert.ok([...p.values()].flat().every(Number.isFinite));}assert.equal(molecularEvidence(g,'ethanal').reference.angle,undefined);
+ for(const v of ['structural','dots','space'])visitMoleculeView(g,v,'ethanal');g.rotated=true;visitCarbonCentre(g,3,'ethanal');visitOxygenSite(g,2,'ethanal');assert.equal(moleculeReady(g,'ethanal'),false);visitCarbonCentre(g,5,'ethanal');assert.equal(moleculeReady(g,'ethanal'),true);
+ const before=JSON.stringify(g);assert.equal(editMolecule(g,'setBondOrder',3,1,2).ok,false);assert.equal(JSON.stringify(g),before);editMolecule(g,'setBondOrder',3,2,1);assert.equal(moleculeSummary(g).ethanal,false);assert.equal(ethanalPositions(g),null);editMolecule(g,'setBondOrder',3,2,2);assert.equal(moleculeReady(g,'ethanal'),false);assert.deepEqual(g.oxygenSites,{});assert.deepEqual(g.centres,{});assert.deepEqual(g.views,{});assert.equal(g.rotated,false);
 });

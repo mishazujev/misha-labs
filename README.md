@@ -2,6 +2,20 @@
 
 **Public Chemistry lab:** <https://labs.mishazujev.com/chemistry/lab3d/lab3d.html>
 
+## Incomplete daily batch — 20 December 2026
+
+**No new learner-facing lab delivered today. The daily new-lab requirement is not met.** This is an implementation checkpoint, not a completed three-action batch. Built on verified PR #37 (`60f9c7b`), preserving existing graph, inspection and revision mechanisms. No external access or owner decision is blocking implementation.
+
+- [ ] **Ethanal foundation — source implemented; native integration/visual verification still open.** Connected neutral explicit C2H4O requires one C–C, one C=O and four C–H bonds: seven bonding pairs/14 bonding electrons and two oxygen lone pairs. Actual learner IDs map to distinct methyl/carbonyl sites, oxygen neighbours, structural diagram coordinates and supplied 3D coordinates. Both carbon sites, O, current views and rotation are required; accepted edits clear proof. Numerical tests cover wrong bond order, invalid edits and repaired stale proof. No measured geometry is claimed.
+- [ ] **New native lab — not implemented.** Planned: **High school → Organic chemistry → Molecular structure and isomerism → Build ethanal, compare the two carbon sites**, confirmed K3-06, `high/organic/structure`. No task/catalogue leaf, translated learner procedure/assessment or native browser completion/reset evidence exists yet. Do not count this foundation as a new lab.
+- [ ] **Methanal reports — not implemented.** Actual graph/site/current-proof JSON and four-language Markdown exports remain required.
+
+All required suites plus 116 numerical/language/deployment/host checks and analytics integration pass; 29 production files package successfully. No new browser checks or live release were performed. Evidence remains inside `artifacts/chemistry/runtime/2026-12-20/`. Existing generated HTML needs no change for this external-module-only checkpoint. Physics and server-managed analytics remain preserved. The workspace migration was not repeated.
+
+**Continue this incomplete batch:** wire the ethanal reference into the native panel, implement the named task/three-ancestor tree leaf and EN/ET/RU/UK instructions/assessment, verify correct/incorrect/stale/reset desktop/mobile workflows, then implement/verify methanal exports. Only then mark the actions complete and record the new lab in Notion. No owner action is needed to continue development. New work remains unmerged/unpublished; no merge or deployment attempted.
+
+---
+
 ## Current development — 19 December 2026
 
 **New daily lab: Build methanal, inspect the carbonyl**, native catalogue/task `k306-methanal`, confirmed **K3-06 (Molecular representations)**, at **High school → Organic chemistry → Molecular structure and isomerism → Build methanal, inspect the carbonyl** (`high/organic/structure`). [Confirmed curriculum source](https://app.notion.com/p/2249e7589a238008b3a7dc9e9a048976). Implemented on `chemistry/methanal-ether-reports`, based on current published main `838cfea`, carrying forward verified PR #35 and the completed #29–#34 dependencies. **New development remains unmerged/unpublished**, separate from today's approved release of #29–#35. See [draft PR #37](https://github.com/mishazujev/misha-labs/pull/37), implementation [`26ac151`](https://github.com/mishazujev/misha-labs/commit/26ac151e9db37e78c73eaa87a64fb38f0ccfed97).

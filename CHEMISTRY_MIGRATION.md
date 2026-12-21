@@ -2,6 +2,12 @@
 
 The live site's source repository is `mishazujev/misha-labs`. The server maps `/chemistry/lab3d/lab3d.html` to `lab3d/lab3d.html`, generated from `head3d.html`, shared `lab/` code, translations, decor, elements and `main3d.js`. Imported modules must be included in both `scripts/prepare-deploy.mjs` and the public file list in `server.mjs`.
 
+## Native ethanal and methanal exports — 21 December 2026
+
+Continues PR #38's verified 20 December ethanal foundation (`9bedda2`), preserving PR #37 and existing graph/site/view/revision infrastructure. Native `k306-ethanal`, confirmed K3-06, is placed at High school → Organic chemistry → Molecular structure and isomerism → Build ethanal, compare the two carbon sites (`high/organic/structure`). Actual CH3–CH=O graphs drive distinct methyl/carbonyl inspections, linked supplied views, pair/region assessment and fresh proof. Four languages, tree/keyboard, desktop/true-mobile correct/incorrect/stale/reset workflows pass. The 20 December partial work is not retrospectively counted as a delivered lab.
+
+Methanal exports preserve actual graph/IDs/orders, C/O sites, four pairs/two O lone pairs, current proof, answers/notebook and full path as independent partial/completed/stale JSON/four-language Markdown. Missing current proof cannot export complete; no measured angle is invented. Required suites plus 118 checks and analytics integration pass; 29 files package. README records final browser/CI evidence, limits and remaining work. See draft PR #38: unmerged/unpublished, no deployment attempted. Historical sources/generated pages and the completed workspace migration were not copied/repeated; artifacts remain project-local and physics/analytics data preserved.
+
 ## Native methanal and ether comparison exports — 19 December 2026
 
 Built on current published main `838cfea`, carrying forward verified PR #35 and #29–#34. Native `k306-methanal` (confirmed K3-06) is a distinct `high/organic/structure` activity: learner-built explicit CH2O with C=O/two C–H bonds, actual-ID C/O sites, four bonding pairs/two O lone pairs, supplied planar views and fresh site/view/rotation proof. Incorrect graph/answer or stale repairs fail; four languages/tree/desktop/true-mobile/reset pass. Broader aldehyde reactivity is outside this bounded representation. Legacy K3.04/K3.05 and existing models remain intact.

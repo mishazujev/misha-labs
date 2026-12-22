@@ -2,6 +2,12 @@
 
 The live site's source repository is `mishazujev/misha-labs`. The server maps `/chemistry/lab3d/lab3d.html` to `lab3d/lab3d.html`, generated from `head3d.html`, shared `lab/` code, translations, decor, elements and `main3d.js`. Imported modules must be included in both `scripts/prepare-deploy.mjs` and the public file list in `server.mjs`.
 
+## Native propanone and ethanal exports — 22 December 2026
+
+Built on verified PR #38 (`236978b`), preserving #37. Native `k306-propanone` (confirmed K3-06) is placed at High school → Organic chemistry → Molecular structure and isomerism → Build propanone, compare carbonyl neighbours (`high/organic/structure`). Actual CH3–CO–CH3 validates carbonyl C bonded to two C/no H, ten bonding pairs/two O lone pairs, all actual carbon/O sites and fresh current views/rotation. Same-formula propanal is rejected. Four languages/tree/desktop/true-mobile correct/incorrect/stale/reset pass; supplied geometry only, not broader ketone reactivity.
+
+Ethanal reports preserve actual graph/IDs/orders, methyl/carbonyl/O neighbours, seven pairs/two O lone pairs, carbon regions/current proof, answers/notebook and catalogue path as independent snapshots. Native JSON/four-language Markdown and numerical partial/completed/stale checks pass; missing current proof cannot export complete and no measured angle is invented. All required suites plus 121 checks, analytics integration and packaging pass; README records final browser/CI evidence, review and next K1-05 common-ion lab plan. No historical generated page copied or completed workspace migration repeated. Artifacts remain project-local; physics/analytics data preserved. Unmerged/unpublished, no deployment attempted.
+
 ## Native ethanal and methanal exports — 21 December 2026
 
 Continues PR #38's verified 20 December ethanal foundation (`9bedda2`), preserving PR #37 and existing graph/site/view/revision infrastructure. Native `k306-ethanal`, confirmed K3-06, is placed at High school → Organic chemistry → Molecular structure and isomerism → Build ethanal, compare the two carbon sites (`high/organic/structure`). Actual CH3–CH=O graphs drive distinct methyl/carbonyl inspections, linked supplied views, pair/region assessment and fresh proof. Four languages, tree/keyboard, desktop/true-mobile correct/incorrect/stale/reset workflows pass. The 20 December partial work is not retrospectively counted as a delivered lab.

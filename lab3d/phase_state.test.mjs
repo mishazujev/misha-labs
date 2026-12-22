@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+test('propanone instructions and assessment use its own formula, neighbours and electron count in four languages',()=>{
+ const c=vm.createContext({I18N:{en:{},et:{},ru:{},uk:{}}});vm.runInContext(fs.readFileSync(new URL('./i18n3d.js',import.meta.url),'utf8'),c);for(const l of ['en','et','ru','uk']){for(const k of ['title','goal','steps','scope','geometry','dotLegend','done','row.bond','row.regions','option.twoC','option.CH','option.ten','option.seven'])assert.ok(c.I18N[l]['x.propanone.'+k]);assert.ok(c.I18N[l]['x.propanone.steps'].includes('20'));assert.ok(c.I18N[l]['x.propanone.dotLegend'].includes('20'));assert.ok(c.I18N[l]['x.propanone.scope'].includes('C₃H₆O'));}
+});
 test('ethanal instructions and site comparison assessment are translated without methanal counts',()=>{
  const c=vm.createContext({I18N:{en:{},et:{},ru:{},uk:{}}});vm.runInContext(fs.readFileSync(new URL('./i18n3d.js',import.meta.url),'utf8'),c);for(const l of ['en','et','ru','uk']){for(const k of ['title','goal','steps','scope','start','done','help','finish','notReady','geometry','localShape','dotLegend','bondingRegions','option.seven','option.six','option.mixed','option.same'])assert.ok(c.I18N[l]['x.ethanal.'+k],l+' '+k);assert.ok(c.I18N[l]['x.ethanal.steps'].includes('14'));assert.ok(!c.I18N[l]['x.ethanal.steps'].includes('CH₂O'));assert.ok(c.I18N[l]['x.ethanal.scope'].includes('C₂H₄O'));}
 });

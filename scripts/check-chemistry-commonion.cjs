@@ -1,0 +1,36 @@
+const {screenshots,runtimeDir,downloads}=require('./chemistry-artifacts.cjs');
+const { readFileSync } = require('node:fs');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const { spawn } = require('node:child_process');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { createServer } = require('node:net');
+(async () => {
+  const probe = createServer(); await new Promise(resolve => probe.listen(0, '127.0.0.1', resolve));
+  const port = probe.address().port; await new Promise(resolve => probe.close(resolve));
+  const child = spawn(process.execPath, ['server.mjs'], { cwd: path.resolve(__dirname, '../.deploy'), env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', LAB_DATA_DIR: runtimeDir }, stdio: ['ignore', 'pipe', 'pipe'] });
+  let browser;
+  try {
+    await new Promise((resolve, reject) => { const timeout = setTimeout(() => reject(Error('server timeout')), 10000); child.stdout.on('data', data => { if (String(data).includes('running')) { clearTimeout(timeout); resolve(); } }); child.once('exit', code => reject(Error('server exited ' + code))); });
+    const base = `http://127.0.0.1:${port}`;
+    const moduleResponse = await fetch(base + '/chemistry/lab3d/sample_transfer.mjs');
+    assert.equal(moduleResponse.status, 200); assert.match(moduleResponse.headers.get('content-type'), /javascript/);
+    browser = await chromium.launch({ channel: 'chrome', headless: true, downloadsPath: downloads, args: ['--enable-webgl', '--use-angle=swiftshader'] });
+
+
+
+
+    const errors=[];
+    for(const mobile of [false,true]){
+      const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000},isMobile:mobile,hasTouch:mobile}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+      await page.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>raf(t=>{if(!window.__pauseLab)cb(t);});});await page.goto(base+'/chemistry/lab3d/lab3d.html');await page.waitForFunction(()=>!!window.__lab3d,null,{timeout:60000});assert.equal(await page.evaluate(()=>document.documentElement.clientWidth),mobile?390:1440);await page.selectOption('#lang','en');await page.evaluate(()=>window.__pauseLab=true);
+      if(await page.locator('#inspectorToggle').getAttribute('aria-expanded')!=='true')await page.locator('#inspectorToggle').click();await page.locator('#card .procedure-actions button').first().click();const leaf=page.locator('[data-lab-id="k105-commonion"]');assert.equal(await leaf.count(),1);assert.deepEqual(await leaf.evaluate(e=>{const a=[];for(let n=e.parentElement;n;n=n.parentElement)if(n.matches('.labtree-node'))a.unshift(n.dataset.treeValue);return a;}),['high','general','ionreactions']);const topic=leaf.locator('xpath=ancestor::details[1]');await topic.locator(':scope > summary').click();assert.equal(await leaf.isVisible(),false);await topic.locator(':scope > summary').focus();await page.keyboard.press('Enter');assert.equal(await leaf.isVisible(),true);await leaf.locator('button.start').click();
+      await page.evaluate(()=>{const l=window.__lab3d;window.commonSettle=()=>{for(const v of l.vessels){v.g.position.copy(v.base);v.g.quaternion.identity();l.updateVessel(v,.1,100);}l.renderer.render(l.scene,l.camera);};window.commonTransfer=(from,to,n=5)=>{const p=l.pipettes.find(p=>p.big);l.pipTake(p,{kind:'vessel',v:l.vessels.find(v=>v.letter===from)},n);l.pipGive(p,{kind:'vessel',v:l.vessels.find(v=>v.letter===to)},n);};window.commonSettle();});
+      const task=()=>page.evaluate(()=>JSON.parse(JSON.stringify(window.__lab3d.TASK))),reached=()=>page.evaluate(()=>window.__lab3d.TASK.reached),reset=async()=>{await page.locator('#reset').click();await page.evaluate(()=>window.commonSettle());},answer=async(values=['A','solid','same'])=>{for(const[i,v]of values.entries())await page.locator('.ans select').nth(i).selectOption(v);await page.locator('.ans button').click();};
+      const predict=async()=>{await page.selectOption('#common-prediction','B');await page.locator('#common-save').click();},run=async()=>{await predict();await page.locator('#common-baseline').click();assert.equal((await task()).commonEvidence.baseline.length,4);await page.evaluate(()=>{window.commonTransfer('C','A');window.commonTransfer('D','B');window.commonSettle();});await page.locator('#common-tested').click();};
+      await page.locator('#common-baseline').click();assert.deepEqual((await task()).commonEvidence,{});await predict();assert.equal((await task()).commonPrediction,null);await page.evaluate(()=>{window.__lab3d.setPPE('goggles');window.__lab3d.setPPE('gloves');});await page.locator('#common-tested').click();await answer();assert.equal(await reached(),false);await predict();await page.locator('#common-baseline').click();await page.evaluate(()=>{window.commonTransfer('C','A',4);window.commonTransfer('D','B');window.commonSettle();});await page.locator('#common-tested').click();assert.equal((await task()).commonEvidence.tested,undefined);await reset();await run();let state=await task();assert.equal(state.commonPrediction.lowerSilver,'B');assert.ok((await page.locator('#card').textContent()).includes('22.0 °C'));const rows=state.commonEvidence.tested;assert.ok(rows[0].silverMicroM<rows[1].silverMicroM/5);assert.ok(rows[0].precipitate>rows[1].precipitate);assert.equal(rows[0].volume,25);assert.equal(rows[1].volume,25);assert.equal(rows[2].volume,15);assert.equal(rows[3].volume,15);
+      await page.evaluate(()=>{window.commonTransfer('C','C',1);window.commonSettle();});await answer();assert.equal(await reached(),false);await reset();await run();for(const values of [['B','solid','same'],['A','dissolve','same'],['A','solid','changed']]){await answer(values);assert.equal(await reached(),false);}state=await task();for(const lang of ['et','ru','uk','en']){await page.selectOption('#lang',lang);assert.ok(!/x\.common\.|topic\.ionreactions/.test(await page.locator('#card').textContent()));assert.deepEqual((await task()).commonEvidence,state.commonEvidence);assert.equal((await task()).commonPrediction.lowerSilver,'B');}await answer();assert.equal(await reached(),true);assert.equal(await page.locator('#report-json').count(),0);await page.locator('#common-tested').scrollIntoViewIfNeeded();const bounds=await page.locator('.ans').boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=(mobile?390:1440));await page.screenshot({path:path.join(screenshots,'chemistry-dec23-commonion'+(mobile?'-mobile':'')+'.png'),fullPage:true});await reset();assert.deepEqual((await task()).commonEvidence,{});assert.equal((await task()).commonPrediction,null);await run();await answer();assert.equal(await reached(),true);console.log(JSON.stringify({nativeLab:'k105-commonion',path:['high','general','ionreactions'],mobile,evidence:state.commonEvidence,prediction:state.commonPrediction,resetRetry:true}));await context.close();
+    }
+    assert.deepEqual(errors,[]);console.log('PASS common-ion actual finite donor/water control, wrong original prediction, current evidence/invalid dose/stale proof/wrong answers, four languages, tree/keyboard and desktop/true-mobile reset/retry');
+  }finally{if(browser)await browser.close();child.kill();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

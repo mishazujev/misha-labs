@@ -2,6 +2,12 @@
 
 The live site's source repository is `mishazujev/misha-labs`. The server maps `/chemistry/lab3d/lab3d.html` to `lab3d/lab3d.html`, generated from `head3d.html`, shared `lab/` code, translations, decor, elements and `main3d.js`. Imported modules must be included in both `scripts/prepare-deploy.mjs` and the public file list in `server.mjs`.
 
+## Native common-ion equilibrium and propanone exports — 23 December 2026
+
+Built on verified PR #39 (`cecf1ba`), preserving #37/#38. Native `k105-commonion`, confirmed K1-05, is placed at High school → K1 General chemistry → Ion reactions and ionic equations → Common-ion equilibrium: chloride versus water (`high/general/ionreactions`). Reuses unchanged AgCl speciation and native sample-preserving pipette transfers: matched saturated A/B samples, finite chloride/water donors, equal-volume additions, original pre-dose prediction, actual dissolved silver/solid inventories, conservation/current revisions and PPE. Wrong predictions remain visible; correct current evidence/explanations drive completion. Four languages/tree/desktop/mobile invalid dose/answer/stale/reset pass. Bounded ideal-concentration reference, not measured sediment or a complexation/activity/kinetic model; broader equilibrium variants stay open.
+
+Propanone JSON/four-language Markdown exports preserve actual graph/IDs/orders, all carbon/O sites, ten pairs/two O lone pairs, current proof, answers/notebook and catalogue path independently. Missing proof cannot export complete; no measured angle invented. Required suites plus 124 checks and analytics integration pass; 29 files package. README records final browser/CI evidence, review and next saturated/unsaturated dilution plan. Unmerged/unpublished; no release attempted. No historical page copied or migration repeated; physics/analytics data and project-local output rules preserved.
+
 ## Native propanone and ethanal exports — 22 December 2026
 
 Built on verified PR #38 (`236978b`), preserving #37. Native `k306-propanone` (confirmed K3-06) is placed at High school → Organic chemistry → Molecular structure and isomerism → Build propanone, compare carbonyl neighbours (`high/organic/structure`). Actual CH3–CO–CH3 validates carbonyl C bonded to two C/no H, ten bonding pairs/two O lone pairs, all actual carbon/O sites and fresh current views/rotation. Same-formula propanal is rejected. Four languages/tree/desktop/true-mobile correct/incorrect/stale/reset pass; supplied geometry only, not broader ketone reactivity.

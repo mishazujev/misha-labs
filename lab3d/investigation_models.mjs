@@ -252,3 +252,27 @@ export function commonIonReady(samples,task){
  const rows=commonIonObservation(samples,'tested',task.commonEvidence),saved=task.commonEvidence?.tested;
  return !!task.commonPrediction&&!!rows&&!!saved&&task.commonRecordedRevision===task.commonRevision&&rows.every((r,i)=>Object.entries(r).every(([k,x])=>typeof x==='number'?near(x,saved[i][k],k==='temperature'?.02:1e-8):x===saved[i][k]));
 }
+
+export function equilDilutionObservation(samples,stage,evidence={}){
+ if(samples.length!==3||!['baseline','tested'].includes(stage)||stage==='tested'&&!evidence.baseline)return null;
+ const tested=stage==='tested',rows=[];
+ for(const[i,v]of samples.entries()){
+  const c=v?.chem,expected=i<2?{Ag:i===0?.2:.0001,Cl:i===0?.2:.0001,Na:i===0?.2:.0001,NO3:i===0?.2:.0001}:{};
+  if(!c||v.letter!=='ABC'[i]||v.held||v.stowed||v.fly||Math.abs(v.tilt||0)>=1||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8)||!c.eq)return null;
+  if(!near(c.V,i<2?(tested?40:20):(tested?10:50),.03)||Object.entries(expected).some(([k,x])=>!near(c.tot[k]||0,x,1e-9))||Object.entries(c.tot).some(([k,x])=>!(k in expected)&&Math.abs(x)>1e-9)||[c.ind,c.solv].some(m=>Object.values(m||{}).some(x=>Math.abs(x)>1e-9)))return null;
+  if(!(v.temp>=20&&v.temp<=25)||!near(v.temp,samples[0].temp,.05)||tested&&!near(v.temp,evidence.baseline[i].temperature,.05)||Object.entries(c.eq.ppt||{}).some(([id,x])=>id!=='AgCl'&&x>1e-9))return null;
+  const precipitate=c.eq.ppt?.AgCl||0,ag=c.tot.Ag||0,cl=c.tot.Cl||0,dissolvedSilver=ag-precipitate,dissolvedChloride=cl-precipitate;
+  if(i===0&&(precipitate<.19||dissolvedSilver<=0||Math.abs((dissolvedSilver/c.V)*(dissolvedChloride/c.V)/1.8e-10-1)>.02)||i>0&&precipitate>1e-10)return null;
+  rows.push({vessel:v.letter,volume:c.V,temperature:v.temp,silverTotal:ag,chlorideTotal:cl,sodium:c.tot.Na||0,nitrate:c.tot.NO3||0,precipitate,dissolvedSilver,dissolvedChloride,silverMicroM:dissolvedSilver/c.V*1e6});
+ }
+ if(tested&&!(near(rows[0].silverMicroM,evidence.baseline[0].silverMicroM,1e-5)&&near(rows[1].silverMicroM,evidence.baseline[1].silverMicroM/2,1e-5)&&near(rows[0].dissolvedSilver,evidence.baseline[0].dissolvedSilver*2,1e-8)&&near(rows[1].dissolvedSilver,evidence.baseline[1].dissolvedSilver,1e-10)))return null;
+ return rows;
+}
+export function makeEquilDilutionPrediction(samples,task,choice){
+ if(task.equilPrediction||task.equilRevision!==0||!['same','half','double'].includes(choice)||!equilDilutionObservation(samples,'baseline'))return null;
+ return{concentrationA:choice,revision:0};
+}
+export function equilDilutionReady(samples,task){
+ const rows=equilDilutionObservation(samples,'tested',task.equilEvidence),saved=task.equilEvidence?.tested;
+ return !!task.equilPrediction&&!!rows&&!!saved&&task.equilRecordedRevision===task.equilRevision&&rows.every((r,i)=>Object.entries(r).every(([k,x])=>typeof x==='number'?near(x,saved[i][k],k==='temperature'?.02:1e-8):x===saved[i][k]));
+}

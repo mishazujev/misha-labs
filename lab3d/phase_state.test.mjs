@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+test('saturated/unsaturated dilution protocol and common-ion report concentration labels cover four languages',()=>{
+ const c=vm.createContext({I18N:{en:{},et:{},ru:{},uk:{}}});vm.runInContext(fs.readFileSync(new URL('./i18n3d.js',import.meta.url),'utf8'),c);for(const l of ['en','et','ru','uk'])for(const k of ['eqd.title','eqd.goal','eqd.steps','eqd.scope','eqd.prediction','eqd.predict.same','eqd.predict.half','eqd.predict.double','eqd.measurement','eqd.notReady','eqd.row.A','eqd.row.B','eqd.row.amount','eqd.row.constant','eqd.option.same','eqd.option.half','eqd.option.double','eqd.option.changed','commonReport.silverMicroM'])assert.ok(c.I18N[l]['x.'+k],l+' '+k);
+});
 test('common-ion protocol, model observations and explanations exist in all four languages',()=>{
  const c=vm.createContext({I18N:{en:{},et:{},ru:{},uk:{}}});vm.runInContext(fs.readFileSync(new URL('./i18n3d.js',import.meta.url),'utf8'),c);for(const l of ['en','et','ru','uk'])for(const k of ['title','goal','steps','scope','prediction','save','saved','baseline','tested','notReady','measurement','row.silver','row.shift','row.constant','option.A','option.B','option.solid','option.dissolve','option.same','option.changed'])assert.ok(c.I18N[l]['x.common.'+k],l+' '+k);
 });

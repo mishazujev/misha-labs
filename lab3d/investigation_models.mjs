@@ -276,3 +276,30 @@ export function equilDilutionReady(samples,task){
  const rows=equilDilutionObservation(samples,'tested',task.equilEvidence),saved=task.equilEvidence?.tested;
  return !!task.equilPrediction&&!!rows&&!!saved&&task.equilRecordedRevision===task.equilRevision&&rows.every((r,i)=>Object.entries(r).every(([k,x])=>typeof x==='number'?near(x,saved[i][k],k==='temperature'?.02:1e-8):x===saved[i][k]));
 }
+
+// Fixed-temperature, finite-reservoir AgCl reference. The solid inventory is
+// deliberately small in A; dilution eventually consumes it. No Ksp tuning.
+export function solidReservoirObservation(samples,stage,evidence={}){
+ const stages=['baseline','first','tested'],n=stages.indexOf(stage);
+ if(samples.length!==3||n<0||n>0&&!evidence[stages[n-1]])return null;
+ const rows=[];
+ for(const[i,v]of samples.entries()){
+  const c=v?.chem,amount=i===0?.0004:.2,expected=i<2?{Ag:amount,Cl:amount,Na:amount,NO3:amount}:{};
+  if(!c||v.letter!=='ABC'[i]||v.held||v.stowed||v.fly||Math.abs(v.tilt||0)>=1||v.heatSource||v.heatSupport||(v.solid||0)>1e-8||(v.particles||[]).some(p=>p.m>1e-8)||!c.eq)return null;
+  if(!near(c.V,i<2?[20,25,40][n]:[50,40,10][n],.03)||Object.entries(expected).some(([k,x])=>!near(c.tot[k]||0,x,1e-9))||Object.entries(c.tot).some(([k,x])=>!(k in expected)&&Math.abs(x)>1e-9)||[c.ind,c.solv].some(m=>Object.values(m||{}).some(x=>Math.abs(x)>1e-9)))return null;
+  if(!(v.temp>=20&&v.temp<=25)||!near(v.temp,samples[0].temp,.05)||n>0&&!near(v.temp,evidence.baseline[i].temperature,.02)||Object.entries(c.eq.ppt||{}).some(([id,x])=>id!=='AgCl'&&x>1e-9))return null;
+  const precipitate=c.eq.ppt?.AgCl||0,ag=c.tot.Ag||0,cl=c.tot.Cl||0,dissolvedSilver=ag-precipitate,dissolvedChloride=cl-precipitate,qRatio=(dissolvedSilver/c.V)*(dissolvedChloride/c.V)/1.8e-10;
+  if(i<2&&(i===0&&n===2?precipitate>1e-10||!near(dissolvedSilver,ag,1e-10)||!(qRatio<.6&&qRatio>.5):precipitate<=1e-8||!near(qRatio,1,.002)))return null;
+  rows.push({vessel:v.letter,volume:c.V,temperature:v.temp,silverTotal:ag,chlorideTotal:cl,sodium:c.tot.Na||0,nitrate:c.tot.NO3||0,precipitate,dissolvedSilver,dissolvedChloride,silverMicroM:dissolvedSilver/c.V*1e6,qRatio});
+ }
+ if(n===2&&!(rows[0].silverMicroM<evidence.first[0].silverMicroM&&near(rows[1].silverMicroM,evidence.baseline[1].silverMicroM,1e-5)))return null;
+ return rows;
+}
+export function makeSolidReservoirPrediction(samples,task,choice){
+ if(task.reservoirPrediction||task.reservoirRevision!==0||!['same','lower','higher'].includes(choice)||!solidReservoirObservation(samples,'baseline'))return null;
+ return{concentrationA:choice,revision:0};
+}
+export function solidReservoirReady(samples,task){
+ const rows=solidReservoirObservation(samples,'tested',task.reservoirEvidence),saved=task.reservoirEvidence?.tested;
+ return !!task.reservoirPrediction&&!!rows&&!!saved&&task.reservoirRecordedRevision===task.reservoirRevision&&rows.every((r,i)=>Object.entries(r).every(([k,x])=>typeof x==='number'?near(x,saved[i][k],k==='temperature'?.02:1e-9):x===saved[i][k]));
+}

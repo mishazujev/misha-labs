@@ -2,6 +2,10 @@
 
 The live site's source repository is `mishazujev/misha-labs`. The server maps `/chemistry/lab3d/lab3d.html` to `lab3d/lab3d.html`, generated from `head3d.html`, shared `lab/` code, translations, decor, elements and `main3d.js`. Imported modules must be included in both `scripts/prepare-deploy.mjs` and the public file list in `server.mjs`.
 
+## Partial methyl-ethanoate foundation — 30 December 2026
+
+Bounded neutral methyl-ethanoate graph, actual three-C/two-O sites, supplied coordinates and current inspection/view/rotation proof are numerically tested on the PR #46 foundation. All143 checks and analytics integration pass;29 files package. Native learner task/catalogue/panel/languages/browser verification and acid/ester-comparison reports remain unfinished. No new daily lab is counted; continue the incomplete30December batch. No historical migration repeated, no historical page copied, all evidence remains project-local. Unmerged/unpublished; no merge or deployment attempted.
+
 ## Native acid/ester comparison and ethanoic-acid exports — 29 December 2026
 
 Built on verified PR #45 (`cd0420c`), preserving #37–#44. Native `k306-methylmethanoate`, confirmed K3-06, is placed at High school → Organic chemistry → Molecular structure and isomerism → Build methyl methanoate, compare acid and ester connectivity (`high/organic/structure`). Actual neutral H–C(=O)–O–CH3 validates eight bonding pairs/four O lone pairs, carbonyl C with O/O/H and ester O with two C/no H. The learner independently builds/inspects/rotates and retains ethanoic acid before building/inspecting current ester. BOTH current C/BOTH O/views/rotation are required; missing reference/site, wrong connectivity and stale repairs fail. Accepted edits clear current proof without changing the saved acid; reset clears both. Four languages/tree/desktop/true-mobile incorrect edit/answer/reset pass; dot spacing/screenshots verified. Supplied geometry only, no measured length/angle/general solver or physical esterification/hydrolysis.

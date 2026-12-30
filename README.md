@@ -2,6 +2,18 @@
 
 **Public Chemistry lab:** <https://labs.mishazujev.com/chemistry/lab3d/lab3d.html>
 
+## Incomplete daily batch — 30 December 2026
+
+**Daily new-lab requirement not met. No new learner-facing lab is counted.** Work continues on confirmed K3-06 — Molecular representations ([source](https://app.notion.com/p/2249e7589a238008b3a7dc9e9a048976)), intended path **High school → Organic chemistry → Molecular structure and isomerism → Build methyl ethanoate, inspect the two methyl groups** (`high/organic/structure`). The native task/catalogue ID is not yet registered. Built on verified draft PR #46 (`a0c7571`), on `chemistry/methyl-ethanoate-foundation`; this is developer foundation work, unmerged/unpublished.
+
+- [x] **Model portion of action 1:** bounded neutral CH3–C(=O)–O–CH3/C3H6O2 predicate, eleven bonding pairs/22 electrons/four O lone pairs; actual three-carbon/two-oxygen sites, C-bound versus O-bound methyl neighbours, supplied 2D/3D coordinates and current all-three-C/BOTH-O/views/rotation proof. Same-formula ethyl methanoate and stale repaired proof fail. All 143 numerical/language/deployment/host checks and analytics integration pass; 29-file deployment package passes.
+- [ ] **Remaining action 1 / action 2:** integrate supplied model into the native panel, task and catalogue, provide EN/ET/RU/UK instructions/assessment, verify successful/incorrect/reset runs and full tree path on desktop/true mobile, inspect diagrams for overlap. These integration and verification steps are unfinished; numerical foundation tests alone are not evidence of a usable new lab.
+- [ ] **Action 3:** native methyl-methanoate acid/ester-comparison exports remain unimplemented; retain independent acid and current ester sources/proof, with partial/reference-only/missing-site/completed/stale JSON/four-language Markdown checks.
+
+No external access or owner curriculum decision blocks this work. The concrete unfinished work is the native learner flow and its browser verification, plus comparison reports. Continue this same batch before selecting another lab; do not treat 30 December as completed or apply the completed-day guard. Existing labs/source remain intact. No historical migration repeated or old generated page copied; all artifacts remain inside `artifacts/chemistry/runtime/2026-12-30/`. Supplied geometry only, no measured geometry/general solver/physical esterification/hydrolysis. Full pointer-driven bench validation, broader curriculum variants and K3-19 teacher review remain open; K3-19 practical scope stays resolved. Main remains `838cfea`; no merge/deployment attempted or authorized.
+
+---
+
 ## Completed daily batch — 29 December 2026
 
 **New daily lab: Build methyl methanoate, compare acid and ester connectivity**, native `k306-methylmethanoate`, confirmed **K3-06 — Molecular representations**, at **High school → Organic chemistry → Molecular structure and isomerism → Build methyl methanoate, compare acid and ester connectivity** (`high/organic/structure`). [Curriculum source](https://app.notion.com/p/2249e7589a238008b3a7dc9e9a048976), checked today. Built on verified PR #45 (`cd0420c`), preserving #37–#44, on `chemistry/ester-acid-reports`. See [draft PR #46](https://github.com/mishazujev/misha-labs/pull/46), implementation [`d84d85b`](https://github.com/mishazujev/misha-labs/commit/d84d85b3d05d1e7b6e56aadb8fc7eae54652cdc6). **Unmerged/unpublished; no merge or deployment attempted.** Main remains `838cfea`, the approved 19 December release.

@@ -332,4 +332,3 @@ export function methylEthanoateOxygenSites(g){
  if(!moleculeSummary(g).methylethanoate)return [];
  return g.atoms.filter(a=>a.element==='O').map(o=>{const edges=g.bonds.filter(e=>bondHas(e,o.id)),neighbours=edges.map(e=>e.slice(0,2).find(id=>id!==o.id));return{id:o.id,neighbours,carbonId:neighbours.find(id=>g.atoms.find(a=>a.id===id).element==='C'),hydrogenIds:neighbours.filter(id=>g.atoms.find(a=>a.id===id).element==='H'),carbonIds:neighbours.filter(id=>g.atoms.find(a=>a.id===id).element==='C'),role:edges.some(e=>bondOrder(e)===2)?'carbonyl':'ester',bondingRegions:neighbours.length,lonePairs:2};});
 }
-
